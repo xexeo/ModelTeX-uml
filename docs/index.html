@@ -36,7 +36,7 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 </header>
 <main>
 <h2>What it is</h2>
-<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>0.4.0</b> covers class, use case, sequence and package diagrams, with the examples of the OMG specification, plus the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
+<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>0.5.0</b> covers class, use case, sequence, package and state machine diagrams, with the examples of the OMG specification, plus the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
 
 <h2>A short syntax, a safe one</h2>
 <p>Nodes chain automatically with an implicit cursor, relations are written as chains, and raw TikZ still works inside. The short commands exist only inside the <code>umldiagram</code> environment, so they never clash with beamer, amsmath or todonotes.</p>
@@ -79,6 +79,21 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 \end{umldiagram}</code></pre>
 <div class="fig"><img src="ex-package-merge.png" alt="Package merge"></div>
 <div class="fig"><img src="ex-package-import.png" alt="Public and private package imports"></div>
+<h2>State machine diagrams</h2>
+<p>States with compartments, composite states with regions, pseudostates, submachines, the graphical transition notation and protocol state machines (OMG chapter 14). A frame with its heading tab is one key.</p>
+<pre><code>\begin{umldiagram}[colors,straight,frame={stm Door \guillemotleft protocol\guillemotright}]
+  \Initial[at={(0,1.4)}]{i}{}
+  \State[at={(0,0)}]{op}{opened}  \State[at={(6.2,0)}]{cl}{closed}
+  \Transition{i -&gt; |create| op}
+  \Transition[offset=1.4mm]{op -&gt; |close/| cl}
+  \Transition[offset=-1.4mm]{cl -&gt; |open /| op}
+\end{umldiagram}</code></pre>
+<div class="fig"><img src="ex-state-phone.png" alt="Telephone state machine"></div>
+<div class="fig"><img src="ex-state-regions.png" alt="Composite state with two regions"></div>
+<div class="fig"><img src="ex-state-fork.png" alt="Fork and join around a composite state"></div>
+<div class="fig"><img src="ex-state-submachine.png" alt="Submachine state with an exit point"></div>
+<div class="fig"><img src="ex-state-pseudo.png" alt="Pseudostates and a choice"></div>
+<div class="fig"><img src="ex-state-graphic.png" alt="Graphical notation of a transition"></div>
 <h2>Jacobson stereotypes</h2>
 <pre><code>\begin{umldiagram}[LR,gap=2.4cm]
   \Actor{u}{User}  \Boundary{b}{LoginForm}

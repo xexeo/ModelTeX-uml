@@ -65,6 +65,15 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
           \file{umlmagic-ex-pkg-merge.tex}{\from{umlmagic.dtx}{ex-pkg-merge}}
           \file{umlmagic-ex-pkg-import.tex}{\from{umlmagic.dtx}{ex-pkg-import}}
           \file{umlmagic-ex-pkg-element.tex}{\from{umlmagic.dtx}{ex-pkg-element}}
+          \file{umlmagic-ex-sm-states.tex}{\from{umlmagic.dtx}{ex-sm-states}}
+          \file{umlmagic-ex-sm-pseudo.tex}{\from{umlmagic.dtx}{ex-sm-pseudo}}
+          \file{umlmagic-ex-sm-regions.tex}{\from{umlmagic.dtx}{ex-sm-regions}}
+          \file{umlmagic-ex-sm-fork.tex}{\from{umlmagic.dtx}{ex-sm-fork}}
+          \file{umlmagic-ex-sm-submachine.tex}{\from{umlmagic.dtx}{ex-sm-submachine}}
+          \file{umlmagic-ex-sm-phone.tex}{\from{umlmagic.dtx}{ex-sm-phone}}
+          \file{umlmagic-ex-sm-graphic.tex}{\from{umlmagic.dtx}{ex-sm-graphic}}
+          \file{umlmagic-ex-sm-defer.tex}{\from{umlmagic.dtx}{ex-sm-defer}}
+          \file{umlmagic-ex-sm-protocol.tex}{\from{umlmagic.dtx}{ex-sm-protocol}}
           \file{umlmagic-ex-composite.tex}{\from{umlmagic.dtx}{ex-composite}}
           \file{umlmagic-ex-assocclass.tex}{\from{umlmagic.dtx}{ex-assocclass}}
           \file{umlmagic-ex-qualified.tex}{\from{umlmagic.dtx}{ex-qualified}}
@@ -90,7 +99,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \usepackage[hidelinks]{hyperref}
 \AtBeginDocument{\hypersetup{hidelinks}}
 \newcommand\TikZ{Ti\emph{k}Z}
-\def\umlmagicversion{0.4.0}
+\def\umlmagicversion{0.5.0}
 \def\umlmagicdate{2026/12/18}
 \DisableCrossrefs
 \setlength{\parindent}{0pt}
@@ -150,8 +159,8 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % 1 & Class (and object) & 0.1.0 & classifier box, relations, labels\\
 % 2 & Use case & 0.2.0 & actor, ellipse, system boundary, \guillemotleft include\guillemotright\\
 % 3 & Sequence & 0.3.0 & lifeline, messages, activations, fragments\\
-% 4 & Package & \textbf{0.4.0} & nesting, ownership, import, access, merge, models, profiles\\
-% 5 & State machine & planned & state, pseudostates, transitions\\
+% 4 & Package & 0.4.0 & nesting, ownership, import, access, merge, models, profiles\\
+% 5 & State machine & \textbf{0.5.0} & states, regions, pseudostates, transitions, protocol\\
 % 6 & Activity & planned & actions, nodes, flows, partitions\\
 % 7 & Component and composite structure & planned & ports, ball and socket, parts\\
 % 8 & Deployment & planned & nodes (3D box), artifacts\\
@@ -641,7 +650,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 %</ex-constraints>
 % \fi
 % \subsection{Use case diagrams}
-% Use cases, actors, the system boundary (the subject), \texttt{include} and \texttt{extend}, in the notations of chapter 18 of the specification. The key \texttt{straight} of the environment draws the lines between facing anchors instead of right-angle routes, which suits use cases. The condition and the extension point of an \texttt{extend} are given by the key \texttt{note}, which draws the comment attached to the middle of the line.
+% Use cases, actors, the system boundary (the subject), \texttt{include} and \texttt{extend}, in the notations of chapter 18 of the specification. The key \texttt{frame=}\meta{heading} of \texttt{umldiagram} draws the frame of any diagram with its heading tab (\texttt{uc ATM}, \texttt{pkg Merge}, \texttt{stm Telephone}); \texttt{umlsequence} has its own \texttt{frame=} (the \texttt{sd} frame). The key \texttt{straight} of the environment draws the lines between facing anchors instead of right-angle routes, which suits use cases. The condition and the extension point of an \texttt{extend} are given by the key \texttt{note}, which draws the comment attached to the middle of the line.
 % \umlexample{uc-extend}{Extend with a condition and an extension point (OMG, figure 18.3)}
 % \iffalse
 %<*ex-uc-extend>
@@ -683,9 +692,9 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % \umlexample{uc-atm}{ATM system with use cases and actors (OMG, figure 18.10)}
 % \iffalse
 %<*ex-uc-atm>
-\begin{umldiagram}[colors,straight]
+\begin{umldiagram}[colors,straight,frame={uc ATM}]
   \Actor[at={(-1.5,0)}]{cu}{Customer}
-  \Actor[at={(12.5,0)}]{bk}{Bank}
+  \Actor[at={(14.6,0)}]{bk}{Bank}
   \UseCase[at={(4.5,2.4)}]{wd}{Withdraw}
   \UseCase[at={(5.5,0.6)}]{dp}{Deposit}
   \UseCase[at={(5.5,-1.2)}]{rg}{Register ATM}
@@ -828,7 +837,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % \umlexample{pkg-merge}{Package merge (OMG, figure 12.6)}
 % \iffalse
 %<*ex-pkg-merge>
-\begin{umldiagram}[colors,straight]
+\begin{umldiagram}[colors,straight,frame={pkg Merge}]
   \Class[at={(0,0)}]{PA}{A}
   \Class[at={(0,-1.9)}]{PB}{B}
   \Class[at={(4.4,0)}]{QA}{A}
@@ -881,6 +890,251 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \ElementImport[alias=Double]{Shapes -> Real}
 \end{umldiagram}
 %</ex-pkg-element>
+% \fi
+%
+% \section{State machine diagrams (phase 5)}\label{sec:sm}
+% A state machine diagram is a graph, so it uses \texttt{umldiagram}: the states are placed with \texttt{at} or by the cursor, and transitions are chains with the same operators as the other relations. The names follow the OMG model (chapter 14). Colour (\texttt{state}) and the frame \texttt{frame=\{stm Name\}} work as in the other diagrams.
+%
+% \begin{description}
+% \item[\cs{State}\oarg{keys}\marg{id}\marg{name}\marg{internal}] a rounded rectangle; the last argument is optional and holds the internal behaviours and transitions (\texttt{entry/}, \texttt{exit/}, \texttt{do/}, \texttt{event[guard]/effect}), one per line. Keys: \texttt{uml tab} (the name in a tab, as of a composite state), \texttt{uml invariant=}\meta{text} (the invariant of a protocol state, in brackets under the name) and \texttt{uml icon} (the decomposition icon of a composite state shown without its content).
+% \item[\cs{SubmachineState}\oarg{keys}\marg{id}\marg{name}\marg{machine}] a state that refers to another machine, written \emph{name~:~machine}. \cs{StateList}\marg{id}\marg{names} is the state list notation.
+% \item[\cs{CompositeState}\oarg{keys}\marg{id}\marg{name}\marg{members}] draws the composite state around states that are already placed. The regions are separated by a bar in the list of members, \texttt{a,b\textbar c,d}, and divided by dashed lines (vertical, or horizontal with \texttt{uml stacked}). Keys: \texttt{uml internal=}\meta{text} (the compartment of behaviours, below the name), \texttt{uml region names=}\meta{comma list} and \texttt{uml tab}.
+% \item[Pseudostates] \cs{Initial}, \cs{FinalState}, \cs{Junction} (also \cs{Merge}), \cs{Choice}\marg{id}\marg{text} (the text goes inside the diamond), \cs{ShallowHistory}, \cs{DeepHistory}, \cs{Terminate}, \cs{Fork} and \cs{Join} (a bar; with the key \texttt{uml horizontal} it lies down), \cs{EntryPoint} and \cs{ExitPoint}. Each one takes an optional last argument, the name written outside the symbol (\texttt{uml pos=above}, \texttt{left} or \texttt{right} moves it). Entry and exit points placed on the border of a submachine state are the connection point references.
+% \item[\cs{SignalReceipt}, \cs{SignalSend}, \cs{Action}]\marg{id}\marg{text} the symbols of the graphical notation of a transition, that together with \cs{Choice} and \cs{Merge} form the directed graph of figure 14.32.
+% \item[\cs{Transition}\oarg{keys}\marg{A -> \textbar label\textbar\ B}] an arrow with the open head; the label is the usual \emph{trigger [guard] / effect}. \cs{ProtocolTransition} is the same arrow with the label \emph{[precondition] event / [postcondition]}. A transition from a state to itself is a loop on its right, or on another side with \texttt{loop=below} (also \texttt{above} and \texttt{left}); \texttt{offset=}\meta{length} shifts the line, so that two transitions between the same states do not overlap.
+% \item[\cs{StateMachine}\oarg{keys}\marg{id}\marg{name}\marg{attributes}\marg{operations}] the class notation for the redefinition of state machines, with the keyword \guillemotleft statemachine\guillemotright.
+% \end{description}
+% Transitions of the kinds local and external need no new symbol: the arrow starts or ends where the source or target is, inside or outside the composite state.
+%
+% \umlexample{sm-states}{State notation: name, compartments, name tab, decomposition icon, invariant, submachine, state list (OMG, figures 14.4 to 14.8, 14.15 and 14.45)}
+% \iffalse
+%<*ex-sm-states>
+\begin{umldiagram}[colors]
+  \State[at={(0,0)}]{idle}{Idle}
+  \State[at={(3.8,0)}]{typ}{TypingPassword}{entry/setEchoInvisible()\\ exit/setEchoNormal()\\ character/handleCharacter()\\ help/displayHelp()}
+  \State[at={(9,0.2)},uml tab]{prt}{Printing}{do/print()}
+  \State[at={(0,-3.6)},uml icon]{proc}{Process}
+  \State[at={(3.8,-3.6)},uml invariant={balance $>$ 0}]{acc}{Account}
+  \SubmachineState[at={(8,-3.6)}]{ra}{readAmount}{ReadAmountSM}
+  \StateList[at={(3.8,-6.6)},minimum width=40mm]{sl}{S1, S2}
+  \State[at={(1.4,-9)}]{s3}{S3}
+  \State[at={(6.2,-9)}]{s4}{S4}
+  \Transition{sl -> |a| s3}
+  \Transition{sl -> |b| s4}
+\end{umldiagram}
+%</ex-sm-states>
+% \fi
+% \umlexample{sm-pseudo}{The pseudostates, and a choice with a junction (OMG, figures 14.18 to 14.26)}
+% \iffalse
+%<*ex-sm-pseudo>
+\begin{umldiagram}[colors]
+  \Initial[at={(0,0)}]{p1}{initial}
+  \FinalState[at={(2.8,0)}]{p2}{final}
+  \Junction[at={(5.4,0)}]{p3}{junction}
+  \Choice[at={(8,0)}]{p4}{}
+  \node[uml label,anchor=north] at (p4.south) {choice};
+  \ShallowHistory[at={(10.8,0)}]{p5}{shallowHistory}
+  \DeepHistory[at={(14,0)}]{p6}{deepHistory}
+  \Terminate[at={(0,-2.4)}]{p7}{terminate}
+  \Fork[at={(3,-2.4)}]{p8}{fork, join}
+  \Fork[at={(6.4,-2.4)},uml horizontal]{p9}{}
+  \EntryPoint[at={(9.2,-2.4)}]{p10}{entryPoint}
+  \ExitPoint[at={(12.6,-2.4)}]{p11}{exitPoint}
+  \Initial[at={(0,-5.8)}]{i}{}
+  \State[at={(2.6,-5.8)}]{a}{A}
+  \Choice[at={(5.6,-5.8)}]{c}{}
+  \State[at={(5.6,-3.6)}]{b}{B}
+  \State[at={(5.6,-8)}]{d}{D}
+  \Junction[at={(9.2,-5.8)}]{j}{}
+  \FinalState[at={(11.2,-5.8)}]{f}{}
+  \Transition{i -> a}
+  \Transition{a -> |go| c}
+  \Transition{c -> |[x > 0]| b}
+  \Transition{c -> |[else]| d}
+  \Transition{b -> j}
+  \Transition{d -> j}
+  \Transition{j -> f}
+\end{umldiagram}
+%</ex-sm-pseudo>
+% \fi
+% \umlexample{sm-regions}{A composite state with two regions and entry, exit and do behaviours (OMG, figure 14.10)}
+% \iffalse
+%<*ex-sm-regions>
+\begin{umldiagram}[colors,straight]
+  \Initial[at={(0,0)}]{i1}{}
+  \State[at={(0,-1.8)}]{a1}{Initial}
+  \State[at={(0,-3.9)}]{b1}{Running}
+  \FinalState[at={(0,-5.7)}]{f1}{}
+  \Initial[at={(5,0)}]{i2}{}
+  \State[at={(5,-1.8)}]{a2}{Initial}
+  \State[at={(5,-3.9)}]{b2}{Running}
+  \State[at={(7.8,-3.9)}]{w2}{Wait}
+  \FinalState[at={(5,-5.7)}]{f2}{}
+  \Transition{i1 -> a1}
+  \Transition{a1 -> |go/| b1}
+  \Transition{b1 -> |stop/| f1}
+  \Transition{i2 -> a2}
+  \Transition{a2 -> |go/| b2}
+  \Transition{b2 -> |pause/| w2}
+  \Transition{w2 -> |reset/| a2}
+  \Transition{b2 -> |stop/| f2}
+  \CompositeState[uml internal={entry/ turn on main light\\ do/ flash secondary light\\ exit/ turn off main light; turn off secondary light}]{lo}{LightOn}{i1,a1,b1,f1|i2,a2,b2,w2,f2}
+\end{umldiagram}
+%</ex-sm-regions>
+% \fi
+% \umlexample{sm-fork}{Fork and join around a composite state with a name tab and two regions (OMG, figure 14.27)}
+% \iffalse
+%<*ex-sm-fork>
+\begin{umldiagram}[colors,straight]
+  \State[at={(0,0)}]{su}{Setup}
+  \Fork[at={(2.2,0)}]{fk}{}
+  \State[at={(5,1.2)}]{a1}{A1}
+  \State[at={(8.2,1.2)}]{a2}{A2}
+  \State[at={(5,-1.2)}]{b1}{B1}
+  \State[at={(8.2,-1.2)}]{b2}{B2}
+  \Fork[at={(11.2,0)}]{jn}{}
+  \State[at={(13.8,0)}]{cl}{Cleanup}
+  \CompositeState[uml tab,uml stacked]{pr}{Process}{a1,a2|b1,b2}
+  \Transition{su -> fk}
+  \Transition{fk -> a1}
+  \Transition{fk -> b1}
+  \Transition{a1 -> a2}
+  \Transition{b1 -> b2}
+  \Transition{a2 -> jn}
+  \Transition{b2 -> jn}
+  \Transition{jn -> cl}
+\end{umldiagram}
+%</ex-sm-fork>
+% \fi
+% \umlexample{sm-submachine}{A state machine with an exit point, and a submachine state that uses it (OMG, figures 14.12 and 14.14)}
+% \iffalse
+%<*ex-sm-submachine>
+\begin{umldiagram}[colors,frame={stm ReadAmountSM}]
+  \Initial[at={(0,0)}]{i}{}
+  \State[at={(2.4,0)}]{sa}{selectAmount}
+  \State[at={(7.4,-2.6)}]{ea}{enterAmount}
+  \FinalState[at={(2.4,-2.6)}]{ok}{ok}
+  \ExitPoint[at={(11,-2.6)}]{ab}{aborted}
+  \Transition{i -> sa}
+  \Transition{sa -> |amount| ok}
+  \Transition{sa -> |otherAmount| ea}
+  \Transition{sa -> |abort| ab}
+  \Transition{ea -> |abort| ab}
+  \Transition{ea -> |ok| ok}
+\end{umldiagram}
+
+\bigskip
+\begin{umldiagram}[colors,frame={stm ATM}]
+  \Initial[at={(0,0)}]{i}{}
+  \State[at={(3,0)}]{vc}{verifyCard}
+  \SubmachineState[at={(3,-2.8)}]{ra}{readAmount}{ReadAmountSM}
+  \ExitPoint[at={(ra.north east)},uml pos=above]{ex}{aborted}
+  \State[at={(-0.6,-5.6)}]{os}{outOfService}
+  \State[at={(3,-5.6)}]{vt}{verifyTransaction}
+  \State[at={(7.4,-5.6)}]{cr}{CardReleased}
+  \Transition{i -> vc}
+  \Transition{vc -> |acceptCard/| ra}
+  \Transition{ra -> |outOfService/| os}
+  \Transition{ra -> vt}
+  \Transition{vt -> |releaseCard/| cr}
+  \Transition{ex -> cr}
+\end{umldiagram}
+%</ex-sm-submachine>
+% \fi
+% \umlexample{sm-phone}{A state machine for a simple telephone (OMG, figure 14.36)}
+% \iffalse
+%<*ex-sm-phone>
+\begin{umldiagram}[colors,straight,frame={stm Telephone}]
+  \Initial[at={(0,-1.6)}]{i0}{}
+  \State[at={(0,1.6)}]{idle}{Idle}
+  \Initial[at={(5,4)}]{i2}{}
+  \State[at={(5,1.6)}]{dt}{DialTone}{do/ play dial tone}
+  \State[at={(9.6,4)}]{to}{Time-out}{do/ play message}
+  \State[at={(14.4,1.6)}]{di}{Dialing}
+  \State[at={(9.6,0.2)}]{inv}{Invalid}{do/ play message}
+  \State[at={(14.4,-1)}]{co}{Connecting}
+  \State[at={(9.6,-2.6)}]{bu}{Busy}{do/ play busy tone}
+  \State[at={(14.4,-3.4)}]{ri}{Ringing}{do/ play ringing tone}
+  \State[at={(5.2,-5.8)}]{pi}{Pinned}
+  \State[at={(9.8,-5.8)}]{tk}{Talking}
+  \CompositeState{ac}{Active}{i2,dt,to,di,inv,co,bu,ri,pi,tk}
+  \EntryPoint[at={([xshift=1.2cm]ac.north west)},uml pos=above]{ae}{activeEntry}
+  \ExitPoint[at={(7,-9.6)}]{ab}{aborted}
+  \FinalState[at={(12,-9.6)}]{fn}{}
+  \Transition{i0 -> idle}
+  \Transition[offset=2mm]{idle -> |lift receiver| dt}
+  \Transition[offset=-2mm]{ac -> |hang up| idle}
+  \Transition{i2 -> dt}
+  \Transition{dt -> |after (15 sec.)| to}
+  \Transition{dt -> |digit(n) [invalid]| inv}
+  \Transition{dt -> |digit(n)| di}
+  \Transition{di -> |after (15 sec.)| to}
+  \Transition[loop=above]{di -> |digit(n) [incomplete]| di}
+  \Transition{di -> |digit(n) [valid]| co}
+  \Transition{co -> |busy| bu}
+  \Transition{co -> |connected| ri}
+  \Transition{ri -> |callee answers| tk}
+  \Transition[offset=3.2mm]{pi -> |answers| tk}
+  \Transition[offset=-3.2mm]{tk -> |hangs up| pi}
+  \Transition{ac -> |abort| ab}
+  \Transition{ac -> |terminate| fn}
+\end{umldiagram}
+%</ex-sm-phone>
+% \fi
+% \umlexample{sm-graphic}{The graphical notation of a transition: signal receipt, choice, signal send, action and merge (OMG, figure 14.32)}
+% \iffalse
+%<*ex-sm-graphic>
+\begin{umldiagram}[colors]
+  \State[at={(0,0)}]{idle}{Idle}
+  \SignalReceipt[at={(0,-2)}]{rq}{Req(Id)}
+  \Choice[at={(0,-3.8)}]{ch}{}
+  \SignalSend[at={(-2.8,-5.6)}]{mi}{Minor(Id)}
+  \SignalSend[at={(2.8,-5.6)}]{ma}{Major(Id)}
+  \Action[at={(-2.8,-7.4)}]{a1}{MinorReq := Id;}
+  \Action[at={(2.8,-7.4)}]{a2}{MajorReq := Id;}
+  \Merge[at={(0,-9.2)}]{mg}{}
+  \State[at={(0,-10.8)}]{busy}{Busy}
+  \Transition{idle -> rq}
+  \Transition{rq -> ch}
+  \Transition{ch -> |[Id <= 10]| mi}
+  \Transition{ch -> |[Id > 10]| ma}
+  \Transition{mi -> a1}
+  \Transition{ma -> a2}
+  \Transition{a1 -> mg}
+  \Transition{a2 -> mg}
+  \Transition{mg -> busy}
+\end{umldiagram}
+%</ex-sm-graphic>
+% \fi
+% \umlexample{sm-defer}{Deferred triggers and an internal transition written in its state (OMG, figure 14.33)}
+% \iffalse
+%<*ex-sm-defer>
+\begin{umldiagram}[colors]
+  \Initial[at={(0,0)}]{i}{}
+  \State[at={(0,-1.8)}]{in}{Initializing}{request/defer}
+  \State[at={(0,-4.6)}]{pr}{Primed}{request/defer}
+  \State[at={(0,-7.4)}]{op}{Operational}{request/handleReq()}
+  \Transition{i -> in}
+  \Transition{in -> |initDone/| pr}
+  \Transition{pr -> |start/| op}
+\end{umldiagram}
+%</ex-sm-defer>
+% \fi
+% \umlexample{sm-protocol}{A protocol state machine, with pre- and postconditions on the transitions (OMG, figures 14.44 to 14.46)}
+% \iffalse
+%<*ex-sm-protocol>
+\begin{umldiagram}[colors,frame={stm Door \guillemotleft protocol\guillemotright}]
+  \Initial[at={(0,1.4)}]{i}{}
+  \State[at={(0,0)}]{op}{opened}
+  \State[at={(6.2,0)}]{cl}{closed}
+  \State[at={(6.2,-3)}]{lk}{lock}
+  \Transition{i -> |create| op}
+  \Transition[offset=1.4mm]{op -> |[doorway ->isEmpty()] close/| cl}
+  \Transition[offset=-1.4mm]{cl -> |open /| op}
+  \Transition[offset=-8mm]{cl -> |lock /| lk}
+  \Transition[offset=8mm]{lk -> |unlock /| cl}
+\end{umldiagram}
+%</ex-sm-protocol>
 % \fi
 %
 % \section{Models from other tools}\label{sec:xmi}
@@ -1272,7 +1526,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \def\umlmagic@midname{umlmid}
 \def\umlmagic@nameat{}
 \def\umlmagic@mergetip{uml triangle}
-\def\umlmagic@kinds{class,interface,enumeration,datatype,instance,note,package,diamond,actor,usecase,subject}
+\def\umlmagic@kinds{class,interface,enumeration,datatype,instance,note,package,diamond,actor,usecase,subject,state}
 %    \end{umlcode}
 % \iffalse
 %</library>
@@ -1294,6 +1548,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \definecolor{umlcolor-actor}{HTML}{E4EEF2}
 \definecolor{umlcolor-usecase}{HTML}{DDF1E0}
 \definecolor{umlcolor-subject}{HTML}{FFFFFF}
+\definecolor{umlcolor-state}{HTML}{FBEBCF}
 \def\umlmagic@setcolors#1{%
   \edef\umlmagic@tmp{#1}\def\umlmagic@true{true}%
   \@for\umlmagic@k:=\umlmagic@kinds\do{%
@@ -1351,6 +1606,8 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   uml end shift/.code={\def\umlmagic@eshift{#1}},
   uml vertical/.is if=umlmagic@vert,
   uml side name/.is if=umlmagic@sidename,
+  uml loop/.store in=\umlmagic@loopdir,
+  uml transition/.style={uml tips={}{uml open},uml end shift=3.5mm,uml side name},
   first horizontal/.is if=umlmagic@fh,
   last horizontal/.is if=umlmagic@lh,
   uml top route/.is if=umlmagic@topr,
@@ -1647,10 +1904,16 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \fi\fi}
 \def\umlmagic@opt#1#2#3{\umlmagic@isempty{#3}\else\path (#1) node[#2]{#3};\fi}
 \def\umlmagic@nameat@{}
+\def\umlmagic@loopdir{}
+\def\umlmagic@lp@right#1#2#3{\path (#1) -- (#2) node[uml label,midway,anchor=west,xshift=8.8mm]{#3};}
+\def\umlmagic@lp@left#1#2#3{\path (#1) -- (#2) node[uml label,midway,anchor=east,xshift=-8.8mm]{#3};}
+\def\umlmagic@lp@below#1#2#3{\path (#1) -- (#2) node[uml label,midway,anchor=north,yshift=-8.8mm]{#3};}
+\def\umlmagic@lp@above#1#2#3{\path (#1) -- (#2) node[uml label,midway,anchor=south,yshift=8.8mm]{#3};}
 \newif\ifumlmagic@sidename
 \def\umlmagic@name#1#2#3{%
   \umlmagic@isempty{#3}\else
     \ifx\umlmagic@nameat\@empty
+     \ifx\umlmagic@loopdir\@empty
       \ifumlmagic@sidename
         \ifumlmagic@fh
           \path (#1) -- (#2 |- #1) node[uml label,midway,above]{#3};%
@@ -1662,6 +1925,9 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
       \else
         \path (#1) -- (#2) node[uml name]{#3};%
       \fi
+     \else
+      \csname umlmagic@lp@\umlmagic@loopdir\endcsname{#1}{#2}{#3}%
+     \fi
     \else
       \path (\umlmagic@nameat) node[uml label,anchor=south]{#3};%
     \fi
@@ -1952,6 +2218,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
     \edef#1{\unexpanded\expandafter{#1},\unexpanded\expandafter{#2}}\fi}
 \def\umlmagic@dsl@optional#1{\IfNoValueTF{#1}{}{#1}}
 \pgfqkeys{/umlmagic/dsl/env}{
+  frame/.store in=\umlmagic@dsl@frame,
   LR/.code={\def\umlmagic@dsl@dir{right}},
   RL/.code={\def\umlmagic@dsl@dir{left}},
   TD/.code={\def\umlmagic@dsl@dir{below}},
@@ -2017,6 +2284,8 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   class/.store in=\umlmagic@dsl@class,
   note/.store in=\umlmagic@dsl@note,
   alias/.store in=\umlmagic@dsl@alias,
+  loop/.store in=\umlmagic@dsl@loop,
+  offset/.store in=\umlmagic@dsl@offset,
   color/.code={\edef\umlmagic@dsl@x{draw={#1}}\umlmagic@dsl@push\umlmagic@dsl@extra\umlmagic@dsl@x},
   .unknown/.code={%
     \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
@@ -2064,6 +2333,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \def\umlmagic@dsl@style@include{uml dependency}
 \def\umlmagic@dsl@style@extend{uml dependency}
 \def\umlmagic@dsl@style@link{uml link}
+\def\umlmagic@dsl@style@trans{uml transition}
 \def\umlmagic@dsl@style@pimport{uml dependency,uml side name}
 \def\umlmagic@dsl@style@paccess{uml dependency,uml side name}
 \def\umlmagic@dsl@style@pmerge{uml dependency,uml side name}
@@ -2128,6 +2398,32 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
       \xdef\umlmagic@dsl@ea{\umlmagic@dsl@e.north}%
     \fi
   \fi\fi\fi}
+\def\umlmagic@dsl@trname{trans}
+\def\umlmagic@dsl@loop@right{%
+  \edef\umlmagic@dsl@sa{[yshift=4.5mm]\umlmagic@dsl@s.east}%
+  \edef\umlmagic@dsl@ea{[yshift=-4.5mm]\umlmagic@dsl@s.east}%
+  \def\umlmagic@dsl@rt{route={-- ++(8mm,0) |-},uml side route}}
+\def\umlmagic@dsl@loop@left{%
+  \edef\umlmagic@dsl@sa{[yshift=4.5mm]\umlmagic@dsl@s.west}%
+  \edef\umlmagic@dsl@ea{[yshift=-4.5mm]\umlmagic@dsl@s.west}%
+  \def\umlmagic@dsl@rt{route={-- ++(-8mm,0) |-}}}
+\def\umlmagic@dsl@loop@below{%
+  \edef\umlmagic@dsl@sa{[xshift=-4.5mm]\umlmagic@dsl@s.south}%
+  \edef\umlmagic@dsl@ea{[xshift=4.5mm]\umlmagic@dsl@s.south}%
+  \def\umlmagic@dsl@rt{route={-- ++(0,-8mm) -|}}}
+\def\umlmagic@dsl@loop@above{%
+  \edef\umlmagic@dsl@sa{[xshift=-4.5mm]\umlmagic@dsl@s.north}%
+  \edef\umlmagic@dsl@ea{[xshift=4.5mm]\umlmagic@dsl@s.north}%
+  \def\umlmagic@dsl@rt{route={-- ++(0,8mm) -|}}}
+\def\umlmagic@dsl@selfloop{%
+  \ifx\umlmagic@dsl@loop\@empty
+    \ifx\umlmagic@dsl@kind\umlmagic@dsl@trname\def\umlmagic@dsl@loopx{right}\else\def\umlmagic@dsl@loopx{}\fi
+  \else\let\umlmagic@dsl@loopx\umlmagic@dsl@loop\fi
+  \ifx\umlmagic@dsl@loopx\@empty\def\umlmagic@dsl@loopc{right}\else\let\umlmagic@dsl@loopc\umlmagic@dsl@loopx\fi
+  \csname umlmagic@dsl@loop@\umlmagic@dsl@loopc\endcsname
+  \ifx\umlmagic@dsl@loopx\@empty\else
+    \edef\umlmagic@dsl@rt{\umlmagic@dsl@rt,uml loop=\umlmagic@dsl@loopx}\fi
+  \umlmagic@dsl@vertfalse}
 \def\umlmagic@dsl@hop#1#2#3#4#5{%
   \edef\umlmagic@dsl@kind{#1}%
   \ifx\umlmagic@dsl@kind\umlmagic@dsl@kdefault\let\umlmagic@dsl@kind\umlmagic@dsl@defkind\fi
@@ -2153,12 +2449,14 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
       \noexpand\\[-1pt]\unexpanded\expandafter{\umlmagic@dsl@alias}\noexpand\end{tabular}}%
   \fi
   \ifx\umlmagic@dsl@s\umlmagic@dsl@e
-    \edef\umlmagic@dsl@sa{[yshift=4.5mm]\umlmagic@dsl@s.east}%
-    \edef\umlmagic@dsl@ea{[yshift=-4.5mm]\umlmagic@dsl@s.east}%
-    \def\umlmagic@dsl@rt{route={-- ++(8mm,0) |-},uml side route}%
-    \umlmagic@dsl@vertfalse
+    \umlmagic@dsl@selfloop
   \else
     \umlmagic@dsl@anchors
+    \ifx\umlmagic@dsl@offset\@empty\else
+      \ifumlmagic@dsl@vert\def\umlmagic@dsl@ov{xshift}\else\def\umlmagic@dsl@ov{yshift}\fi
+      \edef\umlmagic@dsl@sa{[\umlmagic@dsl@ov=\umlmagic@dsl@offset]\umlmagic@dsl@sa}%
+      \edef\umlmagic@dsl@ea{[\umlmagic@dsl@ov=\umlmagic@dsl@offset]\umlmagic@dsl@ea}%
+    \fi
   \fi
   \expandafter\let\expandafter\umlmagic@dsl@st\csname umlmagic@dsl@style@\umlmagic@dsl@kind\endcsname
   \edef\umlmagic@dsl@opt{\umlmagic@dsl@st\ifumlmagic@dsl@vert,uml vertical\fi
@@ -2206,6 +2504,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
     \def \umlmagic@dsl@name {} \def \umlmagic@dsl@class {} \def \umlmagic@dsl@note {}
     \def \umlmagic@dsl@extra {}
     \def \umlmagic@dsl@alias {}
+    \def \umlmagic@dsl@loop {} \def \umlmagic@dsl@offset {}
     \pgfqkeys { /umlmagic/dsl/rel } {#2}
     \tl_set:Nn \l__umlmagic_chain_tl { ~ #3 ~ }
     \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~<|.~ } { \__umlmagic_mark:nn {real}{1} }
@@ -2275,6 +2574,8 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \def\umlmagic@dsl@two#1#2#3#4{\umlmagic@dsl@g{\umlmagic@dsl@twoa#1{#2}{#3}{#4}}}
 \def\umlmagic@dsl@twoa#1#2#3#4#5{\umlmagic@dsl@g{\umlmagic@dsl@twob#1{#2}{#3}{#4}{#5}}}
 \def\umlmagic@dsl@twob#1#2#3#4#5#6{\umlmagic@dsl@emit#1{#2}{#3}{{#4}{#5}{#6}}}
+\def\umlmagic@dsl@psd#1#2#3{\umlmagic@dsl@g{\umlmagic@dsl@psdb#1{#2}{#3}}}
+\def\umlmagic@dsl@psdb#1#2#3#4{\umlmagic@dsl@emit#1{#2}{#3}{{#3}{#4}}}
 \def\umlmagic@dsl@one#1#2#3#4{\umlmagic@dsl@g{\umlmagic@dsl@onea#1{#2}{#3}{#4}}}
 \def\umlmagic@dsl@onea#1#2#3#4#5{\umlmagic@dsl@emit#1{#2}{#3}{{#4}{#5}}}
 \def\umlmagic@dsl@activate{%
@@ -2328,14 +2629,48 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \DeclareDocumentCommand\ElementAccess{O{} m}{\umlmagic@dsl@chain{paccess}{##1}{##2}}%
   \DeclareDocumentCommand\PackageMerge{O{} m}{\umlmagic@dsl@chain{pmerge}{##1}{##2}}%
   \DeclareDocumentCommand\ProfileApplication{O{} m}{\umlmagic@dsl@chain{papply}{##1}{##2}}%
+  \DeclareDocumentCommand\State{O{} m m}{\umlmagic@dsl@one\umlstate{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\StateList{O{} m m}{\umlmagic@dsl@emit\umlstate{##1}{##2}{{##3}{}}}%
+  \DeclareDocumentCommand\SubmachineState{O{} m m m}{%
+    \umlmagic@dsl@one\umlstate{##1}{##2}{##3 :\\ ##4}}%
+  \DeclareDocumentCommand\CompositeState{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlcomposite{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\StateMachine{O{} m m}{\umlmagic@dsl@two\umlstatemachine{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Initial{O{} m}{\umlmagic@dsl@psd\umlinitial{##1}{##2}}%
+  \DeclareDocumentCommand\FinalState{O{} m}{\umlmagic@dsl@psd\umlfinal{##1}{##2}}%
+  \DeclareDocumentCommand\Junction{O{} m}{\umlmagic@dsl@psd\umljunction{##1}{##2}}%
+  \DeclareDocumentCommand\Merge{O{} m}{\umlmagic@dsl@psd\umljunction{##1}{##2}}%
+  \DeclareDocumentCommand\Choice{O{} m}{\umlmagic@dsl@psd\umlchoice{##1}{##2}}%
+  \DeclareDocumentCommand\ShallowHistory{O{} m}{\umlmagic@dsl@psd\umlshallowhistory{##1}{##2}}%
+  \DeclareDocumentCommand\DeepHistory{O{} m}{\umlmagic@dsl@psd\umldeephistory{##1}{##2}}%
+  \DeclareDocumentCommand\Terminate{O{} m}{\umlmagic@dsl@psd\umlterminate{##1}{##2}}%
+  \DeclareDocumentCommand\Fork{O{} m}{\umlmagic@dsl@psd\umlfork{##1}{##2}}%
+  \DeclareDocumentCommand\Join{O{} m}{\umlmagic@dsl@psd\umlfork{##1}{##2}}%
+  \DeclareDocumentCommand\EntryPoint{O{} m}{\umlmagic@dsl@psd\umlentrypoint{##1}{##2}}%
+  \DeclareDocumentCommand\ExitPoint{O{} m}{\umlmagic@dsl@psd\umlexitpoint{##1}{##2}}%
+  \DeclareDocumentCommand\SignalReceipt{O{} m m}{\umlmagic@dsl@emit\umlsignalreceipt{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\SignalSend{O{} m m}{\umlmagic@dsl@emit\umlsignalsend{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\Action{O{} m m}{\umlmagic@dsl@emit\umlaction{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\Transition{O{} m}{\umlmagic@dsl@chain{trans}{##1}{##2}}%
+  \DeclareDocumentCommand\ProtocolTransition{O{} m}{\umlmagic@dsl@chain{trans}{##1}{##2}}%
 }
+\def\umlmagic@frametab#1#2{%
+  \node[uml box,anchor=north west,inner xsep=2mm,inner ysep=1mm,fill=white,name=#2]
+    at (umlmagic@frm.north west){\umlmagic@font\bfseries #1};
+  \path[fill=white,draw=white,line width=0.9pt] (#2.south east) -- ++(-2.2mm,0)
+    -- ++(2.2mm,2.2mm) -- cycle;
+  \draw[uml line] ([xshift=-2.2mm]#2.south east) -- ([yshift=2.2mm]#2.south east);}
+\def\umlmagic@frame#1{%
+  \path (current bounding box.north west) ++(0,6mm);
+  \node[uml line,fit=(current bounding box),inner sep=3mm,name=umlmagic@frm]{};
+  \umlmagic@frametab{#1}{umlmagic@fpg}}
 \NewDocumentEnvironment{umldiagram}{O{}}
   {%
     \begingroup
     \umlmagic@dsl@fitfalse\umlmagic@dsl@haslastfalse\umlmagic@dsl@noadvfalse\umlmagic@dsl@straightfalse
     \def\umlmagic@dsl@dir{right}\def\umlmagic@dsl@gap{1.6cm}%
     \def\umlmagic@dsl@fitwidth{\linewidth}%
-    \def\umlmagic@dsl@tikzopts{}\def\umlmagic@dsl@last{}%
+    \def\umlmagic@dsl@tikzopts{}\def\umlmagic@dsl@last{}\def\umlmagic@dsl@frame{}%
     \pgfqkeys{/umlmagic/dsl/env}{#1}%
     \ifumlmagic@dsl@fit\begin{lrbox}{\umlmagic@dsl@box}\fi
     \edef\umlmagic@dsl@x{uml diagram,node distance=\umlmagic@dsl@gap
@@ -2344,6 +2679,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
     \umlmagic@dsl@activate
   }
   {%
+    \ifx\umlmagic@dsl@frame\@empty\else\umlmagic@frame{\umlmagic@dsl@frame}\fi
     \endtikzpicture
     \ifumlmagic@dsl@fit
       \end{lrbox}%
@@ -2356,6 +2692,238 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \tikzset{uml dsl/.style={uml diagram,
   execute at begin picture={\umlmagic@dsl@haslastfalse\def\umlmagic@dsl@dir{right}%
     \umlmagic@dsl@activate}}}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% \subsection{State machine diagrams}\label{sec:impl-sm}
+%
+% A state machine diagram is a graph, so it uses \texttt{umldiagram} and its router. The new pieces are the nodes and the transitions. A \emph{state} is a rounded rectangle with a name compartment and, below a line, the internal behaviours and transitions. A \emph{composite state} is a box drawn around states that already exist (as the packages of \cs{umlpackagefit}); its regions are written between bars, \texttt{a,b\textbar c,d}, and are separated by dashed lines. Pseudostates are small shapes (nodes) whose name, when there is one, is a label outside. The graphical notation of a transition (signal receipt, signal send, action, choice, merge) is made of nodes of the same family. A transition is a \cs{umlrel} with an open head; a transition from a state to itself is a loop on any side, and parallel transitions are shifted with \texttt{offset}.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\newif\ifumlmagic@sttab
+\newif\ifumlmagic@sticon
+\newif\ifumlmagic@ststacked
+\def\umlmagic@qend{\umlmagic@qend}
+\tikzset{
+  uml internal/.code={}, uml invariant/.code={}, uml region names/.code={},
+  uml tab/.code={}, uml icon/.code={}, uml stacked/.code={}, uml pos/.code={},
+  uml state/.style={uml box,rounded corners=3.2mm,fill=umlfill-state,inner xsep=0pt,
+    inner ysep=1.6mm,minimum height=8.5mm,align=center},
+  uml initial/.style={circle,fill=black,draw=black,line width=\umlmagic@lw,minimum size=3.8mm,
+    inner sep=0pt,outer sep=0pt},
+  uml junction/.style={circle,fill=black,draw=black,line width=\umlmagic@lw,minimum size=2.8mm,
+    inner sep=0pt,outer sep=0pt},
+  uml final/.style={circle,draw=black,line width=\umlmagic@lw,fill=white,minimum size=5.4mm,
+    inner sep=0pt,outer sep=0pt,
+    path picture={\fill[black] (path picture bounding box.center) circle (1.95mm);}},
+  uml history/.style={circle,draw=black,line width=\umlmagic@lw,fill=white,minimum size=5.4mm,
+    inner sep=0pt,outer sep=0pt,font=\umlmagic@labelfont},
+  uml terminate/.style={circle,draw=none,minimum size=4.8mm,inner sep=0pt,outer sep=0pt,
+    path picture={\coordinate (umlmagic@pc) at (path picture bounding box.center);
+      \draw[uml line] ([shift={(-1.65mm,-1.65mm)}]umlmagic@pc) -- ([shift={(1.65mm,1.65mm)}]umlmagic@pc)
+        ([shift={(-1.65mm,1.65mm)}]umlmagic@pc) -- ([shift={(1.65mm,-1.65mm)}]umlmagic@pc);}},
+  uml entry/.style={circle,draw=black,line width=\umlmagic@lw,fill=white,minimum size=3.8mm,
+    inner sep=0pt,outer sep=0pt},
+  uml exit/.style={circle,draw=black,line width=\umlmagic@lw,fill=white,minimum size=3.8mm,
+    inner sep=0pt,outer sep=0pt,
+    path picture={\coordinate (umlmagic@pc) at (path picture bounding box.center);
+      \draw[uml line] ([shift={(-1.25mm,-1.25mm)}]umlmagic@pc) -- ([shift={(1.25mm,1.25mm)}]umlmagic@pc)
+        ([shift={(-1.25mm,1.25mm)}]umlmagic@pc) -- ([shift={(1.25mm,-1.25mm)}]umlmagic@pc);}},
+  uml choice/.style={diamond,draw=black,line width=\umlmagic@lw,fill=umlfill-state,aspect=1,
+    minimum width=7mm,minimum height=7mm,inner sep=0pt,outer sep=0pt,font=\umlmagic@labelfont},
+  uml horizontal/.style={minimum width=13mm,minimum height=1.6mm},
+  uml fork/.style={rectangle,draw=black,fill=black,line width=\umlmagic@lw,inner sep=0pt,
+    outer sep=0pt,minimum width=1.6mm,minimum height=13mm},
+  uml action/.style={uml box,fill=umlfill-state,inner sep=2.2mm,minimum height=7mm,
+    minimum width=14mm,align=center},
+  uml receipt/.style={uml fillkind=state,uml box,draw=none,fill=none,inner xsep=5mm,
+    inner ysep=2mm,minimum height=7mm,minimum width=14mm,align=center,
+    path picture={\path[uml line,fill=umlfill-this] let \p1=(path picture bounding box.south west),
+      \p2=(path picture bounding box.north east) in
+      (\x1,\y1) -- (\x1+3mm,{(\y1+\y2)/2}) -- (\x1,\y2) -- (\x2,\y2) -- (\x2,\y1) -- cycle;}},
+  uml send/.style={uml fillkind=state,uml box,draw=none,fill=none,inner xsep=5mm,
+    inner ysep=2mm,minimum height=7mm,minimum width=14mm,align=center,
+    path picture={\path[uml line,fill=umlfill-this] let \p1=(path picture bounding box.south west),
+      \p2=(path picture bounding box.north east) in
+      (\x1,\y1) -- (\x1,\y2) -- (\x2-3mm,\y2) -- (\x2,{(\y1+\y2)/2}) -- (\x2-3mm,\y1) -- cycle;}}}
+\def\umlmagic@stscan#1#2{%
+  \def\umlmagic@stid{#2}\def\umlmagic@stint{}\def\umlmagic@stinv{}\def\umlmagic@strn{}%
+  \umlmagic@sttabfalse\umlmagic@sticonfalse\umlmagic@ststackedfalse
+  \colorlet{umlfill-sc}{umlfill-state}%
+  \pgfkeys{/umlmagic/st/.cd,
+    name/.code={\def\umlmagic@stid{##1}},
+    uml internal/.code={\def\umlmagic@stint{##1}},
+    uml invariant/.code={\def\umlmagic@stinv{##1}},
+    uml region names/.code={\def\umlmagic@strn{##1}},
+    uml tab/.code={\umlmagic@sttabtrue},
+    uml icon/.code={\umlmagic@sticontrue},
+    uml stacked/.code={\umlmagic@ststackedtrue},
+    uml fill/.code={\colorlet{umlfill-sc}{##1}},
+    fill/.code={\colorlet{umlfill-sc}{##1}},
+    .unknown/.code={},#1}}
+\def\umlmagic@sthead#1{%
+  \ifx\umlmagic@stinv\@empty\bfseries #1\else
+    \begin{tabular}[t]{@{}c@{}}\bfseries #1\\[-1pt]\normalfont[\umlmagic@stinv]\end{tabular}\fi}
+\def\umlmagic@sttext#1#2{%
+  \umlmagic@font
+  \umlmagic@isempty{#2}%
+    \begin{tabular}{@{\kern2.4mm}c@{\kern2.4mm}}\umlmagic@sthead{#1}\end{tabular}%
+  \else
+    \begin{tabular}{@{\kern2.4mm}c@{\kern2.4mm}}\umlmagic@sthead{#1}\\[1pt]\hline\noalign{\vskip2pt}%
+      \begin{tabular}[t]{@{}l@{}}#2\end{tabular}\end{tabular}%
+  \fi}
+\def\umlmagic@sticonmark{%
+  \draw[uml line,rounded corners=0.5mm] ([shift={(-8.2mm,1.5mm)}]\umlmagic@stid.south east) rectangle ++(2.7mm,1.7mm)
+    ([shift={(-3.6mm,1.5mm)}]\umlmagic@stid.south east) rectangle ++(2.7mm,1.7mm);
+  \draw[uml line] ([shift={(-5.5mm,2.35mm)}]\umlmagic@stid.south east) -- ++(1.9mm,0);}
+\NewDocumentCommand\umlstate{O{} m m}{%
+  \begingroup\umlmagic@stscan{#1}{#2}%
+  \umlmagic@isempty{#3}\def\umlmagic@stw{17mm}\else\def\umlmagic@stw{0pt}\fi
+  \ifumlmagic@sttab
+    \node[uml state,minimum width=17mm,fill=umlfill-sc,name={#2},#1]%
+      {\umlmagic@font\begin{tabular}[t]{@{\kern2.4mm}l@{\kern2.4mm}}#3\end{tabular}};%
+    \node[uml box,fill=umlfill-sc,anchor=south west,inner xsep=3pt,inner ysep=1.5pt]
+      at (\umlmagic@stid.north west){\umlmagic@font\umlmagic@sthead{#2}};%
+  \else
+    \edef\umlmagic@tmp{\noexpand\node[uml state,minimum width=\umlmagic@stw,fill=umlfill-sc,%
+      name={#2},\unexpanded{#1}]{\noexpand\umlmagic@sttext{\unexpanded{#2}}{\unexpanded{#3}}};}%
+    \umlmagic@tmp
+    \ifumlmagic@sticon\umlmagic@sticonmark\fi
+  \fi
+  \endgroup}
+\NewDocumentCommand\umlstatemachine{O{} m m m}{%
+  \umlstereoclass[#1]{statemachine}{#2}{#3}{#4}}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% The composite state. The members are grouped into regions; one invisible node is fitted around each region and one around all of them, the header (the name, and the internal compartment when there is one) is placed above, and the box is fitted around everything and filled on the background layer, so that it does not cover the members.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\def\umlmagic@rgnodes#1{%
+  \edef\umlmagic@cmrg{\the\numexpr\umlmagic@cmrg+1\relax}%
+  \def\umlmagic@gl{}\@for\umlmagic@fk:=#1\do{\edef\umlmagic@gl{\umlmagic@gl(\umlmagic@fk)}}%
+  \edef\umlmagic@fitlist{\umlmagic@fitlist\umlmagic@gl}%
+  \edef\umlmagic@tmp{\noexpand\path node[inner sep=0pt,fit=\umlmagic@gl,name=umlmagic@rg\umlmagic@cmrg]{};}%
+  \umlmagic@tmp}
+\def\umlmagic@rgstep#1|#2\umlmagic@qend|{%
+  \umlmagic@rgnodes{#1}%
+  \def\umlmagic@rest{#2}\ifx\umlmagic@rest\@empty\else\umlmagic@rgstep#2\umlmagic@qend|\fi}
+\def\umlmagic@rglabels{%
+  \def\umlmagic@rnk{0}%
+  \ifx\umlmagic@strn\@empty\else
+    \@for\umlmagic@rn:=\umlmagic@strn\do{%
+      \edef\umlmagic@rnk{\the\numexpr\umlmagic@rnk+1\relax}%
+      \edef\umlmagic@tmp{\noexpand\node[uml label,anchor=south,name=umlmagic@rn\umlmagic@rnk]
+        at ([yshift=1mm]umlmagic@rg\umlmagic@rnk.north){\noexpand\umlmagic@font\noexpand\textbf{\umlmagic@rn}};}%
+      \umlmagic@tmp
+      \edef\umlmagic@fitlist{\umlmagic@fitlist(umlmagic@rn\umlmagic@rnk)}}%
+  \fi}
+\def\umlmagic@rgseps{%
+  \ifnum\umlmagic@cmrg>1
+    \pgfmathtruncatemacro\umlmagic@last{\umlmagic@cmrg-1}%
+    \foreach \umlmagic@i in {1,...,\umlmagic@last}{%
+      \pgfmathtruncatemacro\umlmagic@j{\umlmagic@i+1}%
+      \ifumlmagic@ststacked
+        \path ($(umlmagic@rg\umlmagic@i.south)!0.5!(umlmagic@rg\umlmagic@j.north)$) coordinate(umlmagic@sx);
+        \draw[uml line,dashed] (\umlmagic@stid.west |- umlmagic@sx) -- (\umlmagic@stid.east |- umlmagic@sx);
+      \else
+        \path ($(umlmagic@rg\umlmagic@i.east)!0.5!(umlmagic@rg\umlmagic@j.west)$) coordinate(umlmagic@sx);
+        \draw[uml line,dashed] (umlmagic@sx |- \umlmagic@stid.south) -- (umlmagic@sx |- \umlmagic@sttop);
+      \fi}%
+  \fi}
+\NewDocumentCommand\umlcomposite{O{} m m}{%
+  \begingroup\umlmagic@stscan{#1}{#2}%
+  \def\umlmagic@fitlist{}\def\umlmagic@cmrg{0}%
+  \umlmagic@rgstep#3|\umlmagic@qend|%
+  \umlmagic@rglabels
+  \edef\umlmagic@tmp{\noexpand\path node[inner sep=0pt,fit=\umlmagic@fitlist,name=umlmagic@all]{};}%
+  \umlmagic@tmp
+  \def\umlmagic@sttop{umlmagic@all.north}%
+  \def\umlmagic@stfit{(umlmagic@all)}%
+  \ifumlmagic@sttab\else
+    \ifx\umlmagic@stint\@empty
+      \node[anchor=south,inner sep=1mm,name=umlmagic@hn] at ([yshift=2mm]umlmagic@all.north)
+        {\umlmagic@font\umlmagic@sthead{#2}};%
+      \def\umlmagic@stfit{(umlmagic@all)(umlmagic@hn)}%
+      \def\umlmagic@sttop{umlmagic@hn.south}%
+    \else
+      \node[anchor=south,inner xsep=0pt,inner ysep=1mm,name=umlmagic@hi] at ([yshift=1mm]umlmagic@all.north)
+        {\umlmagic@font\begin{tabular}[t]{@{}l@{}}\umlmagic@stint\end{tabular}};%
+      \node[anchor=south,inner sep=1mm,name=umlmagic@hn] at (umlmagic@hi.north)
+        {\umlmagic@font\umlmagic@sthead{#2}};%
+      \def\umlmagic@stfit{(umlmagic@all)(umlmagic@hn)(umlmagic@hi)}%
+      \def\umlmagic@sttop{umlmagic@hi.south}%
+    \fi
+  \fi
+  \edef\umlmagic@tmp{\noexpand\node[uml box,rounded corners=3.5mm,fill=umlfill-sc,inner xsep=4mm,%
+    inner ysep=3mm,fit=\umlmagic@stfit,name={#2},\unexpanded{#1}]{};}%
+  \begin{pgfonlayer}{background}\umlmagic@tmp\end{pgfonlayer}%
+  \ifumlmagic@sttab
+    \node[uml box,fill=umlfill-sc,anchor=south west,inner xsep=3pt,inner ysep=1.5pt]
+      at (\umlmagic@stid.north west){\umlmagic@font\umlmagic@sthead{#2}};%
+    \def\umlmagic@sttop{\umlmagic@stid.north}%
+  \else\ifx\umlmagic@stint\@empty\else
+    \draw[uml line] (\umlmagic@stid.west |- umlmagic@hn.south) -- (\umlmagic@stid.east |- umlmagic@hn.south);
+    \draw[uml line] (\umlmagic@stid.west |- umlmagic@hi.south) -- (\umlmagic@stid.east |- umlmagic@hi.south);
+  \fi\fi
+  \umlmagic@rgseps
+  \endgroup}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% The pseudostates. All of them take an optional label, put outside the symbol (\texttt{uml pos} chooses \texttt{below}, \texttt{above}, \texttt{left} or \texttt{right}); the choice carries its text inside the diamond.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\def\umlmagic@pa@below{north}\def\umlmagic@pb@below{south}
+\def\umlmagic@pa@above{south}\def\umlmagic@pb@above{north}
+\def\umlmagic@pa@left{east}\def\umlmagic@pb@left{west}
+\def\umlmagic@pa@right{west}\def\umlmagic@pb@right{east}
+\def\umlmagic@psscan#1#2{%
+  \def\umlmagic@stid{#2}\def\umlmagic@pspos{below}%
+  \pgfkeys{/umlmagic/ps/.cd,
+    name/.code={\def\umlmagic@stid{##1}},
+    uml pos/.code={\def\umlmagic@pspos{##1}},
+    .unknown/.code={},#1}}
+\def\umlmagic@pslabel#1{%
+  \umlmagic@isempty{#1}\else
+    \expandafter\let\expandafter\umlmagic@pa\csname umlmagic@pa@\umlmagic@pspos\endcsname
+    \expandafter\let\expandafter\umlmagic@pb\csname umlmagic@pb@\umlmagic@pspos\endcsname
+    \edef\umlmagic@tmp{\noexpand\node[uml label,anchor=\umlmagic@pa] at (\umlmagic@stid.\umlmagic@pb)%
+      {\unexpanded{#1}};}%
+    \umlmagic@tmp
+  \fi}
+\def\umlmagic@defpseudo#1#2{%
+  \expandafter\NewDocumentCommand\csname uml#1\endcsname{O{} m m}{%
+    \begingroup\umlmagic@psscan{##1}{##2}%
+    \node[#2,name={##2},##1]{};\umlmagic@pslabel{##3}\endgroup}}
+\umlmagic@defpseudo{initial}{uml initial}
+\umlmagic@defpseudo{junction}{uml junction}
+\umlmagic@defpseudo{final}{uml final}
+\umlmagic@defpseudo{terminate}{uml terminate}
+\umlmagic@defpseudo{entrypoint}{uml entry}
+\umlmagic@defpseudo{exitpoint}{uml exit}
+\umlmagic@defpseudo{fork}{uml fork}
+\NewDocumentCommand\umlshallowhistory{O{} m m}{%
+  \begingroup\umlmagic@psscan{#1}{#2}\node[uml history,name={#2},#1]{H};\umlmagic@pslabel{#3}\endgroup}
+\NewDocumentCommand\umldeephistory{O{} m m}{%
+  \begingroup\umlmagic@psscan{#1}{#2}\node[uml history,name={#2},#1]{H*};\umlmagic@pslabel{#3}\endgroup}
+\NewDocumentCommand\umlchoice{O{} m m}{%
+  \node[uml choice,name={#2},#1]{#3};}
+\NewDocumentCommand\umlsignalreceipt{O{} m m}{%
+  \node[uml receipt,name={#2},#1]{\umlmagic@font #3};}
+\NewDocumentCommand\umlsignalsend{O{} m m}{%
+  \node[uml send,name={#2},#1]{\umlmagic@font #3};}
+\NewDocumentCommand\umlaction{O{} m m}{%
+  \node[uml action,name={#2},#1]{\umlmagic@font #3};}
 %    \end{umlcode}
 % \iffalse
 %</library>
@@ -5135,7 +5703,7 @@ if __name__ == "__main__":
 \lstdefinestyle{umlexample}{style=umltex, frame=single, framerule=0.4pt, xleftmargin=0pt}
 \lstnewenvironment{umlcode}[1][]{\lstset{style=umltex,#1}}{}
 \newcommand\umlexample[2]{\par\medskip\noindent\textbf{#2}\par\nopagebreak
-  \begin{center}\umlfit{\catcode`\%=14\relax\input{umlmagic-ex-#1.tex}}\end{center}\nopagebreak
+  \begin{center}\umlfit{\catcode`\%=14\relax\catcode`\|=12\relax\input{umlmagic-ex-#1.tex}}\end{center}\nopagebreak
   \lstinputlisting[style=umlexample]{umlmagic-ex-#1.tex}}
 \newcommand\lnsym[1]{\tikz[baseline=-0.6ex,uml diagram]\draw[#1] (0,0) -- (1.9,0);}
 \def\MacroFont{\fontencoding\encodingdefault\fontfamily\ttdefault
@@ -5222,12 +5790,12 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 # umlmagic - UML 2.5.1 diagrams with TikZ
 
 LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
-defined once, in a shared core, and every diagram type reuses it. Version 0.4.0 has the
+defined once, in a shared core, and every diagram type reuses it. Version 0.5.0 has the
 class diagram (with the examples of the OMG specification and the Jacobson stereotypes
 boundary, control and entity) and the use case diagram (actors, use cases, subject,
 include and extend, with the OMG examples), colour for every element and stereotypes defined
-by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), and the package diagram (nesting, imports, merges, models and profiles); every new diagram type is a new
-minor version, and the complete UML is 1.0.0. Next: state machine.
+by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), the package diagram (nesting, imports, merges, models and profiles) and the state machine diagram (states, regions, pseudostates, transitions, graphical transition symbols, protocol state machines); every new diagram type is a new
+minor version, and the complete UML is 1.0.0. Next: activity.
 
 Web site: https://xexeo.github.io/uml-magic/
 
@@ -5352,7 +5920,7 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 \newcommand\lnsym[1]{\tikz[baseline=-0.6ex,uml diagram]\draw[#1] (0,0) -- (1.9,0);}
 \newcommand\cs[1]{\texttt{\textbackslash#1}}
 \begin{document}
-{\Large\textbf{umlmagic} \hfill quick reference \quad (class, use case, sequence and package diagrams)}\par\medskip
+{\Large\textbf{umlmagic} \hfill quick reference \quad (class, use case, sequence, package and state machine diagrams)}\par\medskip
 \begin{multicols}{2}\small\raggedright\sloppy
 \textbf{Classifiers} \texttt{[keys]\{name\}\{attributes\}\{operations\}}\par
 \cs{umlclass} \cs{umlabstractclass} \cs{umlactiveclass} \cs{umlinterface} \cs{umldatatype}
@@ -5374,6 +5942,14 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 \cs{Ownership}\texttt{\{package\}\{members\}} \cs{Model} \cs{Profile}\par
 \cs{PackageImport} \cs{PackageAccess} \cs{ElementImport} \cs{ElementAccess}
 \cs{PackageMerge} \cs{ProfileApplication}\texttt{\{A -> B\}}\par\smallskip
+\textbf{State machine} (in \texttt{umldiagram})\par
+\cs{State}\texttt{\{id\}\{name\}\{internal\}} \cs{SubmachineState}\texttt{\{id\}\{name\}\{machine\}} \cs{StateList}
+\cs{CompositeState}\texttt{\{id\}\{name\}\{a,b\textbar c,d\}} (\texttt{uml internal}, \texttt{uml region names}, \texttt{uml tab}, \texttt{uml stacked})\par
+\cs{Initial} \cs{FinalState} \cs{Junction} \cs{Merge} \cs{Choice} \cs{ShallowHistory} \cs{DeepHistory}
+\cs{Terminate} \cs{Fork} \cs{Join} \cs{EntryPoint} \cs{ExitPoint}\texttt{\{id\}\{label\}}\par
+\cs{SignalReceipt} \cs{SignalSend} \cs{Action} \cs{StateMachine}\par
+\cs{Transition}\texttt{\{A -> \textbar trigger [guard] / effect\textbar\ B\}} (\texttt{loop=below}, \texttt{offset=})\par
+\texttt{frame=\{stm Name\}} (any \texttt{umldiagram})\par\smallskip
 \textbf{Sequence diagram} (\texttt{umlsequence})\par
 \cs{Lifeline} \cs{Message}\texttt{\{a -> b\}\{text\}} (\texttt{->}, \texttt{->>}, \texttt{-{}-{}>})
 \cs{CombinedFragment} \cs{InteractionOperand} \cs{EndCombinedFragment}

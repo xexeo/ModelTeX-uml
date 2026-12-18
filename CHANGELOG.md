@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 - 2026-12-18
+- State machine diagram (OMG chapter 14): `State` (name, internal compartment, invariant, name tab, decomposition icon), `CompositeState` (regions separated by `|`, dashed dividers, `uml stacked`, region names, internal behaviours), `SubmachineState`, `StateList`.
+- Pseudostates: `Initial`, `FinalState`, `Junction`, `Merge`, `Choice`, `ShallowHistory`, `DeepHistory`, `Terminate`, `Fork`, `Join`, `EntryPoint`, `ExitPoint`.
+- Graphical transition symbols: `SignalReceipt`, `SignalSend`, `Action`; `Transition` and `ProtocolTransition` with open heads, self-loops on any side (`loop=`) and parallel transitions (`offset=`); `StateMachine` in class notation.
+- General diagram frame: `frame={stm Name}` on `umldiagram`, with the heading tab.
+- Nine new examples from OMG chapter 14; Bank in the ATM use case example no longer touches the system box.
+- Manual: `|` is restored to an ordinary character when examples are typeset.
+
 ## 0.4.0 - 2026-12-18
 - Package diagram: `Package`, `PackageFit` (nesting), `Ownership` (circle-plus), `Model`, `Profile`.
 - Package relationships: `PackageImport`, `PackageAccess`, `ElementImport`, `ElementAccess` (key `alias`), `PackageMerge`, `ProfileApplication`, with translatable keywords.
