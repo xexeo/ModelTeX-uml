@@ -111,7 +111,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \usepackage[hidelinks]{hyperref}
 \AtBeginDocument{\hypersetup{hidelinks}}
 \newcommand\TikZ{Ti\emph{k}Z}
-\def\umlmagicversion{0.7.0}
+\def\umlmagicversion{0.7.1}
 \def\umlmagicdate{2026/12/18}
 \DisableCrossrefs
 \setlength{\parindent}{0pt}
@@ -174,7 +174,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % 4 & Package & 0.4.0 & nesting, ownership, import, access, merge, models, profiles\\
 % 5 & State machine & 0.5.0 & states, regions, pseudostates, transitions, protocol\\
 % 6 & Activity & 0.6.0, 0.6.1 & actions, control and object nodes, flows, partitions, regions\\
-% 7 & Component and composite structure & \textbf{0.7.0} & components, ports, ball and socket, parts, collaborations\\
+% 7 & Component and composite structure & \textbf{0.7.0, 0.7.1} & components, ports, ball and socket, parts, collaborations\\
 % 8 & Deployment & planned & nodes (3D box), artifacts\\
 % 9 & Communication, timing, interaction overview & planned & numbered messages, time axes\\
 % \bottomrule
@@ -259,6 +259,14 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % set the default operator of a chain. Keys of a relation: \texttt{role 1}, \texttt{mult 1}, \texttt{role 2}, \texttt{mult 2}, \texttt{name}, \texttt{class}.
 % Raw \texttt{\textbackslash node} and \texttt{\textbackslash draw} commands still work inside the environment. The short commands exist only inside it (or in a \texttt{tikzpicture} with the style \texttt{uml dsl}), so they cannot clash with other packages.
 % The Jacobson stereotypes of robustness analysis are \texttt{Boundary}, \texttt{Control} and \texttt{Entity} (core: \cs{umlboundary}, \cs{umlcontrol}, \cs{umlentity}): an icon with the name below, linked with the same operators. The text of the diagrams is yours; the library does not load the TikZ library \texttt{babel}. The keywords between guillemets can be translated with \cs{umlsetkeyword}.
+%
+% Further keys and commands of the environment, common to all the diagrams that follow:
+% \begin{description}
+% \item[\texttt{colors}, \texttt{nocolors}] switch the fill colours of the kinds (class, interface, state, activity, component, \dots) on or off for one diagram; \cs{umlsetcolor} and \cs{declarestereotype} redefine them or add new stereotypes.
+% \item[\texttt{straight}] draws every relation as one straight segment, with no routing around boxes; it is the usual choice when the nodes are placed with \texttt{at=\{(x,y)\}}. \texttt{frame=\{heading\}} draws the frame with the tab of the heading.
+% \item[\cs{Comment}\oarg{for=id}\marg{id}\marg{text}] a note, linked with a dashed line to the element named in \texttt{for}.
+% \item[\texttt{loop=}, \texttt{offset=}] keys of a relation: a reflexive edge on the side \texttt{right}, \texttt{left}, \texttt{above} or \texttt{below}, and a shift of both ends that separates parallel edges.
+% \end{description}
 %
 % \section{The shared vocabulary}\label{sec:vocab}
 %
@@ -6584,7 +6592,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 # umlmagic - UML 2.5.1 diagrams with TikZ
 
 LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
-defined once, in a shared core, and every diagram type reuses it. Version 0.7.0 has the
+defined once, in a shared core, and every diagram type reuses it. Version 0.7.1 has the
 class diagram (with the examples of the OMG specification and the Jacobson stereotypes
 boundary, control and entity) and the use case diagram (actors, use cases, subject,
 include and extend, with the OMG examples), colour for every element and stereotypes defined

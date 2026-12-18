@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 - 2026-12-18
+- Manual: the surface-syntax section now documents `colors`, `straight`, `frame=`, `Comment`, `loop=` and `offset=`.
+- Site: the structure example image was added to the component section.
+
 ## 0.7.0 - 2026-12-18
 - Component and composite structure diagram (OMG clauses 11.2, 11.3, 11.6 and 11.7): `Component` (icon, compartments for provided and required interfaces, realizations and artifacts), `Port`, `Part` (multiplicity, role, keyword, values).
 - Interfaces in ball and socket notation: `ProvidedInterface`, `RequiredInterface` (key `uml dir`) and `AssemblyConnector` (ball inside socket on the line).
