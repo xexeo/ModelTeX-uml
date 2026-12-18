@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uml-magic: UML 2.5.1 diagrams for LaTeX and TikZ</title>
+<meta name="description" content="uml-magic draws UML 2.5.1 diagrams with TikZ from a short surface syntax or from XMI models.">
+<style>
+:root{--ink:#1b2a4a;--accent:#5b3fc4;--gold:#e08a2e;--bg:#fafaff;--line:#dcdcee}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header,main,footer{max-width:920px;margin:0 auto;padding:0 20px}
+header{padding-top:36px;text-align:center}
+header img{max-width:420px;width:80%}
+.tag{font-size:1.25rem;margin:.6rem 0 1.2rem}
+.btn{display:inline-block;margin:.3rem;padding:.6rem 1.1rem;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600}
+.btn.alt{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+h2{margin-top:2.4rem;border-bottom:2px solid var(--line);padding-bottom:.2rem}
+pre{background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);padding:14px;overflow:auto;border-radius:6px;font-size:.88rem}
+code{font-family:Consolas,Menlo,monospace}
+.fig{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+.fig img{max-width:100%}
+table{border-collapse:collapse;width:100%;background:#fff}
+td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#eeeafc}
+footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
+</style>
+</head>
+<body>
+<header>
+<img src="logo.png" alt="uml-magic logo">
+<p class="tag">UML 2.5.1 diagrams for LaTeX, drawn by TikZ.</p>
+<a class="btn" href="umlmagic.pdf">Manual (PDF)</a>
+<a class="btn alt" href="umlmagic-quickref.pdf">Quick reference</a>
+<a class="btn alt" href="https://github.com/xexeo/uml-magic">Source on GitHub</a>
+</header>
+<main>
+<h2>What it is</h2>
+<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>0.1.0</b> covers class diagrams, with the examples of the OMG specification, plus use case notation and the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
+
+<h2>A short syntax, a safe one</h2>
+<p>Nodes chain automatically with an implicit cursor, relations are written as chains, and raw TikZ still works inside. The short commands exist only inside the <code>umldiagram</code> environment, so they never clash with beamer, amsmath or todonotes.</p>
+<pre><code>\usepackage[colors]{umlmagic}
+
+\begin{umldiagram}[LR,gap=2.4cm]
+  \Class{Order}{Order}{\umlpri\ date : Date}{\umlpub\ total() : Real}
+  \Class{Line}{OrderLine}{\umlpub\ quantity : Integer}{}
+  \Interface[below=of Order]{Bill}{Billable}{}{\umlpub\ total() : Real}
+  \relate[role 2=lines,mult 2={1..*}]{Order -> Line}
+  \Realization{Order -> Bill}
+\end{umldiagram}</code></pre>
+<div class="fig"><img src="ex-class.png" alt="Class diagram produced by the code above"></div>
+
+<h2>Jacobson stereotypes and use cases</h2>
+<pre><code>\begin{umldiagram}[LR,gap=2.4cm]
+  \Actor{u}{User}  \Boundary{b}{LoginForm}
+  \Control{c}{Authenticator}  \Entity{e}{Account}
+  \relate{u -- b -> c -> e}
+\end{umldiagram}</code></pre>
+<div class="fig"><img src="ex-robustness.png" alt="Robustness diagram"></div>
+
+<h2>Operators</h2>
+<table>
+<tr><th>Operator</th><th>Meaning</th></tr>
+<tr><td><code>--</code> &nbsp; <code>-&gt;</code> &nbsp; <code>&lt;-&gt;</code> &nbsp; <code>-x</code></td><td>association, directed, both ends navigable, non-navigable end</td></tr>
+<tr><td><code>o--</code> &nbsp; <code>*--</code></td><td>aggregation, composition</td></tr>
+<tr><td><code>-|&gt;</code> &nbsp; <code>.|&gt;</code> &nbsp; <code>..&gt;</code></td><td>generalization, realization, dependency</td></tr>
+</table>
+
+<h2>From UML tools</h2>
+<p>Read an XMI model directly, with automatic layout and routing, in Lua (no shell escape) or Python:</p>
+<pre><code>\includeuml[max width=\linewidth]{model.xmi}</code></pre>
+
+<h2>Install</h2>
+<p>Everything is generated from one literate source, <code>umlmagic.dtx</code>. Run <code>lualatex umlmagic.dtx</code> to produce the package, the manual and the examples. Babel is not loaded or modified; for languages that make <code>&lt;</code>, <code>&gt;</code> or <code>|</code> active, disable those shorthands or use options like <code>es-noquoting</code>.</p>
+<p>License: LPPL 1.3c.</p>
+</main>
+<footer>
+By Geraldo Xexéo, PESC/COPPE/UFRJ. Declaration of AI use: this package and site were written by Claude Sonnet 5.5 (claude-sonnet-5-5) through Claude Code, 2026-12-18; human review pending.
+</footer>
+</body>
+</html>

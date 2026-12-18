@@ -1,0 +1,20 @@
+%% umlmagic.ins -- classic installation: latex umlmagic.ins (or lualatex; not plain tex)
+\input docstrip.tex
+\keepsilent
+\askforoverwritefalse
+\preamble
+
+umlmagic -- UML 2.5.1 diagrams with TikZ
+Copyright (C) 2026 Geraldo Xexéo <xexeo@ufrj.br>
+Distributed under the LaTeX Project Public License, version 1.3c or later.
+GENERATED FILE: do not edit; change umlmagic.dtx instead.
+
+\endpreamble
+\generate{\file{umlmagic-quickref.tex}{\from{umlmagic.dtx}{quickref}}}
+\nopreamble\nopostamble
+\generate{\file{umlmagic.sty}{\from{umlmagic.dtx}{package}}
+          \file{tikzlibraryumlmagic.code.tex}{\from{umlmagic.dtx}{library}}
+          \file{umlmagic.lua}{\from{umlmagic.dtx}{lua}}
+          \file{uml2tikz.py3}{\from{umlmagic.dtx}{converter}}
+          \file{umlmagic.bib}{\from{umlmagic.dtx}{bib}}}
+\endbatchfile

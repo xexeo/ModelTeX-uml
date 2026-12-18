@@ -1,0 +1,758 @@
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
+\newif\ifumlmagic@sa \umlmagic@satrue
+\newif\ifumlmagic@so \umlmagic@sotrue
+\newif\ifumlmagic@hideattr
+\newif\ifumlmagic@hideops
+\newif\ifumlmagic@active
+\newif\ifumlmagic@vert
+\newif\ifumlmagic@fwd
+\newif\ifumlmagic@fwdx
+\newif\ifumlmagic@fwdy
+\newif\ifumlmagic@fh
+\newif\ifumlmagic@lh
+\newif\ifumlmagic@topr
+\newif\ifumlmagic@sider
+\newif\ifumlmagic@vo
+\newif\ifumlmagic@showempty
+\newdimen\umlmagic@w
+\newdimen\umlmagic@pad \umlmagic@pad=4pt
+\newsavebox\umlmagic@bn
+\newsavebox\umlmagic@ba
+\newsavebox\umlmagic@bo
+\newsavebox\umlmagic@all
+\def\umlmagic@lw{0.6pt}
+\def\umlmagic@font{\sffamily\footnotesize}
+\def\umlmagic@labelfont{\sffamily\scriptsize}
+\def\umlmagic@sshift{1mm}
+\def\umlmagic@eshift{1mm}
+\def\umlmagic@route{--}
+\def\umlmagic@template{}
+\def\umlmagic@midname{umlmid}
+\def\umlmagic@nameat{}
+\def\umlmagic@mergetip{uml triangle}
+\def\umlmagic@kinds{class,interface,enumeration,datatype,instance,note,package,diamond,actor,usecase,subject}
+\definecolor{umlcolor-class}{HTML}{DCE6F7}
+\definecolor{umlcolor-interface}{HTML}{DDF1E0}
+\definecolor{umlcolor-enumeration}{HTML}{FBE9C6}
+\definecolor{umlcolor-datatype}{HTML}{EDE3F6}
+\definecolor{umlcolor-instance}{HTML}{E4EEF2}
+\definecolor{umlcolor-note}{HTML}{FFF7B8}
+\definecolor{umlcolor-package}{HTML}{F3E1E1}
+\definecolor{umlcolor-diamond}{HTML}{F1F1F1}
+\definecolor{umlcolor-actor}{HTML}{E4EEF2}
+\definecolor{umlcolor-usecase}{HTML}{DDF1E0}
+\definecolor{umlcolor-subject}{HTML}{FFFFFF}
+\def\umlmagic@setcolors#1{%
+  \edef\umlmagic@tmp{#1}\def\umlmagic@true{true}%
+  \@for\umlmagic@k:=\umlmagic@kinds\do{%
+    \ifx\umlmagic@tmp\umlmagic@true
+      \colorlet{umlfill-\umlmagic@k}{umlcolor-\umlmagic@k}%
+    \else
+      \colorlet{umlfill-\umlmagic@k}{white}%
+    \fi}}
+\umlmagic@setcolors{false}
+\pgfkeys{/umlmagic/.is family}
+\def\umlset#1{\pgfkeys{/umlmagic/.cd,#1}}
+\pgfkeys{/umlmagic/.cd,
+  colors/.code={\umlmagic@setcolors{#1}},
+  colors/.default=true,
+  font/.store in=\umlmagic@font,
+  label font/.store in=\umlmagic@labelfont,
+  line width/.store in=\umlmagic@lw}
+\tikzset{
+  uml open/.tip={Straight Barb[length=2.8mm,width=2.6mm]},
+  uml triangle/.tip={Triangle[open,length=3.6mm,width=3.4mm]},
+  uml filled triangle/.tip={Triangle[length=2.6mm,width=2.4mm]},
+  uml diamond/.tip={Diamond[open,length=5.2mm,width=3.2mm]},
+  uml filled diamond/.tip={Diamond[length=5.2mm,width=3.2mm]},
+  uml cross/.tip={Rays[n=4,length=2.2mm]},
+  uml dot/.tip={Circle[length=1.9mm]}}
+\tikzset{
+  uml line/.style={draw=black,line width=\umlmagic@lw,rounded corners=0pt},
+  uml tips/.style 2 args={uml line,arrows={#1-#2}},
+  route/.code={\def\umlmagic@route{#1}},
+  uml start shift/.code={\def\umlmagic@sshift{#1}},
+  uml end shift/.code={\def\umlmagic@eshift{#1}},
+  uml vertical/.is if=umlmagic@vert,
+  first horizontal/.is if=umlmagic@fh,
+  last horizontal/.is if=umlmagic@lh,
+  uml top route/.is if=umlmagic@topr,
+  uml side route/.is if=umlmagic@sider,
+  uml generalization/.style={uml tips={}{uml triangle},uml end shift=4.5mm},
+  uml realization/.style={uml generalization,dashed},
+  uml dependency/.style={uml tips={}{uml open},dashed,uml end shift=3.5mm},
+  uml association/.style={uml line},
+  uml directed association/.style={uml tips={}{uml open},uml end shift=3.5mm},
+  uml aggregation/.style={uml tips={uml diamond}{},uml start shift=6mm},
+  uml composition/.style={uml tips={uml filled diamond}{},uml start shift=6mm},
+  uml nonnavigable/.style={uml tips={}{uml cross},uml end shift=3mm},
+  uml owned start/.style={uml tips={uml dot}{},uml start shift=2.8mm},
+  uml owned end/.style={uml tips={}{uml dot},uml end shift=2.8mm},
+  uml link/.style={uml line,dashed},
+  uml label/.style={font=\umlmagic@labelfont,inner sep=1.4pt,fill=none,
+    text=black,outer sep=0pt},
+  uml name/.style={uml label,midway,above},
+  uml stereotype/.style={uml label,midway,below},
+  uml start role/.code={\ifumlmagic@vert
+      \ifumlmagic@fwd\tikzset{uml label,anchor=south west,yshift=\umlmagic@sshift,xshift=0.8mm}%
+      \else\tikzset{uml label,anchor=north west,yshift=-\umlmagic@sshift,xshift=0.8mm}\fi
+    \else
+      \ifumlmagic@fwd\tikzset{uml label,anchor=south west,xshift=\umlmagic@sshift,yshift=0.4mm}%
+      \else\tikzset{uml label,anchor=south east,xshift=-\umlmagic@sshift,yshift=0.4mm}\fi\fi},
+  uml start mult/.code={\ifumlmagic@vert
+      \ifumlmagic@fwd\tikzset{uml label,anchor=south east,yshift=\umlmagic@sshift,xshift=-0.8mm}%
+      \else\tikzset{uml label,anchor=north east,yshift=-\umlmagic@sshift,xshift=-0.8mm}\fi
+    \else
+      \ifumlmagic@fwd\tikzset{uml label,anchor=north west,xshift=\umlmagic@sshift,yshift=-0.4mm}%
+      \else\tikzset{uml label,anchor=north east,xshift=-\umlmagic@sshift,yshift=-0.4mm}\fi\fi},
+  uml end role/.code={\ifumlmagic@vert
+      \ifumlmagic@fwd\tikzset{uml label,anchor=north west,yshift=-\umlmagic@eshift,xshift=0.8mm}%
+      \else\tikzset{uml label,anchor=south west,yshift=\umlmagic@eshift,xshift=0.8mm}\fi
+    \else
+      \ifumlmagic@fwd\tikzset{uml label,anchor=south east,xshift=-\umlmagic@eshift,yshift=0.4mm}%
+      \else\tikzset{uml label,anchor=south west,xshift=\umlmagic@eshift,yshift=0.4mm}\fi\fi},
+  uml end mult/.code={\ifumlmagic@vert
+      \ifumlmagic@fwd\tikzset{uml label,anchor=north east,yshift=-\umlmagic@eshift,xshift=-0.8mm}%
+      \else\tikzset{uml label,anchor=south east,yshift=\umlmagic@eshift,xshift=-0.8mm}\fi
+    \else
+      \ifumlmagic@fwd\tikzset{uml label,anchor=north east,xshift=-\umlmagic@eshift,yshift=-0.4mm}%
+      \else\tikzset{uml label,anchor=north west,xshift=\umlmagic@eshift,yshift=-0.4mm}\fi\fi},
+  uml box/.style={draw=black,line width=\umlmagic@lw,inner sep=0pt,outer sep=0pt,
+    anchor=center,align=left,font=\umlmagic@font},
+  hide attributes/.is if=umlmagic@hideattr,
+  hide operations/.is if=umlmagic@hideops,
+  show empty/.is if=umlmagic@showempty,
+  active/.is if=umlmagic@active,
+  template/.store in=\umlmagic@template,
+  mid/.store in=\umlmagic@midname,
+  name at/.store in=\umlmagic@nameat,
+  merge tip/.store in=\umlmagic@mergetip,
+  uml qualifier/.style={uml box,font=\umlmagic@labelfont,inner sep=2.4pt,fill=white},
+  uml assoc diamond/.style={uml box,diamond,aspect=1.4,minimum width=7mm,
+    minimum height=5mm,fill=umlfill-diamond},
+  uml note/.style={uml box,draw=none,inner sep=4pt,fill=none,
+    path picture={%
+      \path[uml line,fill=umlfill-note] let \p1=(path picture bounding box.south west),
+        \p2=(path picture bounding box.north east) in
+        (\x1,\y1) -- (\x1,\y2) -- (\x2-3.2mm,\y2) -- (\x2,\y2-3.2mm) -- (\x2,\y1) -- cycle;
+      \path[uml line] let \p1=(path picture bounding box.south west),
+        \p2=(path picture bounding box.north east) in
+        (\x2-3.2mm,\y2) -- (\x2-3.2mm,\y2-3.2mm) -- (\x2,\y2-3.2mm);}},
+  uml diagram/.style={>=stealth}}
+\NewDocumentCommand\umlreading{O{0}}{\tikz[baseline=-0.6ex]\fill[rotate=#1] (0,0.55ex) -- (0,-0.55ex) -- (1.1ex,0) -- cycle;}
+\def\umlmagic@guil#1{\guillemotleft\,#1\,\guillemotright}
+\def\umlmagic@lines#1{\begin{tabular}[t]{@{}l@{}}#1\end{tabular}}
+\def\umlmagic@fmtclass#1{\textbf{#1}}
+\def\umlmagic@fmtabstract#1{\textbf{\textit{#1}}}
+\def\umlmagic@fmtinstance#1{\underline{\textbf{#1}}}
+\def\umlpub{+}
+\def\umlpri{\ensuremath{-}}
+\def\umlpro{\#}
+\def\umlpkg{\textasciitilde}
+\def\umlstatic#1{\underline{#1}}
+\def\umlabs#1{\textit{#1}}
+\def\umlhead#1{\textit{\umlmagic@labelfont #1}}
+\def\umlmagic@maxw#1{\ifdim\wd#1>\umlmagic@w\umlmagic@w=\wd#1\relax\fi}
+\def\umlmagic@isempty#1{\if\relax\detokenize{#1}\relax}
+\def\umlmagic@compartment#1#2{%
+  \umlmagic@isempty{#2}\ifumlmagic@showempty
+    \hrule width\dimen0 height\umlmagic@lw\kern3pt\hbox to\dimen0{}\kern3pt
+  \fi\else
+    \hrule width\dimen0 height\umlmagic@lw
+    \kern3pt\hbox to\dimen0{\kern\umlmagic@pad\box#1\hss}\kern3pt
+  \fi}
+\def\umlmagic@node#1#2#3#4#5#6#7{%
+  \begingroup
+  \umlmagic@hideattrfalse\umlmagic@hideopsfalse\umlmagic@activefalse
+  \umlmagic@showemptyfalse\def\umlmagic@template{}%
+  \tikzset{#1}%
+  \ifumlmagic@active\umlmagic@pad=7pt\fi
+  \pgfinterruptpicture
+  \umlmagic@font
+  \umlmagic@isempty{#3}\sbox\umlmagic@bn{\begin{tabular}{@{}c@{}}#4{#5}\end{tabular}}%
+  \else\sbox\umlmagic@bn{\begin{tabular}{@{}c@{}}\umlmagic@guil{#3}\\[-1pt]#4{#5}\end{tabular}}\fi
+  \umlmagic@w=\wd\umlmagic@bn
+  \umlmagic@isempty{#6}\else\ifumlmagic@sa\ifumlmagic@hideattr\else
+    \sbox\umlmagic@ba{\umlmagic@lines{#6}}\umlmagic@maxw\umlmagic@ba
+  \fi\fi\fi
+  \umlmagic@isempty{#7}\else\ifumlmagic@so\ifumlmagic@hideops\else
+    \sbox\umlmagic@bo{\umlmagic@lines{#7}}\umlmagic@maxw\umlmagic@bo
+  \fi\fi\fi
+  \ifdim\umlmagic@w<10mm\umlmagic@w=10mm\fi
+  \dimen0=\dimexpr\umlmagic@w+2\umlmagic@pad\relax
+  \global\setbox\umlmagic@all=\vbox{\offinterlineskip
+    \kern3pt\hbox to\dimen0{\hss\box\umlmagic@bn\hss}\kern3pt
+    \ifumlmagic@hideattr\else\umlmagic@compartment\umlmagic@ba{#6}\fi
+    \ifumlmagic@hideops\else\umlmagic@compartment\umlmagic@bo{#7}\fi}%
+  \endpgfinterruptpicture
+  \node[uml box,fill=umlfill-#2,name={#5},#1]{\copy\umlmagic@all};%
+  \ifumlmagic@active
+    \path let \p1=(#5.north west),\p2=(#5.south east) in
+      [uml line] (\x1+1.6mm,\y1) -- (\x1+1.6mm,\y2) (\x2-1.6mm,\y1) -- (\x2-1.6mm,\y2);%
+  \fi
+  \expandafter\umlmagic@isempty\expandafter{\umlmagic@template}\else
+    \node[uml box,dashed,fill=white,inner sep=2.2pt,anchor=south east,
+      xshift=3mm,yshift=-1mm] at (#5.north east){\umlmagic@labelfont\umlmagic@template};%
+  \fi
+  \endgroup}
+\NewDocumentCommand\umlclass{O{} m m m}{%
+  \umlmagic@node{#1}{class}{}{\umlmagic@fmtclass}{#2}{#3}{#4}}
+\NewDocumentCommand\umlabstractclass{O{} m m m}{%
+  \umlmagic@node{#1}{class}{}{\umlmagic@fmtabstract}{#2}{#3}{#4}}
+\NewDocumentCommand\umlactiveclass{O{} m m m}{%
+  \umlmagic@node{#1,active}{class}{}{\umlmagic@fmtclass}{#2}{#3}{#4}}
+\NewDocumentCommand\umlinterface{O{} m m m}{%
+  \umlmagic@node{#1}{interface}{interface}{\umlmagic@fmtclass}{#2}{#3}{#4}}
+\NewDocumentCommand\umldatatype{O{} m m m}{%
+  \umlmagic@node{#1}{datatype}{dataType}{\umlmagic@fmtclass}{#2}{#3}{#4}}
+\NewDocumentCommand\umlprimitive{O{} m}{%
+  \umlmagic@node{#1}{datatype}{primitive}{\umlmagic@fmtclass}{#2}{}{}}
+\NewDocumentCommand\umlenumeration{O{} m m}{%
+  \umlmagic@node{#1}{enumeration}{enumeration}{\umlmagic@fmtclass}{#2}{#3}{}}
+\NewDocumentCommand\umlinstance{O{} m m}{%
+  \umlmagic@node{#1}{instance}{}{\umlmagic@fmtinstance}{#2}{#3}{}}
+\NewDocumentCommand\umlstereoclass{O{} m m m m}{%
+  \umlmagic@node{#1}{class}{#2}{\umlmagic@fmtclass}{#3}{#4}{#5}}
+\NewDocumentCommand\umlnote{O{} m}{%
+  \node[uml note,#1]{\umlmagic@font\begin{tabular}[t]{@{}l@{}}#2\end{tabular}\hspace{3.2mm}};}
+\NewDocumentCommand\umlassocdiamond{O{} m}{%
+  \node[uml assoc diamond,name={#2},#1]{};}
+\NewDocumentCommand\umlqualifier{O{} m m}{%
+  \node[uml qualifier,name={#2},#1]{\umlmagic@labelfont\umlmagic@lines{#3}};}
+\NewDocumentCommand\umlpackage{O{} m m}{%
+  \umlmagic@isempty{#3}%
+    \node[uml box,fill=umlfill-package,name={#2},minimum width=20mm,minimum height=10mm,
+      align=center,#1]{\textbf{#2}};%
+    \node[uml box,fill=umlfill-package,anchor=south west,minimum width=11mm,
+      minimum height=4mm] at (#2.north west){};%
+  \else
+    \node[uml box,fill=umlfill-package,name={#2},inner sep=4pt,minimum width=24mm,
+      minimum height=12mm,#1]{\begin{tabular}[t]{@{}l@{}}#3\end{tabular}};%
+    \node[uml box,fill=umlfill-package,anchor=south west,inner xsep=4pt,
+      minimum height=4.6mm] at (#2.north west){\textbf{#2}};%
+  \fi}
+\def\umlmagic@dir#1#2{%
+  \path (#1) coordinate(umlmagic@c1) (#2) coordinate(umlmagic@c2);
+  \path let \p1=(umlmagic@c1),\p2=(umlmagic@c2) in \pgfextra{%
+    \ifdim\x2>\x1 \global\umlmagic@fwdxtrue\else\global\umlmagic@fwdxfalse\fi
+    \ifdim\y2>\y1 \global\umlmagic@fwdytrue\else\global\umlmagic@fwdyfalse\fi};}
+\def\umlmagic@setstart{%
+  \ifumlmagic@sider
+    \umlmagic@vertfalse\global\umlmagic@fwdtrue
+  \else
+  \ifumlmagic@topr
+    \umlmagic@verttrue\global\umlmagic@fwdtrue
+  \else
+    \ifumlmagic@fh\umlmagic@vertfalse\else
+      \ifumlmagic@vo\umlmagic@verttrue\else\umlmagic@vertfalse\fi\fi
+    \ifumlmagic@vert
+      \ifumlmagic@fwdy\global\umlmagic@fwdtrue\else\global\umlmagic@fwdfalse\fi
+    \else
+      \ifumlmagic@fwdx\global\umlmagic@fwdtrue\else\global\umlmagic@fwdfalse\fi
+    \fi
+  \fi\fi}
+\def\umlmagic@setend{%
+  \ifumlmagic@sider
+    \umlmagic@vertfalse\global\umlmagic@fwdfalse
+  \else
+  \ifumlmagic@topr
+    \umlmagic@verttrue\global\umlmagic@fwdfalse
+  \else
+    \ifumlmagic@lh\umlmagic@vertfalse\else
+      \ifumlmagic@vo\umlmagic@verttrue\else\umlmagic@vertfalse\fi\fi
+    \ifumlmagic@vert
+      \ifumlmagic@fwdy\global\umlmagic@fwdtrue\else\global\umlmagic@fwdfalse\fi
+    \else
+      \ifumlmagic@fwdx\global\umlmagic@fwdtrue\else\global\umlmagic@fwdfalse\fi
+    \fi
+  \fi\fi}
+\def\umlmagic@opt#1#2#3{\umlmagic@isempty{#3}\else\path (#1) node[#2]{#3};\fi}
+\def\umlmagic@nameat@{}
+\def\umlmagic@name#1#2#3{%
+  \umlmagic@isempty{#3}\else
+    \ifx\umlmagic@nameat\@empty
+      \path (#1) -- (#2) node[uml name]{#3};%
+    \else
+      \path (\umlmagic@nameat) node[uml label,anchor=south]{#3};%
+    \fi
+  \fi}
+\NewDocumentCommand\umlrel{O{uml association} m m m}{%
+  \begingroup\def\umlmagic@nameat{}\tikzset{#1}%
+  \draw[#1] (#2) \umlmagic@route (#3);
+  \umlmagic@name{#2}{#3}{#4}%
+  \endgroup}
+\NewDocumentCommand\umlassoc{O{uml association} m m m m m m m}{%
+  \begingroup\def\umlmagic@nameat{}\def\umlmagic@midname{umlmid}%
+  \umlmagic@fhfalse\umlmagic@lhfalse\umlmagic@toprfalse\umlmagic@siderfalse\tikzset{#1}%
+  \draw[#1] (#2) \umlmagic@route (#3) coordinate[midway](\umlmagic@midname);
+  \ifumlmagic@vert\umlmagic@votrue\else\umlmagic@vofalse\fi
+  \umlmagic@dir{#2}{#3}
+  \umlmagic@setstart
+  \umlmagic@opt{#2}{uml start role}{#4}\umlmagic@opt{#2}{uml start mult}{#5}
+  \umlmagic@setend
+  \umlmagic@opt{#3}{uml end role}{#6}\umlmagic@opt{#3}{uml end mult}{#7}
+  \umlmagic@name{#2}{#3}{#8}%
+  \endgroup}
+\NewDocumentCommand\umlgen{O{} m m}{\umlrel[uml generalization,#1]{#2}{#3}{}}
+\NewDocumentCommand\umlreal{O{} m m}{\umlrel[uml realization,#1]{#2}{#3}{}}
+\NewDocumentCommand\umldep{O{} m m m}{%
+  \umlmagic@isempty{#4}\umlrel[uml dependency,#1]{#2}{#3}{}%
+  \else\umlrel[uml dependency,#1]{#2}{#3}{\umlmagic@guil{#4}}\fi}
+\NewDocumentCommand\umlgenset{O{} m m m}{%
+  \begingroup\tikzset{#1}%
+  \foreach \umlmagic@c in {#3}{\xdef\umlmagic@lastchild{\umlmagic@c}\breakforeach}%
+  \path (#2.south) -- (\umlmagic@lastchild.north) coordinate[midway](umlmagic@bus);
+  \foreach \umlmagic@c in {#3}{%
+    \draw[uml line] (\umlmagic@c.north) -- (\umlmagic@c.north |- umlmagic@bus)
+      -- (#2.south |- umlmagic@bus);}%
+  \draw[uml line,arrows={\umlmagic@mergetip-}] (#2.south) -- (#2.south |- umlmagic@bus);
+  \umlmagic@isempty{#4}\else
+    \node[uml label,anchor=south west,xshift=1.5mm] at (#2.south |- umlmagic@bus){\{#4\}};
+  \fi
+  \endgroup}
+\NewDocumentCommand\umlassocclass{O{} m m}{%
+  \draw[uml link,#1] (#2) -- (#3);}
+\def\umlkw#1{\csname umlmagic@kw@#1\endcsname}
+\def\umlsetkeyword#1#2{\expandafter\def\csname umlmagic@kw@#1\endcsname{#2}}
+\umlsetkeyword{interface}{interface}
+\umlsetkeyword{dataType}{dataType}
+\umlsetkeyword{primitive}{primitive}
+\umlsetkeyword{enumeration}{enumeration}
+\umlsetkeyword{include}{include}
+\umlsetkeyword{extend}{extend}
+\umlsetkeyword{use}{use}
+\umlsetkeyword{extension points}{extension points}
+\def\umlmagic@usecaseext{}
+\usetikzlibrary{fit}
+\tikzset{
+  uml actor/.style={draw=none,fill=none,inner sep=0pt,outer sep=0pt,minimum width=10mm,
+    align=center,font=\umlmagic@font,
+    path picture={%
+      \path[uml line,fill=umlfill-actor] let \p1=(path picture bounding box.north) in
+        (\x1,\y1-3.6mm) circle (1.8mm)
+        (\x1,\y1-5.4mm) -- (\x1,\y1-9.8mm)
+        (\x1-3mm,\y1-7.4mm) -- (\x1+3mm,\y1-7.4mm)
+        (\x1,\y1-9.8mm) -- (\x1-2.6mm,\y1-13.7mm)
+        (\x1,\y1-9.8mm) -- (\x1+2.6mm,\y1-13.7mm);}},
+  uml usecase/.style={uml box,ellipse,align=center,inner xsep=3.5mm,inner ysep=1.8mm,
+    minimum height=9mm,fill=umlfill-usecase},
+  extension points/.code={\def\umlmagic@usecaseext{\\[-0.2ex]\rule{12mm}{0.4pt}\\[-0.2ex]%
+    {\umlmagic@labelfont\textit{\umlkw{extension points}}}\\ #1}},
+}
+\NewDocumentCommand\umlactor{O{} m m}{%
+  \node[uml actor,name={#2},#1]{\rule{0pt}{14.5mm}\\ #3};}
+\NewDocumentCommand\umlusecase{O{} m m}{%
+  \node[uml usecase,name={#2},#1]{\umlmagic@font #3\umlmagic@usecaseext};}
+\NewDocumentCommand\umlsubject{O{} m m m}{%
+  \def\umlmagic@fitlist{}%
+  \@for\umlmagic@fk:=#4\do{\edef\umlmagic@fitlist{\umlmagic@fitlist(\umlmagic@fk)}}%
+  \edef\umlmagic@tmp{\noexpand\node[uml box,fill=none,inner xsep=5mm,inner ysep=7mm,%
+    fit=\umlmagic@fitlist,name={#2},\unexpanded{#1}]{};}%
+  \umlmagic@tmp
+  \node[uml label,font=\umlmagic@font\bfseries,anchor=north west,inner sep=2pt]
+    at ([xshift=2mm,yshift=-1.5mm]#2.north west){#3};}
+\tikzset{
+  uml boundary/.style={uml actor,path picture={%
+      \path[uml line,fill=umlfill-class] let \p1=(path picture bounding box.north) in
+        (\x1+1.5mm,\y1-4.6mm) circle (3.6mm)
+        (\x1-5mm,\y1-1mm) -- (\x1-5mm,\y1-8.2mm)
+        (\x1-5mm,\y1-4.6mm) -- (\x1-2.1mm,\y1-4.6mm);}},
+  uml control/.style={uml actor,path picture={%
+      \path[uml line,fill=umlfill-class] let \p1=(path picture bounding box.north) in
+        (\x1,\y1-4.9mm) circle (3.6mm)
+        (\x1+1.2mm,\y1-0.1mm) -- (\x1-0.5mm,\y1-1.3mm) -- (\x1+1.2mm,\y1-2.5mm);}},
+  uml entity/.style={uml actor,path picture={%
+      \path[uml line,fill=umlfill-class] let \p1=(path picture bounding box.north) in
+        (\x1,\y1-4.2mm) circle (3.6mm)
+        (\x1-3.6mm,\y1-8.2mm) -- (\x1+3.6mm,\y1-8.2mm);}},
+}
+\NewDocumentCommand\umlboundary{O{} m m}{%
+  \node[uml boundary,name={#2},#1]{\rule{0pt}{9.5mm}\\ #3};}
+\NewDocumentCommand\umlcontrol{O{} m m}{%
+  \node[uml control,name={#2},#1]{\rule{0pt}{9.5mm}\\ #3};}
+\NewDocumentCommand\umlentity{O{} m m}{%
+  \node[uml entity,name={#2},#1]{\rule{0pt}{9.5mm}\\ #3};}
+\newsavebox\umlmagic@dsl@box
+\newif\ifumlmagic@dsl@fit
+\newif\ifumlmagic@dsl@placed
+\newif\ifumlmagic@dsl@haslast
+\newif\ifumlmagic@dsl@abstract
+\newif\ifumlmagic@dsl@noadv
+\newif\ifumlmagic@dsl@vert
+\newif\ifumlmagic@dsl@noauto
+\def\umlmagic@dsl@dir{right}
+\def\umlmagic@dsl@gap{1.6cm}
+\def\umlmagic@dsl@fitwidth{\linewidth}
+\def\umlmagic@dsl@last{}
+\def\umlmagic@dsl@tikzopts{}
+\def\umlmagic@dsl@nodeextra{}
+\def\umlmagic@dsl@notefor{}
+\def\umlmagic@dsl@extra{}
+\def\umlmagic@dsl@kdefault{default}
+\def\umlmagic@dsl@defkind{dassoc}
+\def\umlmagic@dsl@push#1#2{%
+  \ifx#1\@empty\let#1#2\else
+    \edef#1{\unexpanded\expandafter{#1},\unexpanded\expandafter{#2}}\fi}
+\def\umlmagic@dsl@optional#1{\IfNoValueTF{#1}{}{#1}}
+\pgfqkeys{/umlmagic/dsl/env}{
+  LR/.code={\def\umlmagic@dsl@dir{right}},
+  RL/.code={\def\umlmagic@dsl@dir{left}},
+  TD/.code={\def\umlmagic@dsl@dir{below}},
+  TB/.code={\def\umlmagic@dsl@dir{below}},
+  BT/.code={\def\umlmagic@dsl@dir{above}},
+  gap/.store in=\umlmagic@dsl@gap,
+  colors/.code={\umlset{colors}},
+  nocolors/.code={\umlset{colors=false}},
+  fit/.code={\umlmagic@dsl@fittrue
+    \if\relax\detokenize{#1}\relax\else\def\umlmagic@dsl@fitwidth{#1}\fi},
+  fit/.default={},
+  max width/.code={\umlmagic@dsl@fittrue\def\umlmagic@dsl@fitwidth{#1}},
+  .unknown/.code={%
+    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
+    \ifx\pgfkeysnovalue#1%
+      \let\umlmagic@dsl@x\umlmagic@dsl@ukey
+    \else
+      \edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}%
+    \fi
+    \umlmagic@dsl@push\umlmagic@dsl@tikzopts\umlmagic@dsl@x},
+}
+\def\umlmagic@dsl@place#1#2{%
+  \umlmagic@dsl@placedtrue
+  \edef\umlmagic@dsl@x{#1=#2}%
+  \umlmagic@dsl@push\umlmagic@dsl@nodeextra\umlmagic@dsl@x}
+\pgfqkeys{/umlmagic/dsl/node}{
+  at/.code={\umlmagic@dsl@place{at}{#1}},
+  right/.code={\umlmagic@dsl@place{right}{#1}},
+  right/.default={of \umlmagic@dsl@last},
+  left/.code={\umlmagic@dsl@place{left}{#1}},
+  left/.default={of \umlmagic@dsl@last},
+  above/.code={\umlmagic@dsl@place{above}{#1}},
+  above/.default={of \umlmagic@dsl@last},
+  below/.code={\umlmagic@dsl@place{below}{#1}},
+  below/.default={of \umlmagic@dsl@last},
+  above right/.code={\umlmagic@dsl@place{above right}{#1}},
+  above right/.default={of \umlmagic@dsl@last},
+  below right/.code={\umlmagic@dsl@place{below right}{#1}},
+  below right/.default={of \umlmagic@dsl@last},
+  above left/.code={\umlmagic@dsl@place{above left}{#1}},
+  above left/.default={of \umlmagic@dsl@last},
+  below left/.code={\umlmagic@dsl@place{below left}{#1}},
+  below left/.default={of \umlmagic@dsl@last},
+  abstract/.code={\umlmagic@dsl@abstracttrue},
+  for/.store in=\umlmagic@dsl@notefor,
+  .unknown/.code={%
+    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
+    \ifx\pgfkeysnovalue#1%
+      \let\umlmagic@dsl@x\umlmagic@dsl@ukey
+    \else
+      \edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}%
+    \fi
+    \umlmagic@dsl@push\umlmagic@dsl@nodeextra\umlmagic@dsl@x},
+}
+\pgfqkeys{/umlmagic/dsl/rel}{
+  role 1/.store in=\umlmagic@dsl@ra,
+  mult 1/.store in=\umlmagic@dsl@ma,
+  role 2/.store in=\umlmagic@dsl@rb,
+  mult 2/.store in=\umlmagic@dsl@mb,
+  name/.store in=\umlmagic@dsl@name,
+  class/.store in=\umlmagic@dsl@class,
+  .unknown/.code={%
+    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
+    \ifx\pgfkeysnovalue#1%
+      \let\umlmagic@dsl@x\umlmagic@dsl@ukey
+    \else
+      \edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}%
+    \fi
+    \umlmagic@dsl@push\umlmagic@dsl@extra\umlmagic@dsl@x},
+}
+\def\umlmagic@dsl@call#1#2{#1[#2]}
+\def\umlmagic@dsl@emit#1#2#3#4{%
+  \umlmagic@dsl@placedfalse\umlmagic@dsl@abstractfalse
+  \def\umlmagic@dsl@nodeextra{}\def\umlmagic@dsl@notefor{}%
+  \pgfqkeys{/umlmagic/dsl/node}{#2}%
+  \ifumlmagic@dsl@placed\else\ifumlmagic@dsl@noauto\else\ifumlmagic@dsl@haslast
+    \edef\umlmagic@dsl@x{\umlmagic@dsl@dir=of \umlmagic@dsl@last}%
+    \umlmagic@dsl@push\umlmagic@dsl@nodeextra\umlmagic@dsl@x
+  \fi\fi\fi
+  \umlmagic@dsl@noautofalse
+  \edef\umlmagic@dsl@x{name={#3}}%
+  \umlmagic@dsl@push\umlmagic@dsl@nodeextra\umlmagic@dsl@x
+  \ifumlmagic@dsl@abstract\ifx#1\umlclass\let\umlmagic@dsl@cmd\umlabstractclass
+    \else\let\umlmagic@dsl@cmd#1\fi\else\let\umlmagic@dsl@cmd#1\fi
+  \expandafter\umlmagic@dsl@docall\expandafter{\umlmagic@dsl@nodeextra}#4%
+  \ifx\umlmagic@dsl@notefor\@empty\else
+    \@for\umlmagic@dsl@t:=\umlmagic@dsl@notefor\do{%
+      \draw[uml link] (#3) -- (\umlmagic@dsl@t);}%
+  \fi
+  \ifumlmagic@dsl@noadv\else
+    \def\umlmagic@dsl@last{#3}\umlmagic@dsl@haslasttrue
+  \fi
+  \umlmagic@dsl@noadvfalse}
+\def\umlmagic@dsl@docall#1{\umlmagic@dsl@cmd[#1]}
+\def\umlmagic@dsl@style@assoc{uml association}
+\def\umlmagic@dsl@style@dassoc{uml directed association}
+\def\umlmagic@dsl@style@bassoc{uml tips={uml open}{uml open},uml start shift=3.5mm,uml end shift=3.5mm}
+\def\umlmagic@dsl@style@nonnav{uml nonnavigable}
+\def\umlmagic@dsl@style@agg{uml aggregation}
+\def\umlmagic@dsl@style@comp{uml composition}
+\def\umlmagic@dsl@style@gen{uml generalization}
+\def\umlmagic@dsl@style@real{uml realization}
+\def\umlmagic@dsl@style@dep{uml dependency}
+\def\umlmagic@dsl@style@usage{uml dependency}
+\def\umlmagic@dsl@style@include{uml dependency}
+\def\umlmagic@dsl@style@extend{uml dependency}
+\def\umlmagic@dsl@style@link{uml link}
+\def\umlmagic@dsl@auto@usage{\umlkw{use}}
+\def\umlmagic@dsl@auto@include{\umlkw{include}}
+\def\umlmagic@dsl@auto@extend{\umlkw{extend}}
+\def\umlmagic@dsl@guil@dep{}
+\def\umlmagic@dsl@guil@usage{}
+\def\umlmagic@dsl@guil@include{}
+\def\umlmagic@dsl@guil@extend{}
+\def\umlmagic@dsl@isassoc@assoc{}
+\def\umlmagic@dsl@isassoc@dassoc{}
+\def\umlmagic@dsl@isassoc@bassoc{}
+\def\umlmagic@dsl@isassoc@nonnav{}
+\def\umlmagic@dsl@isassoc@agg{}
+\def\umlmagic@dsl@isassoc@comp{}
+\def\umlmagic@dsl@anchors{%
+  \path let \p1=(\umlmagic@dsl@s), \p2=(\umlmagic@dsl@e) in \pgfextra{%
+    \dimen0=\x2\relax \advance\dimen0 by -\x1\relax
+    \dimen2=\y2\relax \advance\dimen2 by -\y1\relax
+    \umlmagic@dsl@decide};}
+\def\umlmagic@dsl@decide{%
+  \dimen4=\dimen0 \ifdim\dimen4<\z@\dimen4=-\dimen4\fi
+  \dimen6=\dimen2 \ifdim\dimen6<\z@\dimen6=-\dimen6\fi
+  \global\def\umlmagic@dsl@rt{}%
+  \ifdim\dimen6<0.8mm
+    \global\umlmagic@dsl@vertfalse
+    \ifdim\dimen0>\z@
+      \xdef\umlmagic@dsl@sa{\umlmagic@dsl@s.east}\xdef\umlmagic@dsl@ea{\umlmagic@dsl@e.west}%
+    \else
+      \xdef\umlmagic@dsl@sa{\umlmagic@dsl@s.west}\xdef\umlmagic@dsl@ea{\umlmagic@dsl@e.east}%
+    \fi
+  \else\ifdim\dimen4<0.8mm
+    \global\umlmagic@dsl@verttrue
+    \ifdim\dimen2>\z@
+      \xdef\umlmagic@dsl@sa{\umlmagic@dsl@s.north}\xdef\umlmagic@dsl@ea{\umlmagic@dsl@e.south}%
+    \else
+      \xdef\umlmagic@dsl@sa{\umlmagic@dsl@s.south}\xdef\umlmagic@dsl@ea{\umlmagic@dsl@e.north}%
+    \fi
+  \else
+    \global\umlmagic@dsl@verttrue
+    \global\def\umlmagic@dsl@rt{route={-|},first horizontal}%
+    \ifdim\dimen0>\z@
+      \xdef\umlmagic@dsl@sa{\umlmagic@dsl@s.east}%
+    \else
+      \xdef\umlmagic@dsl@sa{\umlmagic@dsl@s.west}%
+    \fi
+    \ifdim\dimen2>\z@
+      \xdef\umlmagic@dsl@ea{\umlmagic@dsl@e.south}%
+    \else
+      \xdef\umlmagic@dsl@ea{\umlmagic@dsl@e.north}%
+    \fi
+  \fi\fi}
+\def\umlmagic@dsl@hop#1#2#3#4#5{%
+  \edef\umlmagic@dsl@kind{#1}%
+  \ifx\umlmagic@dsl@kind\umlmagic@dsl@kdefault\let\umlmagic@dsl@kind\umlmagic@dsl@defkind\fi
+  \ifnum#2=1
+    \edef\umlmagic@dsl@s{#4}\edef\umlmagic@dsl@e{#3}%
+    \let\umlmagic@dsl@rs\umlmagic@dsl@rb \let\umlmagic@dsl@ms\umlmagic@dsl@mb
+    \let\umlmagic@dsl@re\umlmagic@dsl@ra \let\umlmagic@dsl@me\umlmagic@dsl@ma
+  \else
+    \edef\umlmagic@dsl@s{#3}\edef\umlmagic@dsl@e{#4}%
+    \let\umlmagic@dsl@rs\umlmagic@dsl@ra \let\umlmagic@dsl@ms\umlmagic@dsl@ma
+    \let\umlmagic@dsl@re\umlmagic@dsl@rb \let\umlmagic@dsl@me\umlmagic@dsl@mb
+  \fi
+  \def\umlmagic@dsl@lbl{#5}%
+  \ifx\umlmagic@dsl@lbl\@empty\let\umlmagic@dsl@lbl\umlmagic@dsl@name\fi
+  \expandafter\ifx\csname umlmagic@dsl@auto@\umlmagic@dsl@kind\endcsname\relax\else
+    \ifx\umlmagic@dsl@lbl\@empty
+      \expandafter\let\expandafter\umlmagic@dsl@lbl
+        \csname umlmagic@dsl@auto@\umlmagic@dsl@kind\endcsname
+    \fi
+  \fi
+  \ifx\umlmagic@dsl@s\umlmagic@dsl@e
+    \edef\umlmagic@dsl@sa{[yshift=4.5mm]\umlmagic@dsl@s.east}%
+    \edef\umlmagic@dsl@ea{[yshift=-4.5mm]\umlmagic@dsl@s.east}%
+    \def\umlmagic@dsl@rt{route={-- ++(8mm,0) |-},uml side route}%
+    \umlmagic@dsl@vertfalse
+  \else
+    \umlmagic@dsl@anchors
+  \fi
+  \expandafter\let\expandafter\umlmagic@dsl@st\csname umlmagic@dsl@style@\umlmagic@dsl@kind\endcsname
+  \edef\umlmagic@dsl@opt{\umlmagic@dsl@st\ifumlmagic@dsl@vert,uml vertical\fi
+    \ifx\umlmagic@dsl@rt\@empty\else,\umlmagic@dsl@rt\fi
+    \ifx\umlmagic@dsl@class\@empty\else,mid=umlmidDSL\fi
+    \ifx\umlmagic@dsl@extra\@empty\else,\unexpanded\expandafter{\umlmagic@dsl@extra}\fi}%
+  \expandafter\ifx\csname umlmagic@dsl@isassoc@\umlmagic@dsl@kind\endcsname\relax
+    \expandafter\ifx\csname umlmagic@dsl@guil@\umlmagic@dsl@kind\endcsname\relax
+      \edef\umlmagic@dsl@do{\noexpand\umlrel[\umlmagic@dsl@opt]{\umlmagic@dsl@sa}%
+        {\umlmagic@dsl@ea}{\unexpanded\expandafter{\umlmagic@dsl@lbl}}}%
+    \else
+      \edef\umlmagic@dsl@do{\noexpand\umlrel[\umlmagic@dsl@opt]{\umlmagic@dsl@sa}%
+        {\umlmagic@dsl@ea}{\ifx\umlmagic@dsl@lbl\@empty\else\noexpand\umlmagic@guil
+          {\unexpanded\expandafter{\umlmagic@dsl@lbl}}\fi}}%
+    \fi
+  \else
+    \edef\umlmagic@dsl@do{\noexpand\umlassoc[\umlmagic@dsl@opt]{\umlmagic@dsl@sa}%
+      {\umlmagic@dsl@ea}{\unexpanded\expandafter{\umlmagic@dsl@rs}}%
+      {\unexpanded\expandafter{\umlmagic@dsl@ms}}%
+      {\unexpanded\expandafter{\umlmagic@dsl@re}}%
+      {\unexpanded\expandafter{\umlmagic@dsl@me}}%
+      {\unexpanded\expandafter{\umlmagic@dsl@lbl}}}%
+  \fi
+  \umlmagic@dsl@do
+  \ifx\umlmagic@dsl@class\@empty\else
+    \umlassocclass{\umlmagic@dsl@class}{umlmidDSL}%
+  \fi}
+\ExplSyntaxOn
+\tl_new:N \l__umlmagic_chain_tl
+\tl_new:N \l__umlmagic_src_tl
+\tl_new:N \l__umlmagic_dst_tl
+\tl_new:N \l__umlmagic_kind_tl
+\tl_new:N \l__umlmagic_rev_tl
+\tl_new:N \l__umlmagic_lbl_tl
+\cs_new_protected:Npn \__umlmagic_mark:nn #1 #2 {}
+\cs_new_protected:Npn \umlmagic@dsl@chain #1 #2 #3
+  {
+    \edef \umlmagic@dsl@defkind {#1}
+    \def \umlmagic@dsl@ra {} \def \umlmagic@dsl@ma {}
+    \def \umlmagic@dsl@rb {} \def \umlmagic@dsl@mb {}
+    \def \umlmagic@dsl@name {} \def \umlmagic@dsl@class {}
+    \def \umlmagic@dsl@extra {}
+    \pgfqkeys { /umlmagic/dsl/rel } {#2}
+    \tl_set:Nn \l__umlmagic_chain_tl { ~ #3 ~ }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~<|.~ } { \__umlmagic_mark:nn {real}{1} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~.|>~ } { \__umlmagic_mark:nn {real}{0} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~<|-~ } { \__umlmagic_mark:nn {gen}{1} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~-|>~ } { \__umlmagic_mark:nn {gen}{0} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~<->~ } { \__umlmagic_mark:nn {bassoc}{0} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~<..~ } { \__umlmagic_mark:nn {dep}{1} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~..>~ } { \__umlmagic_mark:nn {dep}{0} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~--o~ } { \__umlmagic_mark:nn {agg}{1} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~--*~ } { \__umlmagic_mark:nn {comp}{1} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~o--~ } { \__umlmagic_mark:nn {agg}{0} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~*--~ } { \__umlmagic_mark:nn {comp}{0} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~<-~ } { \__umlmagic_mark:nn {dassoc}{1} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~->~ } { \__umlmagic_mark:nn {default}{0} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~-x~ } { \__umlmagic_mark:nn {nonnav}{0} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~--~ } { \__umlmagic_mark:nn {assoc}{0} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~..~ } { \__umlmagic_mark:nn {link}{0} }
+    \exp_after:wN \__umlmagic_first:w \l__umlmagic_chain_tl
+      \__umlmagic_mark:nn {END}{} \q_stop
+  }
+\cs_new_protected:Npn \__umlmagic_first:w #1 \__umlmagic_mark:nn #2 #3 #4 \q_stop
+  {
+    \tl_set:Nn \l__umlmagic_src_tl {#1}
+    \tl_trim_spaces:N \l__umlmagic_src_tl
+    \str_if_eq:nnF {#2} {END} { \__umlmagic_hop:nnn {#2} {#3} {#4} }
+  }
+\cs_new_protected:Npn \__umlmagic_hop:nnn #1 #2 #3
+  {
+    \tl_set:Nn \l__umlmagic_kind_tl {#1}
+    \tl_set:Nn \l__umlmagic_rev_tl {#2}
+    \__umlmagic_next:w #3 \q_stop
+  }
+\cs_new_protected:Npn \__umlmagic_next:w #1 \__umlmagic_mark:nn #2 #3 #4 \q_stop
+  {
+    \tl_set:Nn \l__umlmagic_dst_tl {#1}
+    \tl_trim_spaces:N \l__umlmagic_dst_tl
+    \tl_clear:N \l__umlmagic_lbl_tl
+    \exp_args:NV \__umlmagic_label:n \l__umlmagic_dst_tl
+    \__umlmagic_emit:
+    \tl_set_eq:NN \l__umlmagic_src_tl \l__umlmagic_dst_tl
+    \str_if_eq:nnF {#2} {END} { \__umlmagic_hop:nnn {#2} {#3} {#4} }
+  }
+\cs_new_protected:Npn \__umlmagic_label:n #1
+  {
+    \tl_if_head_eq_charcode:nNT {#1} |
+      { \__umlmagic_grab:w #1 \q_stop }
+  }
+\cs_new_protected:Npn \__umlmagic_grab:w | #1 | #2 \q_stop
+  {
+    \tl_set:Nn \l__umlmagic_lbl_tl {#1}
+    \tl_set:Nn \l__umlmagic_dst_tl {#2}
+    \tl_trim_spaces:N \l__umlmagic_dst_tl
+  }
+\cs_new_protected:Npn \__umlmagic_emit:
+  {
+    \use:x
+      {
+        \exp_not:N \umlmagic@dsl@hop
+          { \exp_not:V \l__umlmagic_kind_tl } { \exp_not:V \l__umlmagic_rev_tl }
+          { \exp_not:V \l__umlmagic_src_tl } { \exp_not:V \l__umlmagic_dst_tl }
+          { \exp_not:V \l__umlmagic_lbl_tl }
+      }
+  }
+\ExplSyntaxOff
+\def\umlmagic@dsl@g#1{\@ifnextchar\bgroup{#1}{#1{}}}
+\def\umlmagic@dsl@two#1#2#3#4{\umlmagic@dsl@g{\umlmagic@dsl@twoa#1{#2}{#3}{#4}}}
+\def\umlmagic@dsl@twoa#1#2#3#4#5{\umlmagic@dsl@g{\umlmagic@dsl@twob#1{#2}{#3}{#4}{#5}}}
+\def\umlmagic@dsl@twob#1#2#3#4#5#6{\umlmagic@dsl@emit#1{#2}{#3}{{#4}{#5}{#6}}}
+\def\umlmagic@dsl@one#1#2#3#4{\umlmagic@dsl@g{\umlmagic@dsl@onea#1{#2}{#3}{#4}}}
+\def\umlmagic@dsl@onea#1#2#3#4#5{\umlmagic@dsl@emit#1{#2}{#3}{{#4}{#5}}}
+\def\umlmagic@dsl@activate{%
+  \DeclareDocumentCommand\cursor{m}{\def\umlmagic@dsl@last{##1}\umlmagic@dsl@haslasttrue}%
+  \DeclareDocumentCommand\from{m}{\def\umlmagic@dsl@last{##1}\umlmagic@dsl@haslasttrue}%
+  \let\pub\umlpub \let\pri\umlpri \let\pro\umlpro \let\pkg\umlpkg
+  \DeclareDocumentCommand\Class{O{} m m}{\umlmagic@dsl@two\umlclass{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\AssociationClass{O{} m m}{\umlmagic@dsl@two\umlclass{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Interface{O{} m m}{\umlmagic@dsl@two\umlinterface{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\DataType{O{} m m}{\umlmagic@dsl@two\umldatatype{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\PrimitiveType{O{} m m}{%
+    \umlmagic@dsl@emit\umlprimitive{##1}{##2}{{##3}}}%
+  \DeclareDocumentCommand\Enumeration{O{} m m}{\umlmagic@dsl@one\umlenumeration{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Package{O{} m m}{\umlmagic@dsl@one\umlpackage{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\InstanceSpecification{O{} m m}{\umlmagic@dsl@one\umlinstance{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Comment{O{} m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@emit\umlnote{##1}{##2}{{##3}}}%
+  \DeclareDocumentCommand\Constraint{O{} m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@emit\umlnote{##1}{##2}{{\{##3\}}}}%
+  \DeclareDocumentCommand\Actor{O{} m m}{%
+    \umlmagic@dsl@emit\umlactor{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\UseCase{O{} m m}{%
+    \umlmagic@dsl@emit\umlusecase{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\Boundary{O{} m m}{\umlmagic@dsl@emit\umlboundary{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\Control{O{} m m}{\umlmagic@dsl@emit\umlcontrol{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\Entity{O{} m m}{\umlmagic@dsl@emit\umlentity{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\Subject{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlsubject{##1}{##2}{{##2}{##3}{##4}}}%
+  \DeclareDocumentCommand\relate{O{} m}{\umlmagic@dsl@chain{dassoc}{##1}{##2}}%
+  \DeclareDocumentCommand\Association{O{} m}{\umlmagic@dsl@chain{assoc}{##1}{##2}}%
+  \DeclareDocumentCommand\Generalization{O{} m}{\umlmagic@dsl@chain{gen}{##1}{##2}}%
+  \DeclareDocumentCommand\Realization{O{} m}{\umlmagic@dsl@chain{real}{##1}{##2}}%
+  \DeclareDocumentCommand\InterfaceRealization{O{} m}{\umlmagic@dsl@chain{real}{##1}{##2}}%
+  \DeclareDocumentCommand\Dependency{O{} m}{\umlmagic@dsl@chain{dep}{##1}{##2}}%
+  \DeclareDocumentCommand\Usage{O{} m}{\umlmagic@dsl@chain{usage}{##1}{##2}}%
+  \DeclareDocumentCommand\Include{O{} m}{\umlmagic@dsl@chain{include}{##1}{##2}}%
+  \DeclareDocumentCommand\Extend{O{} m}{\umlmagic@dsl@chain{extend}{##1}{##2}}%
+  \DeclareDocumentCommand\GeneralizationSet{O{} m m m}{\umlgenset[##1]{##2}{##3}{##4}}%
+}
+\NewDocumentEnvironment{umldiagram}{O{}}
+  {%
+    \begingroup
+    \umlmagic@dsl@fitfalse\umlmagic@dsl@haslastfalse\umlmagic@dsl@noadvfalse
+    \def\umlmagic@dsl@dir{right}\def\umlmagic@dsl@gap{1.6cm}%
+    \def\umlmagic@dsl@fitwidth{\linewidth}%
+    \def\umlmagic@dsl@tikzopts{}\def\umlmagic@dsl@last{}%
+    \pgfqkeys{/umlmagic/dsl/env}{#1}%
+    \ifumlmagic@dsl@fit\begin{lrbox}{\umlmagic@dsl@box}\fi
+    \edef\umlmagic@dsl@x{uml diagram,node distance=\umlmagic@dsl@gap
+      \ifx\umlmagic@dsl@tikzopts\@empty\else,\unexpanded\expandafter{\umlmagic@dsl@tikzopts}\fi}%
+    \expandafter\tikzpicture\expandafter[\umlmagic@dsl@x]%
+    \umlmagic@dsl@activate
+  }
+  {%
+    \endtikzpicture
+    \ifumlmagic@dsl@fit
+      \end{lrbox}%
+      \ifdim\wd\umlmagic@dsl@box>\umlmagic@dsl@fitwidth\relax
+        \resizebox{\umlmagic@dsl@fitwidth}{!}{\usebox\umlmagic@dsl@box}%
+      \else\usebox\umlmagic@dsl@box\fi
+    \fi
+    \endgroup
+  }
+\tikzset{uml dsl/.style={uml diagram,
+  execute at begin picture={\umlmagic@dsl@haslastfalse\def\umlmagic@dsl@dir{right}%
+    \umlmagic@dsl@activate}}}

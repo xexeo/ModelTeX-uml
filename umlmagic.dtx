@@ -1,0 +1,4554 @@
+% \iffalse meta-comment
+%
+% umlmagic.dtx -- UML 2.5.1 diagrams with TikZ
+% Copyright (C) 2026 Geraldo Xexéo <xexeo@ufrj.br>
+%
+% This work may be distributed and/or modified under the conditions of the LaTeX
+% Project Public License (LPPL), version 1.3c or later.
+% https://www.latex-project.org/lppl.txt
+%
+% Compile this file (lualatex umlmagic.dtx, or latexmk) to generate the package, the
+% TikZ library, the XMI readers umlmagic.lua and uml2tikz.py3, the examples, the quick
+% reference, the bibliography and this manual. Nothing else in this repository is
+% a source: every other file is generated from this one.
+%
+% \fi
+%
+% \iffalse
+%<*driver>
+\begingroup
+\input docstrip.tex
+\keepsilent
+\askforoverwritefalse
+\preamble
+
+umlmagic -- UML 2.5.1 diagrams with TikZ
+Copyright (C) 2026 Geraldo Xexéo <xexeo@ufrj.br>
+Distributed under the LaTeX Project Public License, version 1.3c or later.
+GENERATED FILE: do not edit; change umlmagic.dtx instead.
+
+\endpreamble
+\generate{\file{umlmagic-quickref.tex}{\from{umlmagic.dtx}{quickref}}}
+\nopreamble\nopostamble
+\generate{\file{umlmagic.sty}{\from{umlmagic.dtx}{package}}
+          \file{tikzlibraryumlmagic.code.tex}{\from{umlmagic.dtx}{library}}
+          \file{umlmagic.lua}{\from{umlmagic.dtx}{lua}}
+          \file{uml2tikz.py3}{\from{umlmagic.dtx}{converter}}
+          \file{umlmagic-doc.sty}{\from{umlmagic.dtx}{docaux}}
+          \file{umlmagic.bib}{\from{umlmagic.dtx}{bib}}
+          \file{umlmagic.ins}{\from{umlmagic.dtx}{ins}}
+          \file{README.md}{\from{umlmagic.dtx}{readme}}
+          \file{quickref.tex}{\from{umlmagic.dtx}{overleafqr}}
+          \file{main.tex}{\from{umlmagic.dtx}{main}}
+          \file{makedist.ps1}{\from{umlmagic.dtx}{makedist}}
+          \file{umlmagic-ex-order.xmi}{\from{umlmagic.dtx}{ex-order-xmi}}
+          \file{umlmagic-ex-hospital.xmi}{\from{umlmagic.dtx}{ex-hospital-xmi}}}
+\generate{          \file{umlmagic-ex-classnotation.tex}{\from{umlmagic.dtx}{ex-classnotation}}
+          \file{umlmagic-ex-visibility.tex}{\from{umlmagic.dtx}{ex-visibility}}
+          \file{umlmagic-ex-active.tex}{\from{umlmagic.dtx}{ex-active}}
+          \file{umlmagic-ex-constructor.tex}{\from{umlmagic.dtx}{ex-constructor}}
+          \file{umlmagic-ex-binary.tex}{\from{umlmagic.dtx}{ex-binary}}
+          \file{umlmagic-ex-ends.tex}{\from{umlmagic.dtx}{ex-ends}}
+          \file{umlmagic-ex-navigability.tex}{\from{umlmagic.dtx}{ex-navigability}}
+          \file{umlmagic-ex-owned.tex}{\from{umlmagic.dtx}{ex-owned}}
+          \file{umlmagic-ex-union.tex}{\from{umlmagic.dtx}{ex-union}}
+          \file{umlmagic-ex-composite.tex}{\from{umlmagic.dtx}{ex-composite}}
+          \file{umlmagic-ex-assocclass.tex}{\from{umlmagic.dtx}{ex-assocclass}}
+          \file{umlmagic-ex-qualified.tex}{\from{umlmagic.dtx}{ex-qualified}}
+          \file{umlmagic-ex-generalization.tex}{\from{umlmagic.dtx}{ex-generalization}}
+          \file{umlmagic-ex-dependency.tex}{\from{umlmagic.dtx}{ex-dependency}}
+          \file{umlmagic-ex-classifiers.tex}{\from{umlmagic.dtx}{ex-classifiers}}
+          \file{umlmagic-ex-packages.tex}{\from{umlmagic.dtx}{ex-packages}}
+          \file{umlmagic-ex-template.tex}{\from{umlmagic.dtx}{ex-template}}
+          \file{umlmagic-ex-instances.tex}{\from{umlmagic.dtx}{ex-instances}}
+          \file{umlmagic-ex-constraints.tex}{\from{umlmagic.dtx}{ex-constraints}}}
+\endgroup
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[a4paper, left=3.6cm, right=2cm, top=2.4cm, bottom=2.4cm]{geometry}
+\usepackage[colors]{umlmagic}
+\usepackage{booktabs,longtable,array,tabularx,graphicx}
+\usepackage[font=small,labelfont=bf,skip=4pt,hypcap=false]{caption}
+\usepackage{listings}
+\usepackage[round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\AtBeginDocument{\hypersetup{hidelinks}}
+\newcommand\TikZ{Ti\emph{k}Z}
+\def\umlmagicversion{0.1.0}
+\def\umlmagicdate{2026/12/18}
+\DisableCrossrefs
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt}
+\usepackage{umlmagic-doc}
+\begin{document}
+\DocInput{umlmagic.dtx}
+\end{document}
+%</driver>
+% \fi
+% \title{\textbf{umlmagic}\\[2pt]\large UML 2.5.1 diagrams with \TikZ, one visual vocabulary for every diagram}
+% \author{Geraldo Xexéo\thanks{PESC/COPPE/UFRJ. Version \umlmagicversion\ of \umlmagicdate.}}
+% \date{\umlmagicdate}
+% \maketitle
+% \begin{abstract}\noindent
+% \textsf{umlmagic} draws UML 2.5.1 diagrams in \LaTeX\ with \TikZ. Every symbol of the
+% language (the triangle of the generalization, the diamonds of the aggregation, the
+% dashed line of the dependency, the guillemets of the stereotypes) has the same meaning
+% in all diagrams, so the package defines each symbol once and every diagram type reuses it.
+% This version implements the first phase, the class diagram, with the examples of the OMG
+% specification. A reader for XMI files, written twice (in Lua, for Lua\TeX, and in Python)
+% turns a model exported by a UML tool into \TikZ\ code, with automatic layout and a check
+% of lines that cross boxes. All files, including this manual, are generated from
+% \texttt{umlmagic.dtx}.
+% \end{abstract}
+% \tableofcontents
+% \section{Introduction}\label{sec:intro}
+%
+% UML has a small number of graphic symbols whose meaning does not change from one diagram
+% to the next \citep{omguml}. A hollow triangle at the end of a line is a generalization or a
+% realization in a class diagram, in a component diagram and in a use case diagram; a
+% dashed line with an open arrow is a dependency everywhere; a rectangle with compartments is
+% a classifier whether it appears in a class, an object or a composite structure diagram.
+% \textsf{umlmagic} follows this fact in its design: there is one \emph{core} that defines the
+% symbols (tips, line styles, compartment boxes, notes, labels and their placement), and
+% each diagram type is a thin layer of commands over the core. Writing the second diagram
+% type is therefore mostly a matter of naming the symbols that already exist.
+%
+% The design follows \textsf{bpmnx}, the package for BPMN diagrams by the same author: a
+% single literate source (\texttt{umlmagic.dtx}) generates the package, the \TikZ\ library,
+% the examples, the manual and the model readers; styles are the public interface; a
+% reader takes models exported by other tools and writes the same \TikZ\ code that a person
+% would write.
+%
+% \subsection{Phases}
+%
+% The package is built in phases. Each phase adds the commands of one diagram type and its
+% examples, taken from the OMG specification, and reuses the core without changes. The first
+% four phases were chosen by the user; the following ones by the author of the package.
+%
+% \begin{table}[h]
+% \centering\small
+% \begin{tabular}{@{}clll@{}}
+% \toprule
+% Phase & Diagram & Status & Main additions to the core\\
+% \midrule
+% 1 & Class (and object, package) & \textbf{this version} & classifier box, relations, labels\\
+% 2 & Use case & planned & actor, ellipse, system boundary, \guillemotleft include\guillemotright\\
+% 3 & Sequence & planned & lifeline, messages, fragments\\
+% 4 & State machine & planned & state, pseudostates, transitions\\
+% 5 & Activity & planned & actions, nodes, flows, partitions\\
+% 6 & Component and composite structure & planned & ports, ball and socket, parts\\
+% 7 & Deployment & planned & nodes (3D box), artifacts\\
+% 8 & Communication, timing, interaction overview & planned & numbered messages, time axes\\
+% \bottomrule
+% \end{tabular}
+% \caption{Phases of the package.}
+% \end{table}
+%
+% \subsection{Installation}
+%
+% Compile this file with Lua\TeX{} (\texttt{lualatex umlmagic.dtx}, or \texttt{latexmk}). The
+% run writes \texttt{umlmagic.sty}, \texttt{tikzlibraryumlmagic.code.tex},
+% \texttt{umlmagic.lua}, \texttt{uml2tikz.py3}, the examples \texttt{umlmagic-ex-*.tex} and the
+% quick reference. Put the first four files where \LaTeX\ finds them, or in the folder of the
+% document. On Overleaf, set the compiler to Lua\TeX{} and use \texttt{main.tex}. The package
+% needs only \TikZ\ and the packages that come with every \TeX\ distribution.
+%
+% \paragraph{Why \texttt{.py3} and \texttt{.ps1}.} MiKTeX does not let \TeX\ (or Lua inside \TeX) write files
+% whose extension is \texttt{py}, \texttt{pyw}, \texttt{bat} or \texttt{cmd}: the run stops with
+% ``file not writable for security reasons'' and the generated files that follow are not written.
+% So the Python converter is generated as \texttt{uml2tikz.py3} (Python runs a file with any name;
+% rename it if you prefer) and the build script is PowerShell, \texttt{makedist.ps1}. For the same
+% reason there is no generated \texttt{latexmkrc}: use \texttt{latexmk -lualatex umlmagic.dtx}.
+%
+% \section{A first example}\label{sec:first}
+%
+% A class with attributes and operations, an interface it realizes and a one-way association:
+%
+% \begin{center}
+% \umlfit{\begin{tikzpicture}[uml diagram]
+% \umlclass[at={(0,0)},name=Order]{Order}{\umlpri\ date : Date}{\umlpub\ total() : Real}
+% \umlinterface[at={(6,0)},name=Billable]{Billable}{}{\umlpub\ total() : Real}
+% \umlclass[at={(0,-3)},name=Line]{OrderLine}{\umlpub\ quantity : Integer}{}
+% \umlreal{Order.east}{Billable.west}
+% \umlassoc[uml composition,uml vertical]{Order.south}{Line.north}{}{}{lines}{1..*}{}
+% \end{tikzpicture}}
+% \end{center}
+%
+% \begin{verbatim}
+% \usepackage[colors]{umlmagic}
+% ...
+% \begin{tikzpicture}[uml diagram]
+% \umlclass[at={(0,0)},name=Order]{Order}{\umlpri\ date : Date}{\umlpub\ total() : Real}
+% \umlinterface[at={(6,0)},name=Billable]{Billable}{}{\umlpub\ total() : Real}
+% \umlclass[at={(0,-3)},name=Line]{OrderLine}{\umlpub\ quantity : Integer}{}
+% \umlreal{Order.east}{Billable.west}
+% \umlassoc[uml composition,uml vertical]{Order.south}{Line.north}{}{}{lines}{1..*}{}
+% \end{tikzpicture}
+% \end{verbatim}
+%
+% Classifiers are \TikZ\ nodes named by the \texttt{name} key (the class name by default), so
+% every relation is an ordinary path between anchors of the nodes, and every \TikZ\ operation
+% (\texttt{-\textbar}, \texttt{\textbar-}, \texttt{++}, coordinates with \texttt{calc}) is available to route it.
+% \section{The surface syntax}\label{sec:dsl}
+%
+% The commands of the core are exact but verbose. The environment \texttt{umldiagram} adds a short notation whose names are those of the
+% OMG metamodel (\texttt{Class}, \texttt{Interface}, \texttt{Enumeration}, \texttt{Package}, \texttt{Comment}, \texttt{Actor}, \texttt{UseCase}, \texttt{Subject}, \texttt{Association}, \texttt{Generalization}, \texttt{Realization}, \texttt{Dependency}, \texttt{Include}, \texttt{Extend}, \ldots).
+% A node is placed to the right of the previous one (or below, with the key \texttt{TD}) unless a placement key is given (\texttt{below=of Order}, \texttt{at=\{(0,0)\}}); \cs{cursor}\marg{id} moves the cursor.
+% A relation is written as a chain, \verb|\relate{A -> B -> C}|, with an inline label \verb+A ->|label| B+.
+%
+% \begin{center}
+% \umlfit{\begin{umldiagram}[LR,gap=2.4cm]
+%   \Class{Order}{Order}{\umlpri\ date : Date}{\umlpub\ total() : Real}
+%   \Class{Line}{OrderLine}{\umlpub\ quantity : Integer}{}
+%   \Interface[below=of Order]{Bill}{Billable}{}{\umlpub\ total() : Real}
+%   \relate[role 2=lines,mult 2={1..*}]{Order -> Line}
+%   \Realization{Order -> Bill}
+% \end{umldiagram}}
+% \end{center}
+%
+% \begin{verbatim}
+% \begin{umldiagram}[LR,gap=2.4cm]
+%   \Class{Order}{Order}{\umlpri\ date : Date}{\umlpub\ total() : Real}
+%   \Class{Line}{OrderLine}{\umlpub\ quantity : Integer}{}
+%   \Interface[below=of Order]{Bill}{Billable}{}{\umlpub\ total() : Real}
+%   \relate[role 2=lines,mult 2={1..*}]{Order -> Line}
+%   \Realization{Order -> Bill}
+% \end{umldiagram}
+% \end{verbatim}
+%
+% The operators are: \verb|--| association, \verb|->| directed association, \verb|<->| both ends navigable, \verb|-x| non-navigable end, \verb|o--| and \verb|*--| aggregation and composition (the diamond is at the first element),
+% \verb|--o| and \verb|--*| the same with the diamond at the last element, \verb|-|\verb|>| generalization and \verb|<|\verb+|-+ its reverse, \verb|.|\verb+|>+ realization, \verb|..>| dependency, \verb|..| a dashed link. The commands \cs{Association}, \cs{Generalization}, \cs{Realization}, \cs{Dependency}, \cs{Usage}, \cs{Include} and \cs{Extend}
+% set the default operator of a chain. Keys of a relation: \texttt{role 1}, \texttt{mult 1}, \texttt{role 2}, \texttt{mult 2}, \texttt{name}, \texttt{class}.
+% Raw \texttt{\textbackslash node} and \texttt{\textbackslash draw} commands still work inside the environment. The short commands exist only inside it (or in a \texttt{tikzpicture} with the style \texttt{uml dsl}), so they cannot clash with other packages.
+% The Jacobson stereotypes of robustness analysis are \texttt{Boundary}, \texttt{Control} and \texttt{Entity} (core: \cs{umlboundary}, \cs{umlcontrol}, \cs{umlentity}): an icon with the name below, linked with the same operators. The text of the diagrams is yours; the library does not load the TikZ library \texttt{babel}. The keywords between guillemets can be translated with \cs{umlsetkeyword}.
+%
+% \section{The shared vocabulary}\label{sec:vocab}
+%
+% Table~\ref{tab:vocab} is the contract of the core. Each row is one symbol, its \TikZ\ style
+% and the meaning it has in \emph{every} diagram. A style applies to a path (\verb|\draw[uml generalization] ...|)
+% or is used by the commands of a diagram type (\cs{umlgen}, \cs{umlassoc}).
+%
+% \begin{table}[h]
+% \centering\small
+% \begin{tabular}{@{}l>{\raggedright}p{3.1cm}p{5.9cm}@{}}
+% \toprule
+% Symbol & Style & Meaning\\
+% \midrule
+% \lnsym{uml generalization} & \texttt{uml generalization} & generalization; the triangle points to the general classifier\\
+% \lnsym{uml realization} & \texttt{uml realization} & realization of an interface or specification\\
+% \lnsym{uml dependency} & \texttt{uml dependency} & dependency; the stereotype names its kind (use, import, access, merge, bind\ldots)\\
+% \lnsym{uml association} & \texttt{uml association} & association without navigation\\
+% \lnsym{uml directed association} & \texttt{uml directed association} & navigable end (open arrow)\\
+% \lnsym{uml nonnavigable} & \texttt{uml nonnavigable} & end that is not navigable (small cross)\\
+% \lnsym{uml aggregation} & \texttt{uml aggregation} & shared aggregation (hollow diamond on the whole)\\
+% \lnsym{uml composition} & \texttt{uml composition} & composite aggregation (filled diamond on the whole)\\
+% \lnsym{uml owned end} & \texttt{uml owned end} & end owned by the classifier (dot)\\
+% \lnsym{uml link} & \texttt{uml link} & attachment of a note, constraint or association class (dashed)\\
+% \bottomrule
+% \end{tabular}
+% \caption{Symbols of the core and their meaning.}\label{tab:vocab}
+% \end{table}
+%
+% \paragraph{Tips.} Arrow tips are \TikZ\ tips with names that can be combined freely:
+% \texttt{uml open}, \texttt{uml triangle}, \texttt{uml filled triangle}, \texttt{uml diamond},
+% \texttt{uml filled diamond}, \texttt{uml cross} and \texttt{uml dot}. The style
+% \texttt{uml tips=\{start\}\{end\}} puts any tip on each end, and two tips on one end are written
+% \texttt{\{\{uml dot\}\{uml filled diamond\}\}}. This is how the combinations of the specification
+% (navigable and owned, composite and owned) are drawn.
+%
+% \paragraph{Boxes.} All classifiers are one box with up to three compartments (name,
+% attributes, operations); the kind only changes the stereotype and the fill colour. Notes
+% have a folded corner; packages have a tab; qualifiers are small rectangles; the diamond of
+% an $n$-ary association is a small diamond.
+%
+% \paragraph{Labels.} A name, a stereotype, a role, a multiplicity and a property string are
+% all text with a transparent background, so a label never hides the line behind it.
+% The labels of the ends are placed according to the direction of the line, so they stay
+% on the side of the end and never on top of the classifier.
+% \section{Class diagrams (phase 1)}\label{sec:class}
+%
+% \subsection{Classifiers}
+%
+% Every command that draws a classifier takes an optional list of \TikZ\ keys first
+% (typically \texttt{at} and \texttt{name}) and then the text of the compartments. Lines of a
+% compartment are separated by \verb|\\|. An empty compartment is not drawn, except with the key
+% \texttt{show empty}.
+%
+% \begin{description}\small
+% \item[\cs{umlclass}\oarg{keys}\marg{name}\marg{attributes}\marg{operations}] a class.
+% \item[\cs{umlabstractclass}] same, with the name in italics.
+% \item[\cs{umlactiveclass}] a class with the two vertical bars of an active class.
+% \item[\cs{umlinterface}] \guillemotleft interface\guillemotright.
+% \item[\cs{umldatatype}, \cs{umlprimitive}] \guillemotleft dataType\guillemotright{} and \guillemotleft primitive\guillemotright.
+% \item[\cs{umlenumeration}\marg{name}\marg{literals}] \guillemotleft enumeration\guillemotright.
+% \item[\cs{umlstereoclass}\oarg{keys}\marg{stereotype}\marg{name}\marg{attr}\marg{oper}] any stereotype.
+% \item[\cs{umlinstance}\oarg{keys}\marg{name : Type}\marg{slots}] an instance specification (underlined name).
+% \item[\cs{umlpackage}\oarg{keys}\marg{name}\marg{members}] a package with its tab; the name is in the tab when there are members.
+% \item[\cs{umlnote}\oarg{keys}\marg{text}] a note (comment or constraint).
+% \end{description}
+%
+% Keys of the classifiers: \texttt{hide attributes}, \texttt{hide operations}, \texttt{show empty},
+% \texttt{active} and \texttt{template=\{T : Type\}} (the dashed template parameter box).
+% The helpers \cs{umlpub}, \cs{umlpri}, \cs{umlpro} and \cs{umlpkg} write the visibility marks
+% (\texttt{+ - \# \textasciitilde}); \cs{umlstatic}, \cs{umlabs} underline and italicize a feature,
+% and \cs{umlhead} writes a compartment header such as \textit{attributes} or \textit{public}.
+%
+% \subsection{Relations}
+%
+% The relation commands draw a \TikZ\ path between two coordinates (names of nodes and anchors).
+% The key \texttt{route} chooses the path operator: \texttt{-{}-} (default), \texttt{-\textbar},
+% \texttt{\textbar-} or a longer route such as \verb!-- ++(0,1.3) -|! that leaves the node, goes up and comes back down.
+%
+% \begin{description}\small
+% \item[\cs{umlrel}\oarg{style}\marg{from}\marg{to}\marg{label}] any relation with a centred label.
+% \item[\cs{umlgen}\oarg{keys}\marg{from}\marg{to}] generalization (triangle at \meta{to}).
+% \item[\cs{umlreal}\oarg{keys}\marg{from}\marg{to}] realization.
+% \item[\cs{umldep}\oarg{keys}\marg{from}\marg{to}\marg{stereotype}] dependency with a stereotype.
+% \item[\cs{umlassoc}\oarg{style}\marg{from}\marg{to}\marg{role$_1$}\marg{mult$_1$}\marg{role$_2$}\marg{mult$_2$}\marg{name}]
+% an association with the adornments of both ends (an empty argument omits the label).
+% \item[\cs{umlgenset}\oarg{keys}\marg{parent}\marg{child, child, \ldots}\marg{constraint}]
+% generalizations (or compositions, with \texttt{merge tip}) with a shared target, and the constraint of the set.
+% \item[\cs{umlassocdiamond}\oarg{keys}\marg{name}] the diamond of an $n$-ary association or of an association class.
+% \item[\cs{umlassocclass}\marg{class}\marg{point}] the dashed line of an association class; the point is the name of
+% the middle of an association (key \texttt{mid=\meta{name}}) or of its diamond.
+% \item[\cs{umlqualifier}\oarg{keys}\marg{name}\marg{qualifiers}] a qualifier rectangle.
+% \item[\cs{umlreading}\oarg{angle}] the small triangle that gives the reading order of an association.
+% \end{description}
+%
+% \paragraph{Roles and multiplicities} follow the specification (figures 11.27 to 11.30):
+% the role name is above the line and the multiplicity below it, at the end of the line. For
+% a vertical line the key \texttt{uml vertical} puts the labels on the sides, and the
+% key \texttt{uml start shift}/\texttt{uml end shift} moves them along the line, to clear a diamond.
+% The styles of the table~\ref{tab:vocab} set those shifts. An association whose line is drawn
+% from the whole to the part has the diamond at the start.
+%
+% \subsection{Colours}
+%
+% By default the boxes are white, as in the specification. The package option
+% \texttt{colors} (or \cs{umlset}\marg{colors}) fills each kind of classifier with its own pastel
+% colour; \cs{umlset}\marg{colors=false} turns them off. \cs{umlset} also sets
+% \texttt{font}, \texttt{label font} and \texttt{line width}.
+% \section{Examples from the OMG specification}\label{sec:examples}
+%
+% Each example redraws a figure of the specification \citep{omguml} (the figure is named in
+% the caption). The picture is followed by the exact code that produced it: this
+% manual typesets the generated files \texttt{umlmagic-ex-*.tex}.
+% The same class in three of its notations: name only, lists of features without details, and everything with the compartment headers.
+% \umlexample{classnotation}{Class notation variants (OMG, figure 11.16)}
+% \iffalse
+%<*ex-classnotation>
+\begin{tikzpicture}[uml diagram]
+\umlclass[at={(0,0)},name=W1]{Window}{}{}
+\umlclass[at={(0,-2.3)},name=W2]{Window}{size\\ visibility}{display()\\ hide()}
+\umlclass[at={(5.6,-1.2)},name=W3]{Window}{%
+  \umlhead{attributes}\\ \umlpub\ size : Area = (100,100)\\
+  \umlpri\ visibility : Boolean = true}{%
+  \umlhead{operations}\\ \umlpub\ display()\\ \umlpri\ hide()\\ \umlpro\ create()}
+\end{tikzpicture}
+%</ex-classnotation>
+% \fi
+% The features grouped by visibility, with the visibility as a header of each group.
+% \umlexample{visibility}{Attributes and operations grouped by visibility (OMG, figure 11.17)}
+% \iffalse
+%<*ex-visibility>
+\begin{tikzpicture}[uml diagram]
+\umlclass[at={(0,0)}]{Window}{%
+  \umlhead{\umlpub\ public}\\ size : Area = (100,100)\\
+  \umlhead{\umlpro\ protected}\\ visibility : Boolean = true\\
+  \umlhead{\umlpri\ private}\\ defaultSize : Rectangle}{%
+  \umlhead{\umlpub\ public}\\ display()\\ hide()\\
+  \umlhead{\umlpri\ private}\\ create()\\
+  \umlhead{\umlpkg\ package}\\ attachX(xPosition : Integer)}
+\end{tikzpicture}
+%</ex-visibility>
+% \fi
+% An active class (here a thread of control) is a class box with a bar on each side.
+% \umlexample{active}{An active class has a vertical bar on each side (OMG, figure 11.18)}
+% \iffalse
+%<*ex-active>
+\begin{tikzpicture}[uml diagram]
+\umlactiveclass[at={(0,0)}]{FlightController}{\umlpri\ altitude : Integer}{%
+  \umlpub\ climb(level : Integer)}
+\end{tikzpicture}
+%</ex-active>
+% \fi
+% A constructor is an operation with the stereotype \guillemotleft Create\guillemotright; the dependency leads to the instance it creates.
+% \umlexample{constructor}{A constructor and the instance it creates (OMG, figure 11.22)}
+% \iffalse
+%<*ex-constructor>
+\begin{tikzpicture}[uml diagram]
+\umlclass[at={(0,0)},name=W]{Window}{}{%
+  \guillemotleft Create\guillemotright\ makeWindow(\dots) : Window}
+\umlinstance[at={(6,0)},name=theW]{theW : Window}{}
+\umldep{W.east}{theW.west}{use}
+\end{tikzpicture}
+%</ex-constructor>
+% \fi
+% The solid triangle gives the reading order of the binary association; the ternary association uses the diamond and its ends are named \texttt{team}, \texttt{season} and \texttt{goalie}.
+% \umlexample{binary}{A binary and a ternary association (OMG, figure 11.27)}
+% \iffalse
+%<*ex-binary>
+\begin{tikzpicture}[uml diagram]
+\umlclass[at={(3,2.6)}]{Year}{}{}
+\umlclass[at={(0,0)}]{Team}{}{}
+\umlclass[at={(7,0)}]{Player}{}{}
+\umlassocdiamond[at={(3,0)}]{T}
+\umlassoc[route={-|}]{Year.east}{Player.north}{year}{*}{}{*}{PlayedInYear \umlreading[180]}
+\umlassoc[uml vertical]{Year.south}{T.north}{season}{*}{}{}{}
+\umlassoc{T.west}{Team.east}{}{}{team}{*}{}
+\umlassoc{T.east}{Player.west}{}{}{goalie}{*}{}
+\end{tikzpicture}
+%</ex-binary>
+% \fi
+% The end names \texttt{a}, \texttt{b} and \texttt{d}, the visibility, the multiplicities and the property strings (ordered, subsets) are text near the ends of the line.
+% \umlexample{ends}{Adornments on association ends (OMG, figure 11.28)}
+% \iffalse
+%<*ex-ends>
+\begin{tikzpicture}[uml diagram]
+\umlclass[at={(0,0)}]{A}{}{}
+\umlclass[at={(6.5,0)}]{B}{}{}
+\umlclass[at={(0,-3)}]{C}{}{}
+\umlclass[at={(6.5,-3)}]{D}{}{}
+\umlgen{C.north}{A.south}
+\umlgen{D.north}{B.south}
+\umlassoc{A.east}{B.west}{\umlpub a}{0..1}{\umlpub b \{ordered\}}{*}{}
+\umlassoc{C.east}{D.west}{}{}{\umlpub d \{ordered, subsets b\}}{0..1}{}
+\end{tikzpicture}
+%</ex-ends>
+% \fi
+% A one-line example for each pair of the figure: navigable in both directions, non-navigable in both, unspecified, navigable in one direction only and the same with the crosses suppressed.
+% \umlexample{navigability}{Navigability: arrows, crosses and nothing (OMG, figure 11.29)}
+% \iffalse
+%<*ex-navigability>
+\begin{tikzpicture}[uml diagram]
+\foreach \n/\p/\q/\y/\ta/\tb in {A/B/AB/0/uml open/uml open, C/D/CD/-1.7/uml cross/uml cross,
+    E/F/EF/-3.4/{}/{}, G/H/GH/-5.1/uml cross/uml open, I/J/IJ/-6.8/{}/uml open}{
+  \umlclass[at={(0,\y)}]{\n}{}{}
+  \umlclass[at={(6,\y)}]{\p}{}{}
+  \umlassoc[uml tips={\ta}{\tb},uml start shift=3.2mm,uml end shift=3.2mm]%
+    {\n.east}{\p.west}{a}{1..4}{b}{2..5}{}
+}
+\end{tikzpicture}
+%</ex-navigability>
+% \fi
+% The dot marks the end owned by the classifier at the other side; combined with the arrow, the cross or with nothing.
+% \umlexample{owned}{Ends owned by a class are marked with a dot (OMG, figure 11.30)}
+% \iffalse
+%<*ex-owned>
+\begin{tikzpicture}[uml diagram]
+\foreach \n/\p/\y/\ta/\tb in {A/B/0/{uml dot}/{uml dot}, C/D/-1.7/{uml open}/{uml dot},
+    E/F/-3.4/{uml cross}/{uml dot}, G/H/-5.1/{uml dot}/{uml dot}}{
+  \umlclass[at={(0,\y)}]{\n}{}{}
+  \umlclass[at={(6,\y)}]{\p}{}{}
+  \umlassoc[uml tips={\ta}{\tb},uml start shift=3.2mm,uml end shift=3.2mm]%
+    {\n.east}{\p.west}{a}{1..4}{b}{2..5}{}
+}
+\end{tikzpicture}
+%</ex-owned>
+% \fi
+% Subsetting and derived union: the property \texttt{d} subsets \texttt{b}, which is derived as the union of its subsets.
+% \umlexample{union}{Derived union and subsetting (OMG, figure 11.32)}
+% \iffalse
+%<*ex-union>
+\begin{tikzpicture}[uml diagram]
+\umlclass[at={(0,0)}]{A}{}{}
+\umlclass[at={(6.5,0)}]{B}{}{}
+\umlclass[at={(0,-3)}]{C}{}{}
+\umlclass[at={(6.5,-3)}]{D}{}{}
+\umlgen{C.north}{A.south}
+\umlgen{D.north}{B.south}
+\umlassoc{A.east}{B.west}{\umlpub a}{0..1}{\umlpub /b \{union\}}{*}{}
+\umlassoc{C.east}{D.west}{}{}{\umlpub d \{subsets b\}}{*}{}
+\end{tikzpicture}
+%</ex-union>
+% \fi
+% Composite aggregation as two diamonds and as one shared source segment (the second form uses \cs{umlgenset} with \texttt{merge tip}).
+% \umlexample{composite}{Composite aggregation, separate and with a shared segment (OMG, figures 11.33 and 11.34)}
+% \iffalse
+%<*ex-composite>
+\begin{tikzpicture}[uml diagram]
+\umlclass[at={(0,0)},name=C1]{Car}{}{}
+\umlclass[at={(-2.2,-3)},name=E1]{Engine}{}{}
+\umlclass[at={(2.2,-3)},name=W1]{Wheel}{}{}
+\umlassoc[uml composition,uml vertical]{[xshift=-5mm]C1.south}{E1.north}{}{}{}{1}{}
+\umlassoc[uml composition,uml vertical]{[xshift=5mm]C1.south}{W1.north}{}{}{}{4}{}
+\umlclass[at={(8,0)},name=C2]{Car}{}{}
+\umlclass[at={(5.8,-3)},name=E2]{Engine}{}{}
+\umlclass[at={(10.2,-3)},name=W2]{Wheel}{}{}
+\umlgenset[merge tip=uml filled diamond]{C2}{E2,W2}{}
+\end{tikzpicture}
+%</ex-composite>
+% \fi
+% An association class has the class symbol attached to the association by a dashed line, or to the diamond.
+% \umlexample{assocclass}{An association class, drawn with a dashed line and with a diamond (OMG, figures 11.35 and 11.36)}
+% \iffalse
+%<*ex-assocclass>
+\begin{tikzpicture}[uml diagram]
+\umlclass[at={(0,0)},name=P1]{Person}{}{}
+\umlclass[at={(6.5,0)},name=Co1]{Company}{}{}
+\umlclass[at={(3.25,-2.3)},name=J1]{Job}{salary}{}
+\umlassoc[mid=m1]{P1.east}{Co1.west}{person}{*}{company}{1..*}{Job}
+\umlassocclass{J1}{m1}
+\umlclass[at={(10,0)},name=P2]{Person}{}{}
+\umlclass[at={(16.5,0)},name=Co2]{Company}{}{}
+\umlclass[at={(13.25,-2.6)},name=J2]{Job}{salary}{}
+\umlassocdiamond[at={(13.25,0)}]{D2}
+\umlassoc{P2.east}{D2.west}{}{}{person}{*}{}
+\umlassoc{D2.east}{Co2.west}{}{}{company}{1..*}{}
+\umlassocclass{J2}{D2}
+\end{tikzpicture}
+%</ex-assocclass>
+% \fi
+% A qualifier is a small rectangle in the path of the association, between the line and the classifier.
+% \umlexample{qualified}{Qualified associations (OMG, figure 11.37)}
+% \iffalse
+%<*ex-qualified>
+\begin{tikzpicture}[uml diagram]
+\umlclass[at={(0,0)},name=Bank]{Bank}{}{}
+\umlqualifier[at={(1.55,0)}]{Q1}{accountNo}
+\umlclass[at={(6.2,0)},name=Person]{Person}{}{}
+\umlassoc[uml start shift=1mm]{Q1.east}{Person.west}{}{}{}{0..1}{}
+\draw[uml line] (Bank.east) -- (Q1.west);
+\umlclass[at={(10,0)},name=Board]{Chessboard}{}{}
+\umlqualifier[at={(12.0,0)}]{Q2}{rank\\ file}
+\umlclass[at={(15.6,0)},name=Square]{Square}{}{}
+\draw[uml line] (Board.east) -- (Q2.west);
+\umlassoc[uml composition]{Q2.east}{Square.west}{}{}{}{1}{}
+\end{tikzpicture}
+%</ex-qualified>
+% \fi
+% Generalizations with one arrow for each subclass, and with a shared target and the constraint of the generalization set.
+% \umlexample{generalization}{Generalizations: separate arrows and shared target (OMG, figures 9.2 and 9.15)}
+% \iffalse
+%<*ex-generalization>
+\begin{tikzpicture}[uml diagram]
+\umlclass[at={(1.6,0)},name=S1]{Shape}{}{}
+\umlclass[at={(0,-2.8)},name=Ci1]{Circle}{}{}
+\umlclass[at={(3.2,-2.8)},name=Re1]{Rectangle}{}{}
+\umlgen{Ci1.north}{S1.south}
+\umlgen{Re1.north}{S1.south}
+\umlclass[at={(9,0)},name=P]{Person}{}{}
+\umlclass[at={(7.2,-2.8)},name=F]{Female}{}{}
+\umlclass[at={(10.8,-2.8)},name=M]{Male}{}{}
+\umlgenset{P}{F,M}{disjoint, complete}
+\end{tikzpicture}
+%</ex-generalization>
+% \fi
+% A use, an instantiate and a plain dependency, and a realization.
+% \umlexample{dependency}{Dependencies and their stereotypes (OMG, figures 7.18 to 7.21)}
+% \iffalse
+%<*ex-dependency>
+\begin{tikzpicture}[uml diagram]
+\umlclass[at={(0,0)},name=Cl]{Client}{}{}
+\umlclass[at={(6.5,0)},name=Su]{Supplier}{}{}
+\umlclass[at={(6.5,-2.3)},name=Fa]{Factory}{}{}
+\umlclass[at={(0,-2.3)},name=Pr]{Product}{}{}
+\umlinterface[at={(6.5,-4.6)},name=If]{Printable}{}{}
+\umlclass[at={(0,-4.6)},name=Im]{Report}{}{}
+\umldep{Cl.east}{Su.west}{use}
+\umldep{Fa.west}{Pr.east}{instantiate}
+\umlreal{Im.east}{If.west}
+\umldep{Cl.south}{Pr.north}{}
+\end{tikzpicture}
+%</ex-dependency>
+% \fi
+% A primitive type, a data type, an enumeration, an interface with its realization and a use dependency from a client.
+% \umlexample{classifiers}{Data types, enumerations, primitive types and interfaces (OMG, figures 10.2 to 10.10)}
+% \iffalse
+%<*ex-classifiers>
+\begin{tikzpicture}[uml diagram]
+\umlprimitive[at={(0,0)}]{Integer}
+\umldatatype[at={(3.4,0)}]{Address}{street : String\\ number : Integer}{}
+\umlenumeration[at={(7.4,0)}]{VisibilityKind}{public\\ private\\ protected\\ package}
+\umlinterface[at={(0,-3.8)},name=Se]{ISensor}{}{\umlpub\ read() : Real}
+\umlclass[at={(5,-3.8)},name=Pr]{ProximitySensor}{}{}
+\umlclass[at={(10,-3.8)},name=Th]{TheftAlarm}{}{}
+\umlreal{Pr.west}{Se.east}
+\umldep[route={-- ++(0,1.3) -|}]{Th.north}{Se.north}{use}
+\end{tikzpicture}
+%</ex-classifiers>
+% \fi
+% Packages with and without members and the dependencies \guillemotleft import\guillemotright, \guillemotleft access\guillemotright{} and \guillemotleft merge\guillemotright.
+% \umlexample{packages}{Packages and their relationships (OMG, figures 12.4 and 12.5)}
+% \iffalse
+%<*ex-packages>
+\begin{tikzpicture}[uml diagram]
+\umlpackage[at={(0,0)}]{Sales}{Order\\ Customer}
+\umlpackage[at={(5.5,0)}]{Billing}{Invoice\\ Payment}
+\umlpackage[at={(11,0)}]{Types}{}
+\umlpackage[at={(5.5,-3)}]{Audit}{}
+\umlpackage[at={(0,-3)}]{SalesPlus}{}
+\umldep{Sales.east}{Billing.west}{import}
+\umldep{Billing.east}{Types.west}{access}
+\umldep{Audit.west}{SalesPlus.east}{merge}
+\end{tikzpicture}
+%</ex-packages>
+% \fi
+% A template class with its parameter in the dashed box and a bound class connected by a \guillemotleft bind\guillemotright\ dependency.
+% \umlexample{template}{A template class and a bound class (OMG, figure 9.5)}
+% \iffalse
+%<*ex-template>
+\begin{tikzpicture}[uml diagram]
+\umlclass[at={(0,0)},template={T : Number},name=Set]{Set}{}{\umlpub\ add(e : T)}
+\umlclass[at={(6.5,0)},name=IS]{IntegerSet}{}{}
+\umlrel[uml dependency]{IS.west}{Set.east}{%
+  \guillemotleft\,bind\,\guillemotright\ $\langle$T $\rightarrow$ Integer$\rangle$}
+\end{tikzpicture}
+%</ex-template>
+% \fi
+% Two instance specifications with slots, connected by a link.
+% \umlexample{instances}{Instance specifications and a link (OMG, figures 9.27 to 9.30)}
+% \iffalse
+%<*ex-instances>
+\begin{tikzpicture}[uml diagram]
+\umlinstance[at={(0,0)},name=I1]{w1 : Wheel}{tire = "Michelin"\\ size = "215x95"}
+\umlinstance[at={(6,0)},name=I2]{c : Car}{brand = "Volvo"}
+\umlassoc{I1.east}{I2.west}{}{}{}{}{frontLeft}
+\end{tikzpicture}
+%</ex-instances>
+% \fi
+% A note attached to a class, and the \{xor\} constraint between two associations.
+% \umlexample{constraints}{A note, a constraint and the xor constraint (OMG, figures 7.14 and 7.16)}
+% \iffalse
+%<*ex-constraints>
+\begin{tikzpicture}[uml diagram]
+\umlclass[at={(0,0)},name=Acc]{Account}{}{}
+\umlclass[at={(-3.5,-3.4)},name=Per]{Person}{}{}
+\umlclass[at={(3.5,-3.4)},name=Cor]{Corporation}{}{}
+\umlassoc[mid=m1,uml vertical]{Acc.south}{Per.north}{}{}{}{1}{}
+\umlassoc[mid=m2,uml vertical]{Acc.south}{Cor.north}{}{}{}{1}{}
+\draw[uml line,dashed] (m1) -- node[uml label,above]{\{xor\}} (m2);
+\umlnote[at={(5,0)},name=Nt]{balance $\geq$ 0}
+\draw[uml link] (Nt.west) -- (Acc.east);
+\end{tikzpicture}
+%</ex-constraints>
+% \fi
+% \section{Models from other tools}\label{sec:xmi}
+%
+% UML tools export models as XMI (XML Metadata Interchange), the OMG interchange format of
+% UML models. \textsf{umlmagic} reads the XMI of UML 2.5 and writes the \TikZ\ code of the class
+% diagram, with automatic layout, in two equivalent ways:
+%
+% \begin{itemize}
+% \item with Lua\TeX, \cs{includeuml} reads the file during the compilation (no shell escape);
+% \item with any engine, \texttt{texlua umlmagic.lua model.xmi --cache} (or
+% \texttt{python uml2tikz.py3 model.xmi}) writes the same code, and \cs{includeuml} reads it.
+% \end{itemize}
+%
+% Both readers were written from the same description and produce byte-identical output
+% (the repository checks this on the sample of this manual). Lua has its own small XML parser, like
+% \textsf{bpmnx}, so no library is needed; Python uses \texttt{xml.etree}.
+%
+% \subsection{Using the reader}
+%
+% \begin{verbatim}
+% \includeuml[max width=\linewidth]{model.xmi}
+% \includeuml[diagram=Billing,scale=0.9]{model.xmi}
+% \end{verbatim}
+%
+% The keys are \texttt{diagram} (the name of a package whose members form the diagram; by
+% default the whole model), \texttt{width}, \texttt{max width} and \texttt{scale}. A diagram wider than
+% the line is reduced to fit, unless \texttt{scale} is given. From the command line:
+%
+% \begin{verbatim}
+% texlua umlmagic.lua model.xmi out.tex --diagram Billing
+% python uml2tikz.py3 model.xmi -o out.tex
+% texlua umlmagic.lua model.xmi --cache    % writes model.umlcache.tex
+% \end{verbatim}
+%
+% \subsection{What is read}
+%
+% \begin{table}[h]
+% \centering\small
+% \begin{tabular}{@{}>{\raggedright}p{4.6cm}p{6.6cm}@{}}
+% \toprule
+% XMI element & Drawn as\\
+% \midrule
+% \texttt{uml:Class}, \texttt{uml:AssociationClass} & class (italic name if \texttt{isAbstract}; bars if \texttt{isActive})\\
+% \texttt{uml:Interface}, \texttt{uml:DataType}, \texttt{uml:PrimitiveType}, \texttt{uml:Enumeration} & the corresponding classifier with its stereotype\\
+% \texttt{ownedAttribute} (without \texttt{association}) & attribute: visibility, name, type, multiplicity, default, property string\\
+% \texttt{ownedOperation}, \texttt{ownedParameter} & operation with parameters and return type\\
+% \texttt{generalization} & generalization\\
+% \texttt{interfaceRealization}, \texttt{uml:Realization} & realization\\
+% \texttt{uml:Dependency}, \texttt{uml:Usage}, \texttt{uml:Abstraction} & dependency with the stereotype of its kind\\
+% \texttt{uml:Association} (two ends) & association with roles, multiplicities, aggregation and navigability\\
+% \texttt{uml:Association} (three or more) & diamond with one line for each end\\
+% \texttt{ownedComment} & note attached to the annotated elements\\
+% \bottomrule
+% \end{tabular}
+% \caption{Elements of the XMI file and their symbols.}
+% \end{table}
+%
+% The aggregation of an end is read as in the specification: the diamond is drawn at the end
+% \emph{opposite} to the one marked \texttt{shared} or \texttt{composite}. Ends owned by a class
+% are navigable; ends owned by the association are navigable only if listed in
+% \texttt{navigableOwnedEnd}; an arrow is drawn when exactly one end is navigable.
+%
+% \subsection{Layout and routing}
+%
+% The reader lays the diagram out in rows. The row of a classifier follows the hierarchy:
+% a general classifier, a whole or the source of a one-way association is above the specific
+% classifier, the part or the target. The order inside a row is improved by sweeps that
+% average the positions of the neighbours, and rows wider than 170\,mm are broken. The
+% size of a box is estimated from the longest line of its text.
+%
+% The routing is orthogonal (horizontal and vertical segments only) and follows these rules.
+% \begin{enumerate}
+% \item \emph{Ports.} Several lines that meet on one side of a box leave it at points spread along the side.
+% The distance between two ports is at least the width of the longest end label, so roles and
+% multiplicities of neighbouring lines do not overlap, and it is limited by the width of the box.
+% \item \emph{Straight lines.} If two boxes in adjacent rows (or in distant rows with nothing between them)
+% overlap horizontally, the ports are moved so that the line is a single vertical segment.
+% \item \emph{Buses.} Otherwise a line goes down to a horizontal segment in the gap between two rows and
+% down again. When several lines share a gap, the reader tries every order of their horizontal
+% segments (up to six) and keeps the one with fewest crossings.
+% \item \emph{Corridors.} A line that skips rows goes down to the gap below its first row, runs
+% horizontally to a vertical corridor between the boxes of the rows in between, descends in it, and
+% enters the last row from the gap above it. Two lines never share a corridor.
+% \item \emph{Shared targets.} Generalizations (or realizations) of one general classifier whose
+% specializations are in one row go to a single bus with one triangle, as in the figures of the
+% specification.
+% \item \emph{L routes.} An association that would leave a classifier through the side where a
+% generalization arrives uses the west or east side instead, with one horizontal and one vertical
+% segment, when no box is in the way.
+% \item \emph{Loops.} A reflexive association is drawn on the east side of the box.
+% \end{enumerate}
+% After the layout the reader tests every line against all boxes and writes a warning on the
+% standard error (\texttt{a line from N3 to N1 crosses the box of N4}) when it finds one, like
+% the crossing check of \textsf{bpmnx}. Lines may still cross other lines; the reader does not
+% move boxes to avoid that.
+%
+% To fix a position, add to a classifier an extension element with coordinates in millimetres:
+%
+% \begin{verbatim}
+% <packagedElement xmi:type="uml:Class" xmi:id="Order" name="Order">
+%   <xmi:Extension extender="umlmagic"><layout x="0" y="-40"/></xmi:Extension>
+% </packagedElement>
+% \end{verbatim}
+%
+% \subsection{An example}
+%
+% The file \texttt{umlmagic-ex-order.xmi} (listing below) is drawn by \verb|\includeuml{umlmagic-ex-order.xmi}|:
+%
+% \begin{center}
+% \includeuml[max width=\linewidth]{umlmagic-ex-order.xmi}
+% \end{center}
+% \iffalse
+%<*ex-order-xmi>
+<?xml version="1.0" encoding="UTF-8"?>
+<xmi:XMI xmi:version="2.5.1" xmlns:xmi="http://www.omg.org/spec/XMI/20131001"
+         xmlns:uml="http://www.omg.org/spec/UML/20161101">
+  <uml:Model xmi:id="sales" name="Sales">
+    <packagedElement xmi:type="uml:Interface" xmi:id="Billable" name="Billable">
+      <ownedOperation xmi:id="Billable-total" name="total">
+        <ownedParameter xmi:id="Billable-total-r" direction="return">
+          <type href="http://www.omg.org/spec/UML/20161101/PrimitiveTypes.xmi#Real"/>
+        </ownedParameter>
+      </ownedOperation>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Class" xmi:id="Customer" name="Customer">
+      <ownedAttribute xmi:id="Customer-name" name="name" visibility="private">
+        <type href="http://www.omg.org/spec/UML/20161101/PrimitiveTypes.xmi#String"/>
+      </ownedAttribute>
+      <ownedAttribute xmi:id="Customer-orders" name="orders" type="Order" association="A1">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="c1" value="0"/>
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="c2" value="*"/>
+      </ownedAttribute>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Class" xmi:id="Order" name="Order">
+      <ownedAttribute xmi:id="Order-date" name="date" visibility="private">
+        <type href="http://www.omg.org/spec/UML/20161101/PrimitiveTypes.xmi#Date"/>
+      </ownedAttribute>
+      <ownedOperation xmi:id="Order-total" name="total">
+        <ownedParameter xmi:id="Order-total-r" direction="return">
+          <type href="http://www.omg.org/spec/UML/20161101/PrimitiveTypes.xmi#Real"/>
+        </ownedParameter>
+      </ownedOperation>
+      <interfaceRealization xmi:id="Order-ir" contract="Billable"/>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Class" xmi:id="Line" name="OrderLine">
+      <ownedAttribute xmi:id="Line-qty" name="quantity">
+        <type href="http://www.omg.org/spec/UML/20161101/PrimitiveTypes.xmi#Integer"/>
+      </ownedAttribute>
+      <ownedAttribute xmi:id="Line-product" name="product" type="Product" association="A3"/>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Class" xmi:id="Product" name="Product">
+      <ownedAttribute xmi:id="Product-price" name="price">
+        <type href="http://www.omg.org/spec/UML/20161101/PrimitiveTypes.xmi#Real"/>
+      </ownedAttribute>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Class" xmi:id="Payment" name="Payment" isAbstract="true"/>
+    <packagedElement xmi:type="uml:Class" xmi:id="Card" name="CardPayment">
+      <generalization xmi:id="Card-g" general="Payment"/>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Class" xmi:id="Cash" name="CashPayment">
+      <generalization xmi:id="Cash-g" general="Payment"/>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="A1" memberEnd="Customer-orders A1-customer">
+      <ownedEnd xmi:id="A1-customer" name="customer" type="Customer" association="A1">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="a1" value="1"/>
+        <upperValue xmi:type="uml:LiteralInteger" xmi:id="a2" value="1"/>
+      </ownedEnd>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="A2" memberEnd="A2-lines A2-order">
+      <ownedEnd xmi:id="A2-lines" name="lines" type="Line" aggregation="composite" association="A2">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="b1" value="1"/>
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="b2" value="*"/>
+      </ownedEnd>
+      <ownedEnd xmi:id="A2-order" name="order" type="Order" association="A2"/>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="A3" memberEnd="Line-product A3-lines">
+      <ownedEnd xmi:id="A3-lines" type="Line" association="A3">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="d1" value="0"/>
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="d2" value="*"/>
+      </ownedEnd>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="A4" memberEnd="A4-pay A4-order">
+      <ownedEnd xmi:id="A4-pay" name="payment" type="Payment" association="A4"/>
+      <ownedEnd xmi:id="A4-order" name="order" type="Order" association="A4"/>
+    </packagedElement>
+    <ownedComment xmi:id="cm1" body="One order may have many payments over time." annotatedElement="A4"/>
+  </uml:Model>
+</xmi:XMI>
+%</ex-order-xmi>
+% \fi
+% \lstinputlisting[style=umlxml]{umlmagic-ex-order.xmi}
+% \paragraph{A larger model.} The second sample, \texttt{umlmagic-ex-hospital.xmi}, has a
+% hierarchy with a shared target (\texttt{Person}), aggregations, compositions, a reflexive
+% association and lines that skip rows. It is not listed here; it is generated like the first.
+%
+% \begin{center}
+% \includeuml[max width=\linewidth]{umlmagic-ex-hospital.xmi}
+% \end{center}
+%
+% \iffalse
+%<*ex-hospital-xmi>
+<?xml version="1.0" encoding="UTF-8"?>
+<xmi:XMI xmi:version="2.5.1" xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmlns:uml="http://www.omg.org/spec/UML/20161101">
+<uml:Model xmi:id="m" name="Care">
+<packagedElement xmi:type="uml:Class" xmi:id="Person" name="Person" isAbstract="true"><ownedAttribute xmi:id="Person-name" name="name" visibility="private"/><ownedAttribute xmi:id="Person-birth" name="birth" visibility="private"/></packagedElement>
+<packagedElement xmi:type="uml:Class" xmi:id="Doctor" name="Doctor"><ownedAttribute xmi:id="Doctor-crm" name="crm" visibility="private"/><generalization xmi:id="g-Doctor" general="Person"/></packagedElement>
+<packagedElement xmi:type="uml:Class" xmi:id="Nurse" name="Nurse"><generalization xmi:id="g-Nurse" general="Person"/></packagedElement>
+<packagedElement xmi:type="uml:Class" xmi:id="Patient" name="Patient"><ownedAttribute xmi:id="Patient-record" name="record" visibility="private"/><generalization xmi:id="g-Patient" general="Person"/></packagedElement>
+<packagedElement xmi:type="uml:Class" xmi:id="Ward" name="Ward"><ownedAttribute xmi:id="Ward-beds" name="beds" visibility="private"/></packagedElement>
+<packagedElement xmi:type="uml:Class" xmi:id="Hospital" name="Hospital"></packagedElement>
+<packagedElement xmi:type="uml:Class" xmi:id="Visit" name="Visit"><ownedAttribute xmi:id="Visit-date" name="date" visibility="private"/></packagedElement>
+<packagedElement xmi:type="uml:Class" xmi:id="Exam" name="Exam"></packagedElement>
+<packagedElement xmi:type="uml:Class" xmi:id="Room" name="Room"></packagedElement>
+<packagedElement xmi:type="uml:Association" xmi:id="A1" memberEnd="A1-a A1-b"><ownedEnd xmi:id="A1-a" name="hospital" type="Hospital" association="A1"><lowerValue xmi:type="uml:LiteralInteger" xmi:id="A1a-l" value="1"/><upperValue xmi:type="uml:LiteralInteger" xmi:id="A1a-u" value="1"/></ownedEnd><ownedEnd xmi:id="A1-b" name="wards" type="Ward" association="A1" aggregation="shared"><lowerValue xmi:type="uml:LiteralInteger" xmi:id="A1b-l" value="0"/><upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="A1b-u" value="*"/></ownedEnd></packagedElement>
+<packagedElement xmi:type="uml:Association" xmi:id="A2" memberEnd="A2-a A2-b"><ownedEnd xmi:id="A2-a" name="ward" type="Ward" association="A2"><lowerValue xmi:type="uml:LiteralInteger" xmi:id="A2a-l" value="1"/><upperValue xmi:type="uml:LiteralInteger" xmi:id="A2a-u" value="1"/></ownedEnd><ownedEnd xmi:id="A2-b" name="rooms" type="Room" association="A2" aggregation="composite"><lowerValue xmi:type="uml:LiteralInteger" xmi:id="A2b-l" value="0"/><upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="A2b-u" value="*"/></ownedEnd></packagedElement>
+<packagedElement xmi:type="uml:Association" xmi:id="A3" memberEnd="A3-a A3-b"><ownedEnd xmi:id="A3-a" name="doctor" type="Doctor" association="A3"><lowerValue xmi:type="uml:LiteralInteger" xmi:id="A3a-l" value="1"/><upperValue xmi:type="uml:LiteralInteger" xmi:id="A3a-u" value="1"/></ownedEnd><ownedEnd xmi:id="A3-b" name="visits" type="Visit" association="A3"><lowerValue xmi:type="uml:LiteralInteger" xmi:id="A3b-l" value="0"/><upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="A3b-u" value="*"/></ownedEnd></packagedElement>
+<packagedElement xmi:type="uml:Association" xmi:id="A4" memberEnd="A4-a A4-b"><ownedEnd xmi:id="A4-a" name="patient" type="Patient" association="A4"><lowerValue xmi:type="uml:LiteralInteger" xmi:id="A4a-l" value="1"/><upperValue xmi:type="uml:LiteralInteger" xmi:id="A4a-u" value="1"/></ownedEnd><ownedEnd xmi:id="A4-b" name="visits" type="Visit" association="A4"><lowerValue xmi:type="uml:LiteralInteger" xmi:id="A4b-l" value="0"/><upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="A4b-u" value="*"/></ownedEnd></packagedElement>
+<packagedElement xmi:type="uml:Association" xmi:id="A5" memberEnd="A5-a A5-b"><ownedEnd xmi:id="A5-a" name="visit" type="Visit" association="A5"><lowerValue xmi:type="uml:LiteralInteger" xmi:id="A5a-l" value="1"/><upperValue xmi:type="uml:LiteralInteger" xmi:id="A5a-u" value="1"/></ownedEnd><ownedEnd xmi:id="A5-b" name="exams" type="Exam" association="A5" aggregation="composite"><lowerValue xmi:type="uml:LiteralInteger" xmi:id="A5b-l" value="0"/><upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="A5b-u" value="*"/></ownedEnd></packagedElement>
+<packagedElement xmi:type="uml:Association" xmi:id="A6" memberEnd="A6-a A6-b"><ownedEnd xmi:id="A6-a" name="hospital" type="Hospital" association="A6"><lowerValue xmi:type="uml:LiteralInteger" xmi:id="A6a-l" value="1"/><upperValue xmi:type="uml:LiteralInteger" xmi:id="A6a-u" value="1"/></ownedEnd><ownedEnd xmi:id="A6-b" name="staff" type="Doctor" association="A6"><lowerValue xmi:type="uml:LiteralInteger" xmi:id="A6b-l" value="0"/><upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="A6b-u" value="*"/></ownedEnd></packagedElement>
+<packagedElement xmi:type="uml:Association" xmi:id="A7" memberEnd="A7-a A7-b"><ownedEnd xmi:id="A7-a" name="nurse" type="Nurse" association="A7"><lowerValue xmi:type="uml:LiteralInteger" xmi:id="A7a-l" value="0"/><upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="A7a-u" value="*"/></ownedEnd><ownedEnd xmi:id="A7-b" name="ward" type="Ward" association="A7"><lowerValue xmi:type="uml:LiteralInteger" xmi:id="A7b-l" value="1"/><upperValue xmi:type="uml:LiteralInteger" xmi:id="A7b-u" value="1"/></ownedEnd></packagedElement>
+<packagedElement xmi:type="uml:Association" xmi:id="A8" memberEnd="A8-a A8-b"><ownedEnd xmi:id="A8-a" name="patients" type="Patient" association="A8"><lowerValue xmi:type="uml:LiteralInteger" xmi:id="A8a-l" value="0"/><upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="A8a-u" value="*"/></ownedEnd><ownedEnd xmi:id="A8-b" name="room" type="Room" association="A8"><lowerValue xmi:type="uml:LiteralInteger" xmi:id="A8b-l" value="1"/><upperValue xmi:type="uml:LiteralInteger" xmi:id="A8b-u" value="1"/></ownedEnd></packagedElement>
+<packagedElement xmi:type="uml:Association" xmi:id="A9" memberEnd="A9-a A9-b"><ownedEnd xmi:id="A9-a" name="boss" type="Person" association="A9"><lowerValue xmi:type="uml:LiteralInteger" xmi:id="A9a-l" value="0..1"/><upperValue xmi:type="uml:LiteralInteger" xmi:id="A9a-u" value="0..1"/></ownedEnd><ownedEnd xmi:id="A9-b" name="reports" type="Person" association="A9"><lowerValue xmi:type="uml:LiteralInteger" xmi:id="A9b-l" value="0"/><upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="A9b-u" value="*"/></ownedEnd></packagedElement>
+</uml:Model>
+</xmi:XMI>
+%</ex-hospital-xmi>
+% \fi
+% \section{Quick reference}\label{sec:qref}
+%
+% The file \texttt{umlmagic-quickref.tex} (generated, one page) lists the commands and the
+% symbols. Its text is the same as the tables of sections~\ref{sec:vocab} and~\ref{sec:class}.
+%
+% \section{Parameters}\label{sec:params}
+%
+% \begin{table}[h]
+% \centering\small
+% \begin{tabular}{@{}>{\raggedright}p{4.2cm}>{\raggedright}p{2.4cm}p{5cm}@{}}
+% \toprule
+% Key & Default & Meaning\\
+% \midrule
+% \texttt{colors} & off & pastel fill of each kind of classifier (\cs{umlset} or package option)\\
+% \texttt{font}, \texttt{label font} & \cs{footnotesize}, \cs{scriptsize} & fonts of boxes and labels\\
+% \texttt{line width} & 0.6pt & line width of boxes and lines\\
+% \texttt{route} & \texttt{-{}-} & path operator between the ends of a relation\\
+% \texttt{uml vertical} & off & labels at the sides of a vertical line\\
+% \texttt{uml start shift}, \texttt{uml end shift} & 1mm & distance of the end labels from the end of the line\\
+% \texttt{mid} & \texttt{umlmid} & name of the coordinate at the middle of an association\\
+% \texttt{name at} & --- & coordinate of the name of an association (set by the reader for routed lines)\\
+% \texttt{merge tip} & \texttt{uml triangle} & tip of \cs{umlgenset}\\
+% \texttt{hide attributes}, \texttt{hide operations}, \texttt{show empty}, \texttt{active}, \texttt{template} & off & classifier keys\\
+% \bottomrule
+% \end{tabular}
+% \caption{Keys of the package.}
+% \end{table}
+%
+% \StopEventually{\bibliographystyle{plainnat}\bibliography{umlmagic}%
+% \section*{Declaration of AI use}
+% \noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+% \textbf{AI model:} Claude Sonnet 5.5 (\texttt{claude-sonnet-5-5}), through Claude Code.\\
+% \textbf{Date:} 2026-12-17.\\
+% \textbf{Human author responsible:} Geraldo Xexéo.\\
+% \textbf{Use:} the AI wrote the package, the library, the two XMI readers, the examples and this manual
+% from the OMG UML 2.5.1 specification, following the structure of \textsf{bpmnx}.\\
+% \textbf{Review:} not yet reviewed by the human author; the examples reproduce the figures of the
+% specification by reading their text and a low-resolution view, and may differ in details of layout.}}}
+% \section{Implementation}\label{sec:impl}
+%
+% The rest of this document is the complete source code, written as a literate program:
+% each piece of code comes after the text that explains it, in the order in which it appears in
+% the generated file.
+%
+% \subsection{The package \texttt{umlmagic.sty}}
+%
+% The package is thin: it loads \TikZ\ and the library and handles the option \texttt{colors}.
+% Two commands belong to the package because they are about the document and not about the
+% drawing. \cs{umlfit} keeps the material in a box and reduces it when it is wider than the line.
+% \cs{includeuml} chooses the name of the cache file (the name of the model without its extension,
+% followed by the name of the diagram), asks the Lua reader to write it when the engine is
+% Lua\TeX, and reads it. The cache is read with \texttt{\%} as a comment, because the manual,
+% typeset by \textsf{doc}, changes its category code.
+% \iffalse
+%<*package>
+% \fi
+%    \begin{umlcode}[style=umltex]
+% umlmagic -- UML 2.5.1 diagrams with TikZ
+% GENERATED FILE: do not edit; change umlmagic.dtx instead.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{umlmagic}[2026/12/17 v0.1 UML 2.5.1 diagrams with TikZ]
+\RequirePackage{tikz}
+\RequirePackage{graphicx}
+\newif\ifumlmagic@colors
+\DeclareOption{colors}{\umlmagic@colorstrue}
+\DeclareOption{nocolors}{\umlmagic@colorsfalse}
+\ProcessOptions\relax
+\usetikzlibrary{umlmagic}
+\ifumlmagic@colors\umlset{colors}\fi
+\newsavebox\umlmagic@fitbox
+\def\umlfit#1{%
+  \sbox\umlmagic@fitbox{#1}%
+  \ifdim\wd\umlmagic@fitbox>\linewidth
+    \resizebox{\linewidth}{!}{\usebox\umlmagic@fitbox}%
+  \else\usebox\umlmagic@fitbox\fi}
+\pgfkeys{/umlmagic/inc/.is family,/umlmagic/inc/.cd,
+  diagram/.store in=\umlmagic@incdiagram,
+  width/.store in=\umlmagic@incw,
+  max width/.store in=\umlmagic@incmaxw,
+  scale/.store in=\umlmagic@incscale,
+  cache/.store in=\umlmagic@inccache}
+\def\umlmagic@place{%
+  \sbox\umlmagic@fitbox{\begingroup\catcode`\%=14\relax\input{\umlmagic@cachefile}\endgroup}%
+  \ifx\umlmagic@incscale\@empty
+    \ifx\umlmagic@incw\@empty
+      \ifx\umlmagic@incmaxw\@empty
+        \umlfit{\usebox\umlmagic@fitbox}%
+      \else
+        \ifdim\wd\umlmagic@fitbox>\umlmagic@incmaxw
+          \resizebox{\umlmagic@incmaxw}{!}{\usebox\umlmagic@fitbox}%
+        \else\usebox\umlmagic@fitbox\fi
+      \fi
+    \else\resizebox{\umlmagic@incw}{!}{\usebox\umlmagic@fitbox}\fi
+  \else\scalebox{\umlmagic@incscale}{\usebox\umlmagic@fitbox}\fi}
+\NewDocumentCommand\includeuml{O{} m}{%
+  \begingroup
+  \def\umlmagic@incdiagram{}\def\umlmagic@incw{}\def\umlmagic@incmaxw{}%
+  \def\umlmagic@incscale{}\def\umlmagic@inccache{}%
+  \pgfkeys{/umlmagic/inc/.cd,#1}%
+  \filename@parse{#2}%
+  \ifx\umlmagic@inccache\@empty
+    \edef\umlmagic@cachefile{\filename@base\ifx\umlmagic@incdiagram\@empty\else-\umlmagic@incdiagram\fi.umlcache.tex}%
+  \else
+    \edef\umlmagic@cachefile{\umlmagic@inccache}%
+  \fi
+  \ifdefined\directlua
+    \directlua{umlmagic_loaded_by_tex = true
+      dofile(kpse.find_file("umlmagic.lua") or "umlmagic.lua")
+      umlmagic.cache("\luaescapestring{#2}", "\luaescapestring{\umlmagic@incdiagram}",
+        "\luaescapestring{\umlmagic@cachefile}")}%
+  \fi
+  \IfFileExists{\umlmagic@cachefile}{\umlmagic@place}{%
+    \PackageWarning{umlmagic}{cache file `\umlmagic@cachefile' not found; run
+      texlua umlmagic.lua #2 --cache}}%
+  \endgroup}
+%    \end{umlcode}
+% \iffalse
+%</package>
+% \fi
+% \subsection{The \TikZ\ library \texttt{tikzlibraryumlmagic.code.tex}}\label{sec:impl-lib}
+%
+% The library is the core and the class diagram together. The core is everything up to
+% the commands of the classifiers; it does not know any diagram type, and later phases only
+% add commands after it. The commands are written with \cs{NewDocumentCommand}, so optional
+% arguments come first, like in \TikZ.
+% The first part holds the switches and registers, the default font, the line width and
+% the names that the commands change. The names of the fills are \texttt{umlfill-}\meta{kind}, with no
+% spaces, because \textsf{xcolor} does not accept them in all contexts.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
+\newif\ifumlmagic@sa \umlmagic@satrue
+\newif\ifumlmagic@so \umlmagic@sotrue
+\newif\ifumlmagic@hideattr
+\newif\ifumlmagic@hideops
+\newif\ifumlmagic@active
+\newif\ifumlmagic@vert
+\newif\ifumlmagic@fwd
+\newif\ifumlmagic@fwdx
+\newif\ifumlmagic@fwdy
+\newif\ifumlmagic@fh
+\newif\ifumlmagic@lh
+\newif\ifumlmagic@topr
+\newif\ifumlmagic@sider
+\newif\ifumlmagic@vo
+\newif\ifumlmagic@showempty
+\newdimen\umlmagic@w
+\newdimen\umlmagic@pad \umlmagic@pad=4pt
+\newsavebox\umlmagic@bn
+\newsavebox\umlmagic@ba
+\newsavebox\umlmagic@bo
+\newsavebox\umlmagic@all
+\def\umlmagic@lw{0.6pt}
+\def\umlmagic@font{\sffamily\footnotesize}
+\def\umlmagic@labelfont{\sffamily\scriptsize}
+\def\umlmagic@sshift{1mm}
+\def\umlmagic@eshift{1mm}
+\def\umlmagic@route{--}
+\def\umlmagic@template{}
+\def\umlmagic@midname{umlmid}
+\def\umlmagic@nameat{}
+\def\umlmagic@mergetip{uml triangle}
+\def\umlmagic@kinds{class,interface,enumeration,datatype,instance,note,package,diamond,actor,usecase,subject}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% The pastel colours of the option \texttt{colors}; \cs{umlmagic@setcolors} installs them or white.
+% The loop is a plain \cs{@for}, because \cs{foreach} would put the definitions in a group.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\definecolor{umlcolor-class}{HTML}{DCE6F7}
+\definecolor{umlcolor-interface}{HTML}{DDF1E0}
+\definecolor{umlcolor-enumeration}{HTML}{FBE9C6}
+\definecolor{umlcolor-datatype}{HTML}{EDE3F6}
+\definecolor{umlcolor-instance}{HTML}{E4EEF2}
+\definecolor{umlcolor-note}{HTML}{FFF7B8}
+\definecolor{umlcolor-package}{HTML}{F3E1E1}
+\definecolor{umlcolor-diamond}{HTML}{F1F1F1}
+\definecolor{umlcolor-actor}{HTML}{E4EEF2}
+\definecolor{umlcolor-usecase}{HTML}{DDF1E0}
+\definecolor{umlcolor-subject}{HTML}{FFFFFF}
+\def\umlmagic@setcolors#1{%
+  \edef\umlmagic@tmp{#1}\def\umlmagic@true{true}%
+  \@for\umlmagic@k:=\umlmagic@kinds\do{%
+    \ifx\umlmagic@tmp\umlmagic@true
+      \colorlet{umlfill-\umlmagic@k}{umlcolor-\umlmagic@k}%
+    \else
+      \colorlet{umlfill-\umlmagic@k}{white}%
+    \fi}}
+\umlmagic@setcolors{false}
+\pgfkeys{/umlmagic/.is family}
+\def\umlset#1{\pgfkeys{/umlmagic/.cd,#1}}
+\pgfkeys{/umlmagic/.cd,
+  colors/.code={\umlmagic@setcolors{#1}},
+  colors/.default=true,
+  font/.store in=\umlmagic@font,
+  label font/.store in=\umlmagic@labelfont,
+  line width/.store in=\umlmagic@lw}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% The arrow tips are the only drawn symbols that are not paths: seven named tips, defined once and
+% reused by every diagram. The triangle is the generalization and the realization, the open barb
+% is the dependency and the navigable end, the diamonds are the aggregations, and so on.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\tikzset{
+  uml open/.tip={Straight Barb[length=2.8mm,width=2.6mm]},
+  uml triangle/.tip={Triangle[open,length=3.6mm,width=3.4mm]},
+  uml filled triangle/.tip={Triangle[length=2.6mm,width=2.4mm]},
+  uml diamond/.tip={Diamond[open,length=5.2mm,width=3.2mm]},
+  uml filled diamond/.tip={Diamond[length=5.2mm,width=3.2mm]},
+  uml cross/.tip={Rays[n=4,length=2.2mm]},
+  uml dot/.tip={Circle[length=1.9mm]}}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% The styles carry the meaning of the symbols: a line style is the pair of tips of its ends plus
+% the distance that its labels must keep from the end. The label styles choose the anchor of each
+% label (role above the line, multiplicity below, as in the figures of the specification) from the
+% direction of the line, which \cs{umlmagic@dir} measures. The keys \texttt{route}, \texttt{mid} and
+% \texttt{name at} are used by the relation commands.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\tikzset{
+  uml line/.style={draw=black,line width=\umlmagic@lw,rounded corners=0pt},
+  uml tips/.style 2 args={uml line,arrows={#1-#2}},
+  route/.code={\def\umlmagic@route{#1}},
+  uml start shift/.code={\def\umlmagic@sshift{#1}},
+  uml end shift/.code={\def\umlmagic@eshift{#1}},
+  uml vertical/.is if=umlmagic@vert,
+  first horizontal/.is if=umlmagic@fh,
+  last horizontal/.is if=umlmagic@lh,
+  uml top route/.is if=umlmagic@topr,
+  uml side route/.is if=umlmagic@sider,
+  uml generalization/.style={uml tips={}{uml triangle},uml end shift=4.5mm},
+  uml realization/.style={uml generalization,dashed},
+  uml dependency/.style={uml tips={}{uml open},dashed,uml end shift=3.5mm},
+  uml association/.style={uml line},
+  uml directed association/.style={uml tips={}{uml open},uml end shift=3.5mm},
+  uml aggregation/.style={uml tips={uml diamond}{},uml start shift=6mm},
+  uml composition/.style={uml tips={uml filled diamond}{},uml start shift=6mm},
+  uml nonnavigable/.style={uml tips={}{uml cross},uml end shift=3mm},
+  uml owned start/.style={uml tips={uml dot}{},uml start shift=2.8mm},
+  uml owned end/.style={uml tips={}{uml dot},uml end shift=2.8mm},
+  uml link/.style={uml line,dashed},
+  uml label/.style={font=\umlmagic@labelfont,inner sep=1.4pt,fill=none,
+    text=black,outer sep=0pt},
+  uml name/.style={uml label,midway,above},
+  uml stereotype/.style={uml label,midway,below},
+  uml start role/.code={\ifumlmagic@vert
+      \ifumlmagic@fwd\tikzset{uml label,anchor=south west,yshift=\umlmagic@sshift,xshift=0.8mm}%
+      \else\tikzset{uml label,anchor=north west,yshift=-\umlmagic@sshift,xshift=0.8mm}\fi
+    \else
+      \ifumlmagic@fwd\tikzset{uml label,anchor=south west,xshift=\umlmagic@sshift,yshift=0.4mm}%
+      \else\tikzset{uml label,anchor=south east,xshift=-\umlmagic@sshift,yshift=0.4mm}\fi\fi},
+  uml start mult/.code={\ifumlmagic@vert
+      \ifumlmagic@fwd\tikzset{uml label,anchor=south east,yshift=\umlmagic@sshift,xshift=-0.8mm}%
+      \else\tikzset{uml label,anchor=north east,yshift=-\umlmagic@sshift,xshift=-0.8mm}\fi
+    \else
+      \ifumlmagic@fwd\tikzset{uml label,anchor=north west,xshift=\umlmagic@sshift,yshift=-0.4mm}%
+      \else\tikzset{uml label,anchor=north east,xshift=-\umlmagic@sshift,yshift=-0.4mm}\fi\fi},
+  uml end role/.code={\ifumlmagic@vert
+      \ifumlmagic@fwd\tikzset{uml label,anchor=north west,yshift=-\umlmagic@eshift,xshift=0.8mm}%
+      \else\tikzset{uml label,anchor=south west,yshift=\umlmagic@eshift,xshift=0.8mm}\fi
+    \else
+      \ifumlmagic@fwd\tikzset{uml label,anchor=south east,xshift=-\umlmagic@eshift,yshift=0.4mm}%
+      \else\tikzset{uml label,anchor=south west,xshift=\umlmagic@eshift,yshift=0.4mm}\fi\fi},
+  uml end mult/.code={\ifumlmagic@vert
+      \ifumlmagic@fwd\tikzset{uml label,anchor=north east,yshift=-\umlmagic@eshift,xshift=-0.8mm}%
+      \else\tikzset{uml label,anchor=south east,yshift=\umlmagic@eshift,xshift=-0.8mm}\fi
+    \else
+      \ifumlmagic@fwd\tikzset{uml label,anchor=north east,xshift=-\umlmagic@eshift,yshift=-0.4mm}%
+      \else\tikzset{uml label,anchor=north west,xshift=\umlmagic@eshift,yshift=-0.4mm}\fi\fi},
+  uml box/.style={draw=black,line width=\umlmagic@lw,inner sep=0pt,outer sep=0pt,
+    anchor=center,align=left,font=\umlmagic@font},
+  hide attributes/.is if=umlmagic@hideattr,
+  hide operations/.is if=umlmagic@hideops,
+  show empty/.is if=umlmagic@showempty,
+  active/.is if=umlmagic@active,
+  template/.store in=\umlmagic@template,
+  mid/.store in=\umlmagic@midname,
+  name at/.store in=\umlmagic@nameat,
+  merge tip/.store in=\umlmagic@mergetip,
+  uml qualifier/.style={uml box,font=\umlmagic@labelfont,inner sep=2.4pt,fill=white},
+  uml assoc diamond/.style={uml box,diamond,aspect=1.4,minimum width=7mm,
+    minimum height=5mm,fill=umlfill-diamond},
+  uml note/.style={uml box,draw=none,inner sep=4pt,fill=none,
+    path picture={%
+      \path[uml line,fill=umlfill-note] let \p1=(path picture bounding box.south west),
+        \p2=(path picture bounding box.north east) in
+        (\x1,\y1) -- (\x1,\y2) -- (\x2-3.2mm,\y2) -- (\x2,\y2-3.2mm) -- (\x2,\y1) -- cycle;
+      \path[uml line] let \p1=(path picture bounding box.south west),
+        \p2=(path picture bounding box.north east) in
+        (\x2-3.2mm,\y2) -- (\x2-3.2mm,\y2-3.2mm) -- (\x2,\y2-3.2mm);}},
+  uml diagram/.style={>=stealth}}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% Text helpers: the guillemets of the stereotypes, the visibility marks, the underline of the
+% static features and the small triangle of the reading order.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\NewDocumentCommand\umlreading{O{0}}{\tikz[baseline=-0.6ex]\fill[rotate=#1] (0,0.55ex) -- (0,-0.55ex) -- (1.1ex,0) -- cycle;}
+\def\umlmagic@guil#1{\guillemotleft\,#1\,\guillemotright}
+\def\umlmagic@lines#1{\begin{tabular}[t]{@{}l@{}}#1\end{tabular}}
+\def\umlmagic@fmtclass#1{\textbf{#1}}
+\def\umlmagic@fmtabstract#1{\textbf{\textit{#1}}}
+\def\umlmagic@fmtinstance#1{\underline{\textbf{#1}}}
+\def\umlpub{+}
+\def\umlpri{\ensuremath{-}}
+\def\umlpro{\#}
+\def\umlpkg{\textasciitilde}
+\def\umlstatic#1{\underline{#1}}
+\def\umlabs#1{\textit{#1}}
+\def\umlhead#1{\textit{\umlmagic@labelfont #1}}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% The box of a classifier. The compartments are typeset in boxes, to measure them, inside
+% \cs{pgfinterruptpicture} because a \texttt{tabular} typeset inside the picture has zero width.
+% The widest of them sets the width of the box. The assembled box is global, since the node is built
+% after the group closes, and empty compartments are not drawn. The key \texttt{active} adds the
+% two bars and the key \texttt{template} the dashed parameter box.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\def\umlmagic@maxw#1{\ifdim\wd#1>\umlmagic@w\umlmagic@w=\wd#1\relax\fi}
+\def\umlmagic@isempty#1{\if\relax\detokenize{#1}\relax}
+\def\umlmagic@compartment#1#2{%
+  \umlmagic@isempty{#2}\ifumlmagic@showempty
+    \hrule width\dimen0 height\umlmagic@lw\kern3pt\hbox to\dimen0{}\kern3pt
+  \fi\else
+    \hrule width\dimen0 height\umlmagic@lw
+    \kern3pt\hbox to\dimen0{\kern\umlmagic@pad\box#1\hss}\kern3pt
+  \fi}
+\def\umlmagic@node#1#2#3#4#5#6#7{%
+  \begingroup
+  \umlmagic@hideattrfalse\umlmagic@hideopsfalse\umlmagic@activefalse
+  \umlmagic@showemptyfalse\def\umlmagic@template{}%
+  \tikzset{#1}%
+  \ifumlmagic@active\umlmagic@pad=7pt\fi
+  \pgfinterruptpicture
+  \umlmagic@font
+  \umlmagic@isempty{#3}\sbox\umlmagic@bn{\begin{tabular}{@{}c@{}}#4{#5}\end{tabular}}%
+  \else\sbox\umlmagic@bn{\begin{tabular}{@{}c@{}}\umlmagic@guil{#3}\\[-1pt]#4{#5}\end{tabular}}\fi
+  \umlmagic@w=\wd\umlmagic@bn
+  \umlmagic@isempty{#6}\else\ifumlmagic@sa\ifumlmagic@hideattr\else
+    \sbox\umlmagic@ba{\umlmagic@lines{#6}}\umlmagic@maxw\umlmagic@ba
+  \fi\fi\fi
+  \umlmagic@isempty{#7}\else\ifumlmagic@so\ifumlmagic@hideops\else
+    \sbox\umlmagic@bo{\umlmagic@lines{#7}}\umlmagic@maxw\umlmagic@bo
+  \fi\fi\fi
+  \ifdim\umlmagic@w<10mm\umlmagic@w=10mm\fi
+  \dimen0=\dimexpr\umlmagic@w+2\umlmagic@pad\relax
+  \global\setbox\umlmagic@all=\vbox{\offinterlineskip
+    \kern3pt\hbox to\dimen0{\hss\box\umlmagic@bn\hss}\kern3pt
+    \ifumlmagic@hideattr\else\umlmagic@compartment\umlmagic@ba{#6}\fi
+    \ifumlmagic@hideops\else\umlmagic@compartment\umlmagic@bo{#7}\fi}%
+  \endpgfinterruptpicture
+  \node[uml box,fill=umlfill-#2,name={#5},#1]{\copy\umlmagic@all};%
+  \ifumlmagic@active
+    \path let \p1=(#5.north west),\p2=(#5.south east) in
+      [uml line] (\x1+1.6mm,\y1) -- (\x1+1.6mm,\y2) (\x2-1.6mm,\y1) -- (\x2-1.6mm,\y2);%
+  \fi
+  \expandafter\umlmagic@isempty\expandafter{\umlmagic@template}\else
+    \node[uml box,dashed,fill=white,inner sep=2.2pt,anchor=south east,
+      xshift=3mm,yshift=-1mm] at (#5.north east){\umlmagic@labelfont\umlmagic@template};%
+  \fi
+  \endgroup}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% The commands of the classifiers are one-liners over \cs{umlmagic@node}: the kind chooses the
+% fill, the stereotype and the format of the name.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\NewDocumentCommand\umlclass{O{} m m m}{%
+  \umlmagic@node{#1}{class}{}{\umlmagic@fmtclass}{#2}{#3}{#4}}
+\NewDocumentCommand\umlabstractclass{O{} m m m}{%
+  \umlmagic@node{#1}{class}{}{\umlmagic@fmtabstract}{#2}{#3}{#4}}
+\NewDocumentCommand\umlactiveclass{O{} m m m}{%
+  \umlmagic@node{#1,active}{class}{}{\umlmagic@fmtclass}{#2}{#3}{#4}}
+\NewDocumentCommand\umlinterface{O{} m m m}{%
+  \umlmagic@node{#1}{interface}{interface}{\umlmagic@fmtclass}{#2}{#3}{#4}}
+\NewDocumentCommand\umldatatype{O{} m m m}{%
+  \umlmagic@node{#1}{datatype}{dataType}{\umlmagic@fmtclass}{#2}{#3}{#4}}
+\NewDocumentCommand\umlprimitive{O{} m}{%
+  \umlmagic@node{#1}{datatype}{primitive}{\umlmagic@fmtclass}{#2}{}{}}
+\NewDocumentCommand\umlenumeration{O{} m m}{%
+  \umlmagic@node{#1}{enumeration}{enumeration}{\umlmagic@fmtclass}{#2}{#3}{}}
+\NewDocumentCommand\umlinstance{O{} m m}{%
+  \umlmagic@node{#1}{instance}{}{\umlmagic@fmtinstance}{#2}{#3}{}}
+\NewDocumentCommand\umlstereoclass{O{} m m m m}{%
+  \umlmagic@node{#1}{class}{#2}{\umlmagic@fmtclass}{#3}{#4}{#5}}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% Notes, the diamond, qualifiers and packages. A package is two nodes, the body and the tab,
+% because a \texttt{path picture} is clipped to the shape and a tab outside the body would be cut.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\NewDocumentCommand\umlnote{O{} m}{%
+  \node[uml note,#1]{\umlmagic@font\begin{tabular}[t]{@{}l@{}}#2\end{tabular}\hspace{3.2mm}};}
+\NewDocumentCommand\umlassocdiamond{O{} m}{%
+  \node[uml assoc diamond,name={#2},#1]{};}
+\NewDocumentCommand\umlqualifier{O{} m m}{%
+  \node[uml qualifier,name={#2},#1]{\umlmagic@labelfont\umlmagic@lines{#3}};}
+\NewDocumentCommand\umlpackage{O{} m m}{%
+  \umlmagic@isempty{#3}%
+    \node[uml box,fill=umlfill-package,name={#2},minimum width=20mm,minimum height=10mm,
+      align=center,#1]{\textbf{#2}};%
+    \node[uml box,fill=umlfill-package,anchor=south west,minimum width=11mm,
+      minimum height=4mm] at (#2.north west){};%
+  \else
+    \node[uml box,fill=umlfill-package,name={#2},inner sep=4pt,minimum width=24mm,
+      minimum height=12mm,#1]{\begin{tabular}[t]{@{}l@{}}#3\end{tabular}};%
+    \node[uml box,fill=umlfill-package,anchor=south west,inner xsep=4pt,
+      minimum height=4.6mm] at (#2.north west){\textbf{#2}};%
+  \fi}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% The relation commands. Each one draws the line with its adornments at the ends as nodes at
+% the end coordinates (not \texttt{pos}, because after a route with several segments \texttt{pos} refers to
+% the last one), measures the direction, and names the middle of the line for association classes
+% and constraints.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\def\umlmagic@dir#1#2{%
+  \path (#1) coordinate(umlmagic@c1) (#2) coordinate(umlmagic@c2);
+  \path let \p1=(umlmagic@c1),\p2=(umlmagic@c2) in \pgfextra{%
+    \ifdim\x2>\x1 \global\umlmagic@fwdxtrue\else\global\umlmagic@fwdxfalse\fi
+    \ifdim\y2>\y1 \global\umlmagic@fwdytrue\else\global\umlmagic@fwdyfalse\fi};}
+\def\umlmagic@setstart{%
+  \ifumlmagic@sider
+    \umlmagic@vertfalse\global\umlmagic@fwdtrue
+  \else
+  \ifumlmagic@topr
+    \umlmagic@verttrue\global\umlmagic@fwdtrue
+  \else
+    \ifumlmagic@fh\umlmagic@vertfalse\else
+      \ifumlmagic@vo\umlmagic@verttrue\else\umlmagic@vertfalse\fi\fi
+    \ifumlmagic@vert
+      \ifumlmagic@fwdy\global\umlmagic@fwdtrue\else\global\umlmagic@fwdfalse\fi
+    \else
+      \ifumlmagic@fwdx\global\umlmagic@fwdtrue\else\global\umlmagic@fwdfalse\fi
+    \fi
+  \fi\fi}
+\def\umlmagic@setend{%
+  \ifumlmagic@sider
+    \umlmagic@vertfalse\global\umlmagic@fwdfalse
+  \else
+  \ifumlmagic@topr
+    \umlmagic@verttrue\global\umlmagic@fwdfalse
+  \else
+    \ifumlmagic@lh\umlmagic@vertfalse\else
+      \ifumlmagic@vo\umlmagic@verttrue\else\umlmagic@vertfalse\fi\fi
+    \ifumlmagic@vert
+      \ifumlmagic@fwdy\global\umlmagic@fwdtrue\else\global\umlmagic@fwdfalse\fi
+    \else
+      \ifumlmagic@fwdx\global\umlmagic@fwdtrue\else\global\umlmagic@fwdfalse\fi
+    \fi
+  \fi\fi}
+\def\umlmagic@opt#1#2#3{\umlmagic@isempty{#3}\else\path (#1) node[#2]{#3};\fi}
+\def\umlmagic@nameat@{}
+\def\umlmagic@name#1#2#3{%
+  \umlmagic@isempty{#3}\else
+    \ifx\umlmagic@nameat\@empty
+      \path (#1) -- (#2) node[uml name]{#3};%
+    \else
+      \path (\umlmagic@nameat) node[uml label,anchor=south]{#3};%
+    \fi
+  \fi}
+\NewDocumentCommand\umlrel{O{uml association} m m m}{%
+  \begingroup\def\umlmagic@nameat{}\tikzset{#1}%
+  \draw[#1] (#2) \umlmagic@route (#3);
+  \umlmagic@name{#2}{#3}{#4}%
+  \endgroup}
+\NewDocumentCommand\umlassoc{O{uml association} m m m m m m m}{%
+  \begingroup\def\umlmagic@nameat{}\def\umlmagic@midname{umlmid}%
+  \umlmagic@fhfalse\umlmagic@lhfalse\umlmagic@toprfalse\umlmagic@siderfalse\tikzset{#1}%
+  \draw[#1] (#2) \umlmagic@route (#3) coordinate[midway](\umlmagic@midname);
+  \ifumlmagic@vert\umlmagic@votrue\else\umlmagic@vofalse\fi
+  \umlmagic@dir{#2}{#3}
+  \umlmagic@setstart
+  \umlmagic@opt{#2}{uml start role}{#4}\umlmagic@opt{#2}{uml start mult}{#5}
+  \umlmagic@setend
+  \umlmagic@opt{#3}{uml end role}{#6}\umlmagic@opt{#3}{uml end mult}{#7}
+  \umlmagic@name{#2}{#3}{#8}%
+  \endgroup}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% The remaining commands are the relations with fixed styles, the shared-target
+% generalization set (a bus between the parent and the children, with the constraint next to the tip) and
+% the link of an association class.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\NewDocumentCommand\umlgen{O{} m m}{\umlrel[uml generalization,#1]{#2}{#3}{}}
+\NewDocumentCommand\umlreal{O{} m m}{\umlrel[uml realization,#1]{#2}{#3}{}}
+\NewDocumentCommand\umldep{O{} m m m}{%
+  \umlmagic@isempty{#4}\umlrel[uml dependency,#1]{#2}{#3}{}%
+  \else\umlrel[uml dependency,#1]{#2}{#3}{\umlmagic@guil{#4}}\fi}
+\NewDocumentCommand\umlgenset{O{} m m m}{%
+  \begingroup\tikzset{#1}%
+  \foreach \umlmagic@c in {#3}{\xdef\umlmagic@lastchild{\umlmagic@c}\breakforeach}%
+  \path (#2.south) -- (\umlmagic@lastchild.north) coordinate[midway](umlmagic@bus);
+  \foreach \umlmagic@c in {#3}{%
+    \draw[uml line] (\umlmagic@c.north) -- (\umlmagic@c.north |- umlmagic@bus)
+      -- (#2.south |- umlmagic@bus);}%
+  \draw[uml line,arrows={\umlmagic@mergetip-}] (#2.south) -- (#2.south |- umlmagic@bus);
+  \umlmagic@isempty{#4}\else
+    \node[uml label,anchor=south west,xshift=1.5mm] at (#2.south |- umlmagic@bus){\{#4\}};
+  \fi
+  \endgroup}
+\NewDocumentCommand\umlassocclass{O{} m m}{%
+  \draw[uml link,#1] (#2) -- (#3);}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% \section{The surface syntax}\label{sec:impl-dsl}
+%
+% The surface syntax is a pure desugaring layer over the core commands above: every short command expands to one \cs{node} or \cs{draw}
+% of the core, so raw TikZ and the surface syntax mix in one diagram. All short commands are defined with \cs{DeclareDocumentCommand}
+% inside a group (the \texttt{umldiagram} environment, or the \texttt{uml dsl} style of a \texttt{tikzpicture}); at the end of the group they vanish,
+% so they cannot clash with other packages. The package \texttt{babel} is not touched: labels are user text, and the library \texttt{babel} of TikZ is not loaded.
+% Use \cs{shorthandoff} on these characters, or the option \texttt{es-noquoting}, with languages that make these characters active.
+% Use case notation (actor, use case, subject) and the keywords, which the user may translate with \cs{umlsetkeyword}.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\def\umlkw#1{\csname umlmagic@kw@#1\endcsname}
+\def\umlsetkeyword#1#2{\expandafter\def\csname umlmagic@kw@#1\endcsname{#2}}
+\umlsetkeyword{interface}{interface}
+\umlsetkeyword{dataType}{dataType}
+\umlsetkeyword{primitive}{primitive}
+\umlsetkeyword{enumeration}{enumeration}
+\umlsetkeyword{include}{include}
+\umlsetkeyword{extend}{extend}
+\umlsetkeyword{use}{use}
+\umlsetkeyword{extension points}{extension points}
+\def\umlmagic@usecaseext{}
+\usetikzlibrary{fit}
+\tikzset{
+  uml actor/.style={draw=none,fill=none,inner sep=0pt,outer sep=0pt,minimum width=10mm,
+    align=center,font=\umlmagic@font,
+    path picture={%
+      \path[uml line,fill=umlfill-actor] let \p1=(path picture bounding box.north) in
+        (\x1,\y1-3.6mm) circle (1.8mm)
+        (\x1,\y1-5.4mm) -- (\x1,\y1-9.8mm)
+        (\x1-3mm,\y1-7.4mm) -- (\x1+3mm,\y1-7.4mm)
+        (\x1,\y1-9.8mm) -- (\x1-2.6mm,\y1-13.7mm)
+        (\x1,\y1-9.8mm) -- (\x1+2.6mm,\y1-13.7mm);}},
+  uml usecase/.style={uml box,ellipse,align=center,inner xsep=3.5mm,inner ysep=1.8mm,
+    minimum height=9mm,fill=umlfill-usecase},
+  extension points/.code={\def\umlmagic@usecaseext{\\[-0.2ex]\rule{12mm}{0.4pt}\\[-0.2ex]%
+    {\umlmagic@labelfont\textit{\umlkw{extension points}}}\\ #1}},
+}
+\NewDocumentCommand\umlactor{O{} m m}{%
+  \node[uml actor,name={#2},#1]{\rule{0pt}{14.5mm}\\ #3};}
+\NewDocumentCommand\umlusecase{O{} m m}{%
+  \node[uml usecase,name={#2},#1]{\umlmagic@font #3\umlmagic@usecaseext};}
+\NewDocumentCommand\umlsubject{O{} m m m}{%
+  \def\umlmagic@fitlist{}%
+  \@for\umlmagic@fk:=#4\do{\edef\umlmagic@fitlist{\umlmagic@fitlist(\umlmagic@fk)}}%
+  \edef\umlmagic@tmp{\noexpand\node[uml box,fill=none,inner xsep=5mm,inner ysep=7mm,%
+    fit=\umlmagic@fitlist,name={#2},\unexpanded{#1}]{};}%
+  \umlmagic@tmp
+  \node[uml label,font=\umlmagic@font\bfseries,anchor=north west,inner sep=2pt]
+    at ([xshift=2mm,yshift=-1.5mm]#2.north west){#3};}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% The Jacobson stereotypes of a class: boundary, control and entity, drawn as icons with the name below (the box form is \verb|\umlclass[stereotype]|).
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\tikzset{
+  uml boundary/.style={uml actor,path picture={%
+      \path[uml line,fill=umlfill-class] let \p1=(path picture bounding box.north) in
+        (\x1+1.5mm,\y1-4.6mm) circle (3.6mm)
+        (\x1-5mm,\y1-1mm) -- (\x1-5mm,\y1-8.2mm)
+        (\x1-5mm,\y1-4.6mm) -- (\x1-2.1mm,\y1-4.6mm);}},
+  uml control/.style={uml actor,path picture={%
+      \path[uml line,fill=umlfill-class] let \p1=(path picture bounding box.north) in
+        (\x1,\y1-4.9mm) circle (3.6mm)
+        (\x1+1.2mm,\y1-0.1mm) -- (\x1-0.5mm,\y1-1.3mm) -- (\x1+1.2mm,\y1-2.5mm);}},
+  uml entity/.style={uml actor,path picture={%
+      \path[uml line,fill=umlfill-class] let \p1=(path picture bounding box.north) in
+        (\x1,\y1-4.2mm) circle (3.6mm)
+        (\x1-3.6mm,\y1-8.2mm) -- (\x1+3.6mm,\y1-8.2mm);}},
+}
+\NewDocumentCommand\umlboundary{O{} m m}{%
+  \node[uml boundary,name={#2},#1]{\rule{0pt}{9.5mm}\\ #3};}
+\NewDocumentCommand\umlcontrol{O{} m m}{%
+  \node[uml control,name={#2},#1]{\rule{0pt}{9.5mm}\\ #3};}
+\NewDocumentCommand\umlentity{O{} m m}{%
+  \node[uml entity,name={#2},#1]{\rule{0pt}{9.5mm}\\ #3};}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% The environment, the cursor, the nodes and the chained relations.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\newsavebox\umlmagic@dsl@box
+\newif\ifumlmagic@dsl@fit
+\newif\ifumlmagic@dsl@placed
+\newif\ifumlmagic@dsl@haslast
+\newif\ifumlmagic@dsl@abstract
+\newif\ifumlmagic@dsl@noadv
+\newif\ifumlmagic@dsl@vert
+\newif\ifumlmagic@dsl@noauto
+\def\umlmagic@dsl@dir{right}
+\def\umlmagic@dsl@gap{1.6cm}
+\def\umlmagic@dsl@fitwidth{\linewidth}
+\def\umlmagic@dsl@last{}
+\def\umlmagic@dsl@tikzopts{}
+\def\umlmagic@dsl@nodeextra{}
+\def\umlmagic@dsl@notefor{}
+\def\umlmagic@dsl@extra{}
+\def\umlmagic@dsl@kdefault{default}
+\def\umlmagic@dsl@defkind{dassoc}
+\def\umlmagic@dsl@push#1#2{%
+  \ifx#1\@empty\let#1#2\else
+    \edef#1{\unexpanded\expandafter{#1},\unexpanded\expandafter{#2}}\fi}
+\def\umlmagic@dsl@optional#1{\IfNoValueTF{#1}{}{#1}}
+\pgfqkeys{/umlmagic/dsl/env}{
+  LR/.code={\def\umlmagic@dsl@dir{right}},
+  RL/.code={\def\umlmagic@dsl@dir{left}},
+  TD/.code={\def\umlmagic@dsl@dir{below}},
+  TB/.code={\def\umlmagic@dsl@dir{below}},
+  BT/.code={\def\umlmagic@dsl@dir{above}},
+  gap/.store in=\umlmagic@dsl@gap,
+  colors/.code={\umlset{colors}},
+  nocolors/.code={\umlset{colors=false}},
+  fit/.code={\umlmagic@dsl@fittrue
+    \if\relax\detokenize{#1}\relax\else\def\umlmagic@dsl@fitwidth{#1}\fi},
+  fit/.default={},
+  max width/.code={\umlmagic@dsl@fittrue\def\umlmagic@dsl@fitwidth{#1}},
+  .unknown/.code={%
+    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
+    \ifx\pgfkeysnovalue#1%
+      \let\umlmagic@dsl@x\umlmagic@dsl@ukey
+    \else
+      \edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}%
+    \fi
+    \umlmagic@dsl@push\umlmagic@dsl@tikzopts\umlmagic@dsl@x},
+}
+\def\umlmagic@dsl@place#1#2{%
+  \umlmagic@dsl@placedtrue
+  \edef\umlmagic@dsl@x{#1=#2}%
+  \umlmagic@dsl@push\umlmagic@dsl@nodeextra\umlmagic@dsl@x}
+\pgfqkeys{/umlmagic/dsl/node}{
+  at/.code={\umlmagic@dsl@place{at}{#1}},
+  right/.code={\umlmagic@dsl@place{right}{#1}},
+  right/.default={of \umlmagic@dsl@last},
+  left/.code={\umlmagic@dsl@place{left}{#1}},
+  left/.default={of \umlmagic@dsl@last},
+  above/.code={\umlmagic@dsl@place{above}{#1}},
+  above/.default={of \umlmagic@dsl@last},
+  below/.code={\umlmagic@dsl@place{below}{#1}},
+  below/.default={of \umlmagic@dsl@last},
+  above right/.code={\umlmagic@dsl@place{above right}{#1}},
+  above right/.default={of \umlmagic@dsl@last},
+  below right/.code={\umlmagic@dsl@place{below right}{#1}},
+  below right/.default={of \umlmagic@dsl@last},
+  above left/.code={\umlmagic@dsl@place{above left}{#1}},
+  above left/.default={of \umlmagic@dsl@last},
+  below left/.code={\umlmagic@dsl@place{below left}{#1}},
+  below left/.default={of \umlmagic@dsl@last},
+  abstract/.code={\umlmagic@dsl@abstracttrue},
+  for/.store in=\umlmagic@dsl@notefor,
+  .unknown/.code={%
+    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
+    \ifx\pgfkeysnovalue#1%
+      \let\umlmagic@dsl@x\umlmagic@dsl@ukey
+    \else
+      \edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}%
+    \fi
+    \umlmagic@dsl@push\umlmagic@dsl@nodeextra\umlmagic@dsl@x},
+}
+\pgfqkeys{/umlmagic/dsl/rel}{
+  role 1/.store in=\umlmagic@dsl@ra,
+  mult 1/.store in=\umlmagic@dsl@ma,
+  role 2/.store in=\umlmagic@dsl@rb,
+  mult 2/.store in=\umlmagic@dsl@mb,
+  name/.store in=\umlmagic@dsl@name,
+  class/.store in=\umlmagic@dsl@class,
+  .unknown/.code={%
+    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
+    \ifx\pgfkeysnovalue#1%
+      \let\umlmagic@dsl@x\umlmagic@dsl@ukey
+    \else
+      \edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}%
+    \fi
+    \umlmagic@dsl@push\umlmagic@dsl@extra\umlmagic@dsl@x},
+}
+\def\umlmagic@dsl@call#1#2{#1[#2]}
+\def\umlmagic@dsl@emit#1#2#3#4{%
+  \umlmagic@dsl@placedfalse\umlmagic@dsl@abstractfalse
+  \def\umlmagic@dsl@nodeextra{}\def\umlmagic@dsl@notefor{}%
+  \pgfqkeys{/umlmagic/dsl/node}{#2}%
+  \ifumlmagic@dsl@placed\else\ifumlmagic@dsl@noauto\else\ifumlmagic@dsl@haslast
+    \edef\umlmagic@dsl@x{\umlmagic@dsl@dir=of \umlmagic@dsl@last}%
+    \umlmagic@dsl@push\umlmagic@dsl@nodeextra\umlmagic@dsl@x
+  \fi\fi\fi
+  \umlmagic@dsl@noautofalse
+  \edef\umlmagic@dsl@x{name={#3}}%
+  \umlmagic@dsl@push\umlmagic@dsl@nodeextra\umlmagic@dsl@x
+  \ifumlmagic@dsl@abstract\ifx#1\umlclass\let\umlmagic@dsl@cmd\umlabstractclass
+    \else\let\umlmagic@dsl@cmd#1\fi\else\let\umlmagic@dsl@cmd#1\fi
+  \expandafter\umlmagic@dsl@docall\expandafter{\umlmagic@dsl@nodeextra}#4%
+  \ifx\umlmagic@dsl@notefor\@empty\else
+    \@for\umlmagic@dsl@t:=\umlmagic@dsl@notefor\do{%
+      \draw[uml link] (#3) -- (\umlmagic@dsl@t);}%
+  \fi
+  \ifumlmagic@dsl@noadv\else
+    \def\umlmagic@dsl@last{#3}\umlmagic@dsl@haslasttrue
+  \fi
+  \umlmagic@dsl@noadvfalse}
+\def\umlmagic@dsl@docall#1{\umlmagic@dsl@cmd[#1]}
+\def\umlmagic@dsl@style@assoc{uml association}
+\def\umlmagic@dsl@style@dassoc{uml directed association}
+\def\umlmagic@dsl@style@bassoc{uml tips={uml open}{uml open},uml start shift=3.5mm,uml end shift=3.5mm}
+\def\umlmagic@dsl@style@nonnav{uml nonnavigable}
+\def\umlmagic@dsl@style@agg{uml aggregation}
+\def\umlmagic@dsl@style@comp{uml composition}
+\def\umlmagic@dsl@style@gen{uml generalization}
+\def\umlmagic@dsl@style@real{uml realization}
+\def\umlmagic@dsl@style@dep{uml dependency}
+\def\umlmagic@dsl@style@usage{uml dependency}
+\def\umlmagic@dsl@style@include{uml dependency}
+\def\umlmagic@dsl@style@extend{uml dependency}
+\def\umlmagic@dsl@style@link{uml link}
+\def\umlmagic@dsl@auto@usage{\umlkw{use}}
+\def\umlmagic@dsl@auto@include{\umlkw{include}}
+\def\umlmagic@dsl@auto@extend{\umlkw{extend}}
+\def\umlmagic@dsl@guil@dep{}
+\def\umlmagic@dsl@guil@usage{}
+\def\umlmagic@dsl@guil@include{}
+\def\umlmagic@dsl@guil@extend{}
+\def\umlmagic@dsl@isassoc@assoc{}
+\def\umlmagic@dsl@isassoc@dassoc{}
+\def\umlmagic@dsl@isassoc@bassoc{}
+\def\umlmagic@dsl@isassoc@nonnav{}
+\def\umlmagic@dsl@isassoc@agg{}
+\def\umlmagic@dsl@isassoc@comp{}
+\def\umlmagic@dsl@anchors{%
+  \path let \p1=(\umlmagic@dsl@s), \p2=(\umlmagic@dsl@e) in \pgfextra{%
+    \dimen0=\x2\relax \advance\dimen0 by -\x1\relax
+    \dimen2=\y2\relax \advance\dimen2 by -\y1\relax
+    \umlmagic@dsl@decide};}
+\def\umlmagic@dsl@decide{%
+  \dimen4=\dimen0 \ifdim\dimen4<\z@\dimen4=-\dimen4\fi
+  \dimen6=\dimen2 \ifdim\dimen6<\z@\dimen6=-\dimen6\fi
+  \global\def\umlmagic@dsl@rt{}%
+  \ifdim\dimen6<0.8mm
+    \global\umlmagic@dsl@vertfalse
+    \ifdim\dimen0>\z@
+      \xdef\umlmagic@dsl@sa{\umlmagic@dsl@s.east}\xdef\umlmagic@dsl@ea{\umlmagic@dsl@e.west}%
+    \else
+      \xdef\umlmagic@dsl@sa{\umlmagic@dsl@s.west}\xdef\umlmagic@dsl@ea{\umlmagic@dsl@e.east}%
+    \fi
+  \else\ifdim\dimen4<0.8mm
+    \global\umlmagic@dsl@verttrue
+    \ifdim\dimen2>\z@
+      \xdef\umlmagic@dsl@sa{\umlmagic@dsl@s.north}\xdef\umlmagic@dsl@ea{\umlmagic@dsl@e.south}%
+    \else
+      \xdef\umlmagic@dsl@sa{\umlmagic@dsl@s.south}\xdef\umlmagic@dsl@ea{\umlmagic@dsl@e.north}%
+    \fi
+  \else
+    \global\umlmagic@dsl@verttrue
+    \global\def\umlmagic@dsl@rt{route={-|},first horizontal}%
+    \ifdim\dimen0>\z@
+      \xdef\umlmagic@dsl@sa{\umlmagic@dsl@s.east}%
+    \else
+      \xdef\umlmagic@dsl@sa{\umlmagic@dsl@s.west}%
+    \fi
+    \ifdim\dimen2>\z@
+      \xdef\umlmagic@dsl@ea{\umlmagic@dsl@e.south}%
+    \else
+      \xdef\umlmagic@dsl@ea{\umlmagic@dsl@e.north}%
+    \fi
+  \fi\fi}
+\def\umlmagic@dsl@hop#1#2#3#4#5{%
+  \edef\umlmagic@dsl@kind{#1}%
+  \ifx\umlmagic@dsl@kind\umlmagic@dsl@kdefault\let\umlmagic@dsl@kind\umlmagic@dsl@defkind\fi
+  \ifnum#2=1
+    \edef\umlmagic@dsl@s{#4}\edef\umlmagic@dsl@e{#3}%
+    \let\umlmagic@dsl@rs\umlmagic@dsl@rb \let\umlmagic@dsl@ms\umlmagic@dsl@mb
+    \let\umlmagic@dsl@re\umlmagic@dsl@ra \let\umlmagic@dsl@me\umlmagic@dsl@ma
+  \else
+    \edef\umlmagic@dsl@s{#3}\edef\umlmagic@dsl@e{#4}%
+    \let\umlmagic@dsl@rs\umlmagic@dsl@ra \let\umlmagic@dsl@ms\umlmagic@dsl@ma
+    \let\umlmagic@dsl@re\umlmagic@dsl@rb \let\umlmagic@dsl@me\umlmagic@dsl@mb
+  \fi
+  \def\umlmagic@dsl@lbl{#5}%
+  \ifx\umlmagic@dsl@lbl\@empty\let\umlmagic@dsl@lbl\umlmagic@dsl@name\fi
+  \expandafter\ifx\csname umlmagic@dsl@auto@\umlmagic@dsl@kind\endcsname\relax\else
+    \ifx\umlmagic@dsl@lbl\@empty
+      \expandafter\let\expandafter\umlmagic@dsl@lbl
+        \csname umlmagic@dsl@auto@\umlmagic@dsl@kind\endcsname
+    \fi
+  \fi
+  \ifx\umlmagic@dsl@s\umlmagic@dsl@e
+    \edef\umlmagic@dsl@sa{[yshift=4.5mm]\umlmagic@dsl@s.east}%
+    \edef\umlmagic@dsl@ea{[yshift=-4.5mm]\umlmagic@dsl@s.east}%
+    \def\umlmagic@dsl@rt{route={-- ++(8mm,0) |-},uml side route}%
+    \umlmagic@dsl@vertfalse
+  \else
+    \umlmagic@dsl@anchors
+  \fi
+  \expandafter\let\expandafter\umlmagic@dsl@st\csname umlmagic@dsl@style@\umlmagic@dsl@kind\endcsname
+  \edef\umlmagic@dsl@opt{\umlmagic@dsl@st\ifumlmagic@dsl@vert,uml vertical\fi
+    \ifx\umlmagic@dsl@rt\@empty\else,\umlmagic@dsl@rt\fi
+    \ifx\umlmagic@dsl@class\@empty\else,mid=umlmidDSL\fi
+    \ifx\umlmagic@dsl@extra\@empty\else,\unexpanded\expandafter{\umlmagic@dsl@extra}\fi}%
+  \expandafter\ifx\csname umlmagic@dsl@isassoc@\umlmagic@dsl@kind\endcsname\relax
+    \expandafter\ifx\csname umlmagic@dsl@guil@\umlmagic@dsl@kind\endcsname\relax
+      \edef\umlmagic@dsl@do{\noexpand\umlrel[\umlmagic@dsl@opt]{\umlmagic@dsl@sa}%
+        {\umlmagic@dsl@ea}{\unexpanded\expandafter{\umlmagic@dsl@lbl}}}%
+    \else
+      \edef\umlmagic@dsl@do{\noexpand\umlrel[\umlmagic@dsl@opt]{\umlmagic@dsl@sa}%
+        {\umlmagic@dsl@ea}{\ifx\umlmagic@dsl@lbl\@empty\else\noexpand\umlmagic@guil
+          {\unexpanded\expandafter{\umlmagic@dsl@lbl}}\fi}}%
+    \fi
+  \else
+    \edef\umlmagic@dsl@do{\noexpand\umlassoc[\umlmagic@dsl@opt]{\umlmagic@dsl@sa}%
+      {\umlmagic@dsl@ea}{\unexpanded\expandafter{\umlmagic@dsl@rs}}%
+      {\unexpanded\expandafter{\umlmagic@dsl@ms}}%
+      {\unexpanded\expandafter{\umlmagic@dsl@re}}%
+      {\unexpanded\expandafter{\umlmagic@dsl@me}}%
+      {\unexpanded\expandafter{\umlmagic@dsl@lbl}}}%
+  \fi
+  \umlmagic@dsl@do
+  \ifx\umlmagic@dsl@class\@empty\else
+    \umlassocclass{\umlmagic@dsl@class}{umlmidDSL}%
+  \fi}
+\ExplSyntaxOn
+\tl_new:N \l__umlmagic_chain_tl
+\tl_new:N \l__umlmagic_src_tl
+\tl_new:N \l__umlmagic_dst_tl
+\tl_new:N \l__umlmagic_kind_tl
+\tl_new:N \l__umlmagic_rev_tl
+\tl_new:N \l__umlmagic_lbl_tl
+\cs_new_protected:Npn \__umlmagic_mark:nn #1 #2 {}
+\cs_new_protected:Npn \umlmagic@dsl@chain #1 #2 #3
+  {
+    \edef \umlmagic@dsl@defkind {#1}
+    \def \umlmagic@dsl@ra {} \def \umlmagic@dsl@ma {}
+    \def \umlmagic@dsl@rb {} \def \umlmagic@dsl@mb {}
+    \def \umlmagic@dsl@name {} \def \umlmagic@dsl@class {}
+    \def \umlmagic@dsl@extra {}
+    \pgfqkeys { /umlmagic/dsl/rel } {#2}
+    \tl_set:Nn \l__umlmagic_chain_tl { ~ #3 ~ }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~<|.~ } { \__umlmagic_mark:nn {real}{1} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~.|>~ } { \__umlmagic_mark:nn {real}{0} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~<|-~ } { \__umlmagic_mark:nn {gen}{1} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~-|>~ } { \__umlmagic_mark:nn {gen}{0} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~<->~ } { \__umlmagic_mark:nn {bassoc}{0} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~<..~ } { \__umlmagic_mark:nn {dep}{1} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~..>~ } { \__umlmagic_mark:nn {dep}{0} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~--o~ } { \__umlmagic_mark:nn {agg}{1} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~--*~ } { \__umlmagic_mark:nn {comp}{1} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~o--~ } { \__umlmagic_mark:nn {agg}{0} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~*--~ } { \__umlmagic_mark:nn {comp}{0} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~<-~ } { \__umlmagic_mark:nn {dassoc}{1} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~->~ } { \__umlmagic_mark:nn {default}{0} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~-x~ } { \__umlmagic_mark:nn {nonnav}{0} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~--~ } { \__umlmagic_mark:nn {assoc}{0} }
+    \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~..~ } { \__umlmagic_mark:nn {link}{0} }
+    \exp_after:wN \__umlmagic_first:w \l__umlmagic_chain_tl
+      \__umlmagic_mark:nn {END}{} \q_stop
+  }
+\cs_new_protected:Npn \__umlmagic_first:w #1 \__umlmagic_mark:nn #2 #3 #4 \q_stop
+  {
+    \tl_set:Nn \l__umlmagic_src_tl {#1}
+    \tl_trim_spaces:N \l__umlmagic_src_tl
+    \str_if_eq:nnF {#2} {END} { \__umlmagic_hop:nnn {#2} {#3} {#4} }
+  }
+\cs_new_protected:Npn \__umlmagic_hop:nnn #1 #2 #3
+  {
+    \tl_set:Nn \l__umlmagic_kind_tl {#1}
+    \tl_set:Nn \l__umlmagic_rev_tl {#2}
+    \__umlmagic_next:w #3 \q_stop
+  }
+\cs_new_protected:Npn \__umlmagic_next:w #1 \__umlmagic_mark:nn #2 #3 #4 \q_stop
+  {
+    \tl_set:Nn \l__umlmagic_dst_tl {#1}
+    \tl_trim_spaces:N \l__umlmagic_dst_tl
+    \tl_clear:N \l__umlmagic_lbl_tl
+    \exp_args:NV \__umlmagic_label:n \l__umlmagic_dst_tl
+    \__umlmagic_emit:
+    \tl_set_eq:NN \l__umlmagic_src_tl \l__umlmagic_dst_tl
+    \str_if_eq:nnF {#2} {END} { \__umlmagic_hop:nnn {#2} {#3} {#4} }
+  }
+\cs_new_protected:Npn \__umlmagic_label:n #1
+  {
+    \tl_if_head_eq_charcode:nNT {#1} |
+      { \__umlmagic_grab:w #1 \q_stop }
+  }
+\cs_new_protected:Npn \__umlmagic_grab:w | #1 | #2 \q_stop
+  {
+    \tl_set:Nn \l__umlmagic_lbl_tl {#1}
+    \tl_set:Nn \l__umlmagic_dst_tl {#2}
+    \tl_trim_spaces:N \l__umlmagic_dst_tl
+  }
+\cs_new_protected:Npn \__umlmagic_emit:
+  {
+    \use:x
+      {
+        \exp_not:N \umlmagic@dsl@hop
+          { \exp_not:V \l__umlmagic_kind_tl } { \exp_not:V \l__umlmagic_rev_tl }
+          { \exp_not:V \l__umlmagic_src_tl } { \exp_not:V \l__umlmagic_dst_tl }
+          { \exp_not:V \l__umlmagic_lbl_tl }
+      }
+  }
+\ExplSyntaxOff
+\def\umlmagic@dsl@g#1{\@ifnextchar\bgroup{#1}{#1{}}}
+\def\umlmagic@dsl@two#1#2#3#4{\umlmagic@dsl@g{\umlmagic@dsl@twoa#1{#2}{#3}{#4}}}
+\def\umlmagic@dsl@twoa#1#2#3#4#5{\umlmagic@dsl@g{\umlmagic@dsl@twob#1{#2}{#3}{#4}{#5}}}
+\def\umlmagic@dsl@twob#1#2#3#4#5#6{\umlmagic@dsl@emit#1{#2}{#3}{{#4}{#5}{#6}}}
+\def\umlmagic@dsl@one#1#2#3#4{\umlmagic@dsl@g{\umlmagic@dsl@onea#1{#2}{#3}{#4}}}
+\def\umlmagic@dsl@onea#1#2#3#4#5{\umlmagic@dsl@emit#1{#2}{#3}{{#4}{#5}}}
+\def\umlmagic@dsl@activate{%
+  \DeclareDocumentCommand\cursor{m}{\def\umlmagic@dsl@last{##1}\umlmagic@dsl@haslasttrue}%
+  \DeclareDocumentCommand\from{m}{\def\umlmagic@dsl@last{##1}\umlmagic@dsl@haslasttrue}%
+  \let\pub\umlpub \let\pri\umlpri \let\pro\umlpro \let\pkg\umlpkg
+  \DeclareDocumentCommand\Class{O{} m m}{\umlmagic@dsl@two\umlclass{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\AssociationClass{O{} m m}{\umlmagic@dsl@two\umlclass{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Interface{O{} m m}{\umlmagic@dsl@two\umlinterface{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\DataType{O{} m m}{\umlmagic@dsl@two\umldatatype{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\PrimitiveType{O{} m m}{%
+    \umlmagic@dsl@emit\umlprimitive{##1}{##2}{{##3}}}%
+  \DeclareDocumentCommand\Enumeration{O{} m m}{\umlmagic@dsl@one\umlenumeration{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Package{O{} m m}{\umlmagic@dsl@one\umlpackage{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\InstanceSpecification{O{} m m}{\umlmagic@dsl@one\umlinstance{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Comment{O{} m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@emit\umlnote{##1}{##2}{{##3}}}%
+  \DeclareDocumentCommand\Constraint{O{} m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@emit\umlnote{##1}{##2}{{\{##3\}}}}%
+  \DeclareDocumentCommand\Actor{O{} m m}{%
+    \umlmagic@dsl@emit\umlactor{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\UseCase{O{} m m}{%
+    \umlmagic@dsl@emit\umlusecase{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\Boundary{O{} m m}{\umlmagic@dsl@emit\umlboundary{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\Control{O{} m m}{\umlmagic@dsl@emit\umlcontrol{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\Entity{O{} m m}{\umlmagic@dsl@emit\umlentity{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\Subject{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlsubject{##1}{##2}{{##2}{##3}{##4}}}%
+  \DeclareDocumentCommand\relate{O{} m}{\umlmagic@dsl@chain{dassoc}{##1}{##2}}%
+  \DeclareDocumentCommand\Association{O{} m}{\umlmagic@dsl@chain{assoc}{##1}{##2}}%
+  \DeclareDocumentCommand\Generalization{O{} m}{\umlmagic@dsl@chain{gen}{##1}{##2}}%
+  \DeclareDocumentCommand\Realization{O{} m}{\umlmagic@dsl@chain{real}{##1}{##2}}%
+  \DeclareDocumentCommand\InterfaceRealization{O{} m}{\umlmagic@dsl@chain{real}{##1}{##2}}%
+  \DeclareDocumentCommand\Dependency{O{} m}{\umlmagic@dsl@chain{dep}{##1}{##2}}%
+  \DeclareDocumentCommand\Usage{O{} m}{\umlmagic@dsl@chain{usage}{##1}{##2}}%
+  \DeclareDocumentCommand\Include{O{} m}{\umlmagic@dsl@chain{include}{##1}{##2}}%
+  \DeclareDocumentCommand\Extend{O{} m}{\umlmagic@dsl@chain{extend}{##1}{##2}}%
+  \DeclareDocumentCommand\GeneralizationSet{O{} m m m}{\umlgenset[##1]{##2}{##3}{##4}}%
+}
+\NewDocumentEnvironment{umldiagram}{O{}}
+  {%
+    \begingroup
+    \umlmagic@dsl@fitfalse\umlmagic@dsl@haslastfalse\umlmagic@dsl@noadvfalse
+    \def\umlmagic@dsl@dir{right}\def\umlmagic@dsl@gap{1.6cm}%
+    \def\umlmagic@dsl@fitwidth{\linewidth}%
+    \def\umlmagic@dsl@tikzopts{}\def\umlmagic@dsl@last{}%
+    \pgfqkeys{/umlmagic/dsl/env}{#1}%
+    \ifumlmagic@dsl@fit\begin{lrbox}{\umlmagic@dsl@box}\fi
+    \edef\umlmagic@dsl@x{uml diagram,node distance=\umlmagic@dsl@gap
+      \ifx\umlmagic@dsl@tikzopts\@empty\else,\unexpanded\expandafter{\umlmagic@dsl@tikzopts}\fi}%
+    \expandafter\tikzpicture\expandafter[\umlmagic@dsl@x]%
+    \umlmagic@dsl@activate
+  }
+  {%
+    \endtikzpicture
+    \ifumlmagic@dsl@fit
+      \end{lrbox}%
+      \ifdim\wd\umlmagic@dsl@box>\umlmagic@dsl@fitwidth\relax
+        \resizebox{\umlmagic@dsl@fitwidth}{!}{\usebox\umlmagic@dsl@box}%
+      \else\usebox\umlmagic@dsl@box\fi
+    \fi
+    \endgroup
+  }
+\tikzset{uml dsl/.style={uml diagram,
+  execute at begin picture={\umlmagic@dsl@haslastfalse\def\umlmagic@dsl@dir{right}%
+    \umlmagic@dsl@activate}}}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% \subsection{The Lua reader \texttt{umlmagic.lua}}\label{sec:impl-lua}
+%
+% The Lua reader has the five parts of the BPMN reader: an XML parser, a model builder, a layout,
+% a router and a writer of \TikZ, plus the command line. It is loaded either by
+% \cs{includeuml} (the variable \texttt{umlmagic\_loaded\_by\_tex} stops the command line) or by
+% \texttt{texlua umlmagic.lua}. The Python converter (section~\ref{sec:impl-py}) follows the same
+% steps and the same formulas, in the same order, so that the outputs are identical.
+% Helpers: escaping of the characters that are special in \LaTeX, the formatting of numbers (one decimal, no trailing zeros), a stable sort that compares pairs of keys (the sweeps of the layout need a stable order for the output to be reproducible), and list functions.
+% \iffalse
+%<*lua>
+% \fi
+%    \begin{umlcode}[style=umllua]
+local M = {}
+
+local VIS = {public = "\\umlpub", private = "\\umlpri", protected = "\\umlpro",
+             package = "\\umlpkg"}
+local ESC = {["\\"] = "\\textbackslash{}", ["&"] = "\\&", ["%"] = "\\%", ["$"] = "\\$",
+             ["#"] = "\\#", ["_"] = "\\_", ["{"] = "\\{", ["}"] = "\\}",
+             ["~"] = "\\textasciitilde{}", ["^"] = "\\textasciicircum{}",
+             ["["] = "{[}", ["]"] = "{]}"}
+local KINDS = {Class = "class", AssociationClass = "class", Interface = "interface",
+               DataType = "datatype", PrimitiveType = "primitive",
+               Enumeration = "enumeration"}
+local SHIFT = {["uml open"] = 3.5, ["uml diamond"] = 6.0, ["uml filled diamond"] = 6.0}
+local GAP, VGAP, MAXW = 24.0, 28.0, 170.0
+
+local function esc(s)
+  return (s:gsub("[\\&%%$#_{}~%^%[%]]", function(c) return ESC[c] end))
+end
+
+local function ulen(s) return utf8.len(s) or #s end
+
+local function num(x)
+  local t = string.format("%.1f", x):gsub("0+$", ""):gsub("%.$", "")
+  if t == "-0" or t == "" then return "0" end
+  return t
+end
+
+local function split(s)
+  local out = {}
+  for w in (s or ""):gmatch("%S+") do out[#out + 1] = w end
+  return out
+end
+
+local function contains(list, x)
+  for _, v in ipairs(list) do if v == x then return true end end
+  return false
+end
+
+local function index_of(list, x)
+  for k, v in ipairs(list) do if v == x then return k end end
+end
+
+local function remove_value(list, x)
+  table.remove(list, index_of(list, x))
+end
+
+local function sorted(list, key)
+  local out, keys = {}, {}
+  for _, v in ipairs(list) do
+    local k = key(v)
+    local pos = #out + 1
+    while pos > 1 and (keys[pos - 1][1] > k[1] or
+          (keys[pos - 1][1] == k[1] and keys[pos - 1][2] > k[2])) do
+      pos = pos - 1
+    end
+    table.insert(out, pos, v)
+    table.insert(keys, pos, k)
+  end
+  return out
+end
+%    \end{umlcode}
+% \iffalse
+%</lua>
+% \fi
+% The XML parser: elements, attributes with both kinds of quotes, entities, comments, CDATA, processing instructions and the prolog. The prefix \texttt{xmi:} is dropped from the names; \texttt{xmi:type} becomes \texttt{xtype}, so it does not collide with the attribute \texttt{type} that holds the type of a property.
+% \iffalse
+%<*lua>
+% \fi
+%    \begin{umlcode}[style=umllua]
+-- XML reader: elements, attributes, text, entities, comments, CDATA, prolog.
+local ENT = {lt = "<", gt = ">", amp = "&", quot = '"', apos = "'"}
+
+local function unescape(s)
+  return (s:gsub("&(#?x?%w+);", function(e)
+    if ENT[e] then return ENT[e] end
+    local n = e:match("^#x(%x+)$")
+    if n then return utf8.char(tonumber(n, 16)) end
+    n = e:match("^#(%d+)$")
+    if n then return utf8.char(tonumber(n)) end
+  end))
+end
+
+local function parse_attrs(s)
+  local attrs = {}
+  for k, q, v in s:gmatch("([%w_:%.%-]+)%s*=%s*([\"'])(.-)%2") do
+    local prefix, name = k:match("^([%w_%.%-]+):([%w_%.%-]+)$")
+    if prefix == "xmi" and name == "type" then
+      attrs.xtype = unescape(v):match("([^:]*)$")
+    elseif prefix == "xmlns" or k == "xmlns" then
+      attrs[k] = v
+    else
+      attrs[name or k] = unescape(v)
+    end
+  end
+  return attrs
+end
+
+local function new_node(tag, attrs)
+  return {tag = tag, attrs = attrs, children = {}, text = ""}
+end
+
+local function get(n, k, default)
+  local v = n.attrs[k]
+  if v == nil then return default end
+  return v
+end
+
+local function kids(n, tag)
+  local out = {}
+  for _, c in ipairs(n.children) do if c.tag == tag then out[#out + 1] = c end end
+  return out
+end
+
+local function kid(n, tag)
+  for _, c in ipairs(n.children) do if c.tag == tag then return c end end
+end
+
+local function tag_end(src, s)
+  local quote = nil
+  for k = s + 1, #src do
+    local c = src:sub(k, k)
+    if quote then
+      if c == quote then quote = nil end
+    elseif c == '"' or c == "'" then
+      quote = c
+    elseif c == ">" then
+      return k
+    end
+  end
+  return #src
+end
+
+function M.parse(src)
+  local root = new_node("#root", {})
+  local stack, pos = {root}, 1
+  while true do
+    local s, e = src:find("<", pos, true)
+    if not s then break end
+    local text = src:sub(pos, s - 1)
+    if text:find("%S") then
+      local top = stack[#stack]
+      top.text = (top.text .. unescape(text)):gsub("^%s+", ""):gsub("%s+$", "")
+    end
+    if src:sub(s, s + 3) == "<!--" then
+      local _, e2 = src:find("-->", s, true)
+      pos = (e2 or #src) + 1
+    elseif src:sub(s, s + 8) == "<![CDATA[" then
+      local c1, c2 = src:find("]]>", s, true)
+      local top = stack[#stack]
+      top.text = top.text .. src:sub(s + 9, (c1 or #src + 1) - 1)
+      pos = (c2 or #src) + 1
+    elseif src:sub(s, s + 1) == "<?" or src:sub(s, s + 1) == "<!" then
+      local _, e2 = src:find(">", s, true)
+      pos = (e2 or #src) + 1
+    elseif src:sub(s, s + 1) == "</" then
+      local _, e2 = src:find(">", s, true)
+      if #stack > 1 then stack[#stack] = nil end
+      pos = (e2 or #src) + 1
+    else
+      local e2 = tag_end(src, s)
+      local body = src:sub(s + 1, e2 - 1)
+      local selfclose = body:sub(-1) == "/"
+      if selfclose then body = body:sub(1, -2) end
+      local name, rest = body:match("^([^%s/]+)%s*(.*)$")
+      local tag = name:match("([^:]*)$")
+      local node = new_node(tag, parse_attrs(rest))
+      local top = stack[#stack]
+      top.children[#top.children + 1] = node
+      if not selfclose then stack[#stack + 1] = node end
+      pos = e2 + 1
+    end
+  end
+  return root.children[1]
+end
+
+local function walk(node, fn)
+  fn(node)
+  for _, c in ipairs(node.children) do walk(c, fn) end
+end
+%    \end{umlcode}
+% \iffalse
+%</lua>
+% \fi
+% Model builder: the formatting of the features (visibility, name, type, multiplicity, default, property string) follows the notation of sections 9.5 and 9.6 of the specification.
+% \iffalse
+%<*lua>
+% \fi
+%    \begin{umlcode}[style=umllua]
+local function type_name(m, node)
+  local t = get(node, "type")
+  if t and m.byid[t] then return get(m.byid[t], "name", "") end
+  local k = kid(node, "type")
+  if k then
+    local ref = get(k, "href") or get(k, "idref") or ""
+    if m.byid[ref] then return get(m.byid[ref], "name", "") end
+    return ref:match("([^#]*)$")
+  end
+  return t or ""
+end
+
+local function bound(node, tag)
+  local k = kid(node, tag)
+  if not k then return nil end
+  local v = get(k, "value", tag == "lowerValue" and "0" or "1")
+  if v == "*" or v == "-1" then return "*" end
+  return v
+end
+
+local function mult(node)
+  local lo, up = bound(node, "lowerValue"), bound(node, "upperValue")
+  if lo == nil and up == nil then return "" end
+  lo, up = lo or "1", up or "1"
+  if lo == up then return lo end
+  if lo == "0" and up == "*" then return "*" end
+  return lo .. ".." .. up
+end
+
+local function prop_string(m, p)
+  local out = {}
+  if get(p, "isReadOnly") == "true" then out[#out + 1] = "readOnly" end
+  if get(p, "isOrdered") == "true" then out[#out + 1] = "ordered" end
+  if get(p, "isUnique") == "false" then out[#out + 1] = "nonunique" end
+  if get(p, "isDerivedUnion") == "true" then out[#out + 1] = "union" end
+  for _, sid in ipairs(split(get(p, "subsettedProperty", ""))) do
+    if m.byid[sid] then out[#out + 1] = "subsets " .. get(m.byid[sid], "name", "") end
+  end
+  return out
+end
+
+local function fmt_attr(m, p)
+  local txt = (get(p, "isDerived") == "true" and "/" or "") .. esc(get(p, "name", ""))
+  local t, mu = esc(type_name(m, p)), mult(p)
+  if t ~= "" then
+    txt = txt .. " : " .. t
+    if mu ~= "" and mu ~= "1" then txt = txt .. "[" .. esc(mu) .. "]" end
+  end
+  local d = kid(p, "defaultValue")
+  if d then txt = txt .. " = " .. esc(get(d, "value", get(d, "body", ""))) end
+  local pr = prop_string(m, p)
+  if #pr > 0 then txt = txt .. " \\{" .. esc(table.concat(pr, ", ")) .. "\\}" end
+  if get(p, "isStatic") == "true" then txt = "\\umlstatic{" .. txt .. "}" end
+  return (VIS[get(p, "visibility", "public")] or "\\umlpub") .. " " .. txt
+end
+
+local function fmt_oper(m, o)
+  local ps, ret = {}, ""
+  for _, q in ipairs(kids(o, "ownedParameter")) do
+    local d = get(q, "direction", "in")
+    if d == "return" then
+      ret = esc(type_name(m, q))
+    else
+      local t = esc(type_name(m, q))
+      ps[#ps + 1] = (d == "in" and "" or d .. " ") .. esc(get(q, "name", "")) ..
+                    (t ~= "" and " : " .. t or "")
+    end
+  end
+  local txt = esc(get(o, "name", "")) .. "(" .. table.concat(ps, ", ") .. ")"
+  if ret ~= "" then txt = txt .. " : " .. ret end
+  if get(o, "isStatic") == "true" then txt = "\\umlstatic{" .. txt .. "}" end
+  if get(o, "isAbstract") == "true" then txt = "\\umlabs{" .. txt .. "}" end
+  return (VIS[get(o, "visibility", "public")] or "\\umlpub") .. " " .. txt
+end
+%    \end{umlcode}
+% \iffalse
+%</lua>
+% \fi
+% Classifiers and their features. The position hints of the extension element are read here.
+% \iffalse
+%<*lua>
+% \fi
+%    \begin{umlcode}[style=umllua]
+local function make_box(m, e)
+  local b = {id = get(e, "id"), kind = KINDS[get(e, "xtype")], name = get(e, "name", "")}
+  b.abstract = get(e, "isAbstract") == "true"
+  b.active = get(e, "isActive") == "true"
+  b.attrs, b.ops = {}, {}
+  for _, p in ipairs(kids(e, "ownedAttribute")) do
+    if get(p, "association") == nil then b.attrs[#b.attrs + 1] = fmt_attr(m, p) end
+  end
+  for _, lit in ipairs(kids(e, "ownedLiteral")) do
+    b.attrs[#b.attrs + 1] = esc(get(lit, "name", ""))
+  end
+  for _, o in ipairs(kids(e, "ownedOperation")) do b.ops[#b.ops + 1] = fmt_oper(m, o) end
+  local ext = kid(e, "Extension")
+  local lay = ext and kid(ext, "layout")
+  if lay then
+    b.hx, b.hy = tonumber(get(lay, "x", "0")), tonumber(get(lay, "y", "0"))
+  end
+  return b
+end
+
+local function assoc_ends(m, a)
+  local ids = split(get(a, "memberEnd", ""))
+  if #ids == 0 then
+    for _, c in ipairs(kids(a, "memberEnd")) do ids[#ids + 1] = get(c, "idref") end
+  end
+  local nav = {}
+  for _, v in ipairs(split(get(a, "navigableOwnedEnd", ""))) do nav[v] = true end
+  for _, c in ipairs(kids(a, "navigableOwnedEnd")) do nav[get(c, "idref")] = true end
+  local ends = {}
+  for _, i in ipairs(ids) do
+    local p = m.byid[i]
+    if p and m.boxes[get(p, "type")] then
+      local owner = m.owner[i]
+      ends[#ends + 1] = {name = get(p, "name", ""), type = get(p, "type"), mult = mult(p),
+                         agg = get(p, "aggregation", "none"),
+                         nav = (owner ~= nil and m.boxes[owner] ~= nil) or nav[i] == true}
+    end
+  end
+  return ends
+end
+%    \end{umlcode}
+% \iffalse
+%</lua>
+% \fi
+% The model: the scope of the diagram (the whole model or one package), the classifiers, the relations in the order generalization, realization, dependency, association, and the notes.
+% \iffalse
+%<*lua>
+% \fi
+%    \begin{umlcode}[style=umllua]
+function M.build(root, which)
+  local m = {byid = {}, warn = {}, owner = {}}
+  walk(root, function(n) if get(n, "id") then m.byid[get(n, "id")] = n end end)
+  walk(root, function(n)
+    for _, p in ipairs(kids(n, "ownedAttribute")) do m.owner[get(p, "id")] = get(n, "id") end
+  end)
+  local scope = root
+  if which then
+    local found
+    walk(root, function(n)
+      if not found and get(n, "xtype") == "Package" and get(n, "name") == which then found = n end
+    end)
+    if found then scope = found
+    else m.warn[#m.warn + 1] = "diagram '" .. which .. "' not found; using the whole model" end
+  end
+  local elems, hosts = {}, {scope}
+  local function collect(n)
+    hosts[#hosts + 1] = n
+    for _, c in ipairs(n.children) do
+      if c.tag == "packagedElement" then
+        elems[#elems + 1] = c
+        if get(c, "xtype") == "Package" then collect(c) end
+      elseif c.tag == "Model" or c.tag == "Package" then
+        collect(c)
+      end
+    end
+  end
+  if scope.tag == "XMI" then
+    for _, c in ipairs(scope.children) do
+      if c.tag == "Model" or c.tag == "Package" then collect(c) end
+    end
+  else
+    collect(scope)
+  end
+  m.boxes, m.order, m.rels, m.notes = {}, {}, {}, {}
+  for _, e in ipairs(elems) do
+    if KINDS[get(e, "xtype", "")] then
+      local b = make_box(m, e)
+      m.boxes[b.id] = b
+      m.order[#m.order + 1] = b.id
+    end
+  end
+  for _, e in ipairs(elems) do
+    if KINDS[get(e, "xtype", "")] then
+      for _, g in ipairs(kids(e, "generalization")) do
+        if m.boxes[get(g, "general", "")] then
+          m.rels[#m.rels + 1] = {"gen", get(e, "id"), get(g, "general"), ""}
+        end
+      end
+      for _, g in ipairs(kids(e, "interfaceRealization")) do
+        if m.boxes[get(g, "contract", "")] then
+          m.rels[#m.rels + 1] = {"real", get(e, "id"), get(g, "contract"), ""}
+        end
+      end
+    end
+  end
+  for _, e in ipairs(elems) do
+    local t = get(e, "xtype", "")
+    if t == "Dependency" or t == "Usage" or t == "Realization" or t == "Abstraction" then
+      local cl, su = get(e, "client", ""), get(e, "supplier", "")
+      if m.boxes[cl] and m.boxes[su] then
+        local st = (t == "Usage" and "use") or (t == "Abstraction" and "abstraction") or ""
+        m.rels[#m.rels + 1] = {t == "Realization" and "real" or "dep", cl, su, st}
+      end
+    end
+  end
+  for _, e in ipairs(elems) do
+    local t = get(e, "xtype", "")
+    if t == "Association" or t == "AssociationClass" then
+      local ends = assoc_ends(m, e)
+      if #ends >= 2 then m.rels[#m.rels + 1] = {"assoc", e, ends, get(e, "name", "")} end
+    end
+  end
+  local seen = {}
+  local all = {}
+  for _, h in ipairs(hosts) do all[#all + 1] = h end
+  for _, h in ipairs(elems) do all[#all + 1] = h end
+  for _, host in ipairs(all) do
+    for _, cm in ipairs(kids(host, "ownedComment")) do
+      if not seen[get(cm, "id", "")] then
+        seen[get(cm, "id", "")] = true
+        local body = get(cm, "body")
+        if not body then
+          local bk = kid(cm, "body")
+          body = bk and bk.text or ""
+        end
+        local tg = {}
+        for _, x in ipairs(split(get(cm, "annotatedElement", ""))) do
+          if m.boxes[x] then tg[#tg + 1] = x end
+        end
+        if #tg == 0 and m.boxes[get(host, "id", "")] then tg[1] = get(host, "id") end
+        m.notes[#m.notes + 1] = {body, tg}
+      end
+    end
+  end
+  return m
+end
+%    \end{umlcode}
+% \iffalse
+%</lua>
+% \fi
+% The size estimated for a box, the tips of an end (diamond opposite to the end marked as aggregate; arrow when only this end is navigable) and the direction of the hierarchy of each relation, with the test that prevents a cycle.
+% \iffalse
+%<*lua>
+% \fi
+%    \begin{umlcode}[style=umllua]
+local function vis_len(s)
+  s = s:gsub("\\%a+ *", "x")
+  s = s:gsub("\\.", "x")
+  return ulen(s)
+end
+
+local function box_size(b)
+  local ln = 6
+  local rows = {b.name}
+  for _, r in ipairs(b.attrs) do rows[#rows + 1] = r end
+  for _, r in ipairs(b.ops) do rows[#rows + 1] = r end
+  for _, r in ipairs(rows) do ln = math.max(ln, vis_len(r)) end
+  local w = math.max(16.0, ln * 1.55 + 4.0)
+  local h = 7.0 + 3.9 * (#b.attrs + #b.ops) +
+            2.5 * ((#b.attrs > 0 and 1 or 0) + (#b.ops > 0 and 1 or 0))
+  if b.kind == "interface" or b.kind == "enumeration" or b.kind == "datatype" or
+     b.kind == "primitive" then h = h + 3.5 end
+  return w, h
+end
+
+local function tip_at(near, far)
+  local t = {}
+  if far.agg == "composite" then t[#t + 1] = "uml filled diamond"
+  elseif far.agg == "shared" then t[#t + 1] = "uml diamond" end
+  if near.nav and not far.nav then t[#t + 1] = "uml open" end
+  return t
+end
+
+local function tip_text(t)
+  if #t == 0 then return "" end
+  if #t == 1 then return t[1] end
+  return "{" .. table.concat(t, "}{") .. "}"
+end
+
+local function shift_of(t)
+  local s = 1.0
+  for _, x in ipairs(t) do s = math.max(s, SHIFT[x]) end
+  return s
+end
+
+local function upper_lower(r)
+  if r[1] == "gen" or r[1] == "real" then return r[3], r[2] end
+  if r[1] == "dep" then return r[2], r[3] end
+  if r[1] == "assoc" and #r[3] == 2 then
+    local e1, e2 = r[3][1], r[3][2]
+    for _, pr in ipairs({{e1, e2}, {e2, e1}}) do
+      if pr[2].agg ~= "none" then return pr[1].type, pr[2].type end
+    end
+    for _, pr in ipairs({{e1, e2}, {e2, e1}}) do
+      if pr[1].nav and not pr[2].nav then return pr[2].type, pr[1].type end
+    end
+  end
+end
+
+local function reaches(down, x, y)
+  local stack, seen = {x}, {}
+  while #stack > 0 do
+    local v = table.remove(stack)
+    if v == y then return true end
+    if not seen[v] then
+      seen[v] = true
+      for _, w in ipairs(down[v] or {}) do stack[#stack + 1] = w end
+    end
+  end
+  return false
+end
+
+local function chain(row, nb)
+  local left, out = {}, {}
+  for _, v in ipairs(row) do left[#left + 1] = v end
+  while #left > 0 do
+    local cur = table.remove(left, 1)
+    out[#out + 1] = cur
+    while true do
+      local nxt
+      for _, j in ipairs(left) do
+        if contains(nb[cur], j) then nxt = j break end
+      end
+      if not nxt then break end
+      cur = nxt
+      remove_value(left, cur)
+      out[#out + 1] = cur
+    end
+  end
+  return out
+end
+
+local function split_row(row, size)
+  local parts, cur, w = {}, {}, 0.0
+  for _, i in ipairs(row) do
+    if #cur > 0 and w + GAP + size[i][1] > MAXW then
+      parts[#parts + 1] = cur
+      cur, w = {}, 0.0
+    end
+    w = w + size[i][1] + (#cur > 0 and GAP or 0.0)
+    cur[#cur + 1] = i
+  end
+  parts[#parts + 1] = cur
+  return parts
+end
+%    \end{umlcode}
+% \iffalse
+%</lua>
+% \fi
+% The layout: levels by longest path, sweeps of barycentres, broken rows, centred rows.
+% \iffalse
+%<*lua>
+% \fi
+%    \begin{umlcode}[style=umllua]
+local function layout(m)
+  local ids = m.order
+  local down, up, nb = {}, {}, {}
+  for _, i in ipairs(ids) do nb[i] = {} end
+  for _, r in ipairs(m.rels) do
+    local ts = {}
+    if r[1] == "assoc" then
+      for _, e in ipairs(r[3]) do ts[#ts + 1] = e.type end
+    else
+      ts = {r[2], r[3]}
+    end
+    for _, x in ipairs(ts) do
+      for _, y in ipairs(ts) do
+        if y ~= x then nb[x][#nb[x] + 1] = y end
+      end
+    end
+    local u, l = upper_lower(r)
+    if u and u ~= l and not reaches(down, l, u) then
+      down[u] = down[u] or {}
+      down[u][#down[u] + 1] = l
+      up[l] = up[l] or {}
+      up[l][#up[l] + 1] = u
+    end
+  end
+  local level = {}
+  for _, i in ipairs(ids) do level[i] = 0 end
+  for _ = 1, #ids + 1 do
+    local changed = false
+    for _, i in ipairs(ids) do
+      for _, p in ipairs(up[i] or {}) do
+        if level[i] < level[p] + 1 then
+          level[i] = level[p] + 1
+          changed = true
+        end
+      end
+    end
+    if not changed then break end
+  end
+  local bylevel, lvs = {}, {}
+  for _, i in ipairs(ids) do
+    if not bylevel[level[i]] then
+      bylevel[level[i]] = {}
+      lvs[#lvs + 1] = level[i]
+    end
+    table.insert(bylevel[level[i]], i)
+  end
+  table.sort(lvs)
+  local order = {}
+  for _, lv in ipairs(lvs) do
+    order[lv] = (lv == lvs[1]) and chain(bylevel[lv], nb) or bylevel[lv]
+  end
+  for _, sweep in ipairs({1, -1, 1}) do
+    local seq = {}
+    for k = 1, #lvs do seq[k] = sweep == 1 and lvs[k] or lvs[#lvs + 1 - k] end
+    for _, lv in ipairs(seq) do
+      local adj = lv - sweep
+      if order[adj] then
+        local at, cur, nat, ncur = {}, {}, 0, 0
+        for k, j in ipairs(order[adj]) do at[j] = k - 1; nat = nat + 1 end
+        for k, j in ipairs(order[lv]) do cur[j] = k - 1; ncur = ncur + 1 end
+        order[lv] = sorted(order[lv], function(i)
+          local sum, cnt = 0.0, 0
+          for _, j in ipairs(nb[i]) do
+            if at[j] then
+              sum = sum + at[j] / math.max(1.0, nat - 1.0)
+              cnt = cnt + 1
+            end
+          end
+          return {cnt > 0 and sum / cnt or cur[i] / math.max(1.0, ncur - 1.0), cur[i]}
+        end)
+      end
+    end
+  end
+  local pos, rows, y, n = {}, {}, 0.0, 0
+  for _, lv in ipairs(lvs) do
+    local size = {}
+    for _, i in ipairs(order[lv]) do
+      local w, h = box_size(m.boxes[i])
+      size[i] = {w, h}
+    end
+    for _, part in ipairs(split_row(order[lv], size)) do
+      n = n + 1
+      rows[n] = part
+      local tw = GAP * (#part - 1)
+      local hmax = 0.0
+      for _, i in ipairs(part) do
+        tw = tw + size[i][1]
+        hmax = math.max(hmax, size[i][2])
+      end
+      local x = -tw / 2.0
+      for _, i in ipairs(part) do
+        local w, h = size[i][1], size[i][2]
+        pos[i] = {x + w / 2.0, y - hmax / 2.0, w, h}
+        x = x + w + GAP
+      end
+      y = y - hmax - VGAP
+    end
+  end
+  for _, i in ipairs(ids) do
+    if m.boxes[i].hx then pos[i] = {m.boxes[i].hx, m.boxes[i].hy, pos[i][3], pos[i][4]} end
+  end
+  return pos, rows, n
+end
+%    \end{umlcode}
+% \iffalse
+%</lua>
+% \fi
+% The router. A \emph{plan} classifies each line (loop, row, top, gap, far, straight, L route, or child of a shared target) from the rows of its ends; the ports are then spread along the sides, aligned to give straight lines where possible, the order of the horizontal segments of each gap is chosen to minimize crossings, and the corridors of the lines that skip rows are found. Only then are the coordinates written. Permutations are generated in lexicographic order and ties keep the first, so the Lua and Python readers choose the same order.
+% \iffalse
+%<*lua>
+% \fi
+%    \begin{umlcode}[style=umllua]
+local function perms(n)
+  local out = {}
+  local function go(cur, left)
+    if #left == 0 then out[#out + 1] = cur; return end
+    for k = 1, #left do
+      local c, l = {table.unpack(cur)}, {}
+      c[#c + 1] = left[k]
+      for j = 1, #left do if j ~= k then l[#l + 1] = left[j] end end
+      go(c, l)
+    end
+  end
+  local init = {}
+  for k = 1, n do init[k] = k end
+  go({}, init)
+  return out
+end
+
+local function labw(e)
+  local n = math.max(ulen(e.name), ulen(e.mult))
+  if n > 0 then return 1.5 * n + 2.0 end
+  return 0.0
+end
+
+local function perms(n)
+  local out = {}
+  local function go(cur, left)
+    if #left == 0 then out[#out + 1] = cur; return end
+    for k = 1, #left do
+      local c, l = {table.unpack(cur)}, {}
+      c[#c + 1] = left[k]
+      for j = 1, #left do if j ~= k then l[#l + 1] = left[j] end end
+      go(c, l)
+    end
+  end
+  local init = {}
+  for k = 1, n do init[k] = k end
+  go({}, init)
+  return out
+end
+
+local function labw(e)
+  local n = math.max(ulen(e.name), ulen(e.mult))
+  if n > 0 then return 1.5 * n + 2.0 end
+  return 0.0
+end
+
+local Router = {}
+Router.__index = Router
+
+local function new_router(pos, rows, nrows, names, order)
+  local R = setmetatable({pos = pos, names = names, buses = {}, warn = {}, rows = rows,
+                          where = {}, rowtop = {}, plans = {}, ports = {}, defs = {},
+                          groups = {}, cors = {}, use = {}, order = order}, Router)
+  for lv = 1, nrows do
+    local row = rows[lv]
+    local top = -1e30
+    for k, i in ipairs(row) do
+      top = math.max(top, pos[i][2] + pos[i][4] / 2.0)
+      R.where[i] = {lv, k}
+    end
+    R.rowtop[lv] = top
+  end
+  return R
+end
+
+function Router:add(p)
+  self.plans[#self.plans + 1] = p
+  p.id = #self.plans
+  return p
+end
+
+function Router:plan(a, b, keep, tip)
+  local pos, w = self.pos, self.where
+  local p
+  if a == b then
+    p = {kind = "loop", s = a, e = a, ss = "north", es = "north", vert = false}
+  elseif math.abs(pos[a][2] - pos[b][2]) < 1.0 then
+    if not keep and pos[a][1] > pos[b][1] then a, b = b, a end
+    if w[a][1] == w[b][1] and math.abs(w[a][2] - w[b][2]) == 1 then
+      local d1, d2 = "west", "east"
+      if pos[a][1] <= pos[b][1] then d1, d2 = "east", "west" end
+      p = {kind = "row", s = a, e = b, ss = d1, es = d2, vert = false}
+    else
+      p = {kind = "top", s = a, e = b, ss = "north", es = "north", vert = false}
+    end
+  else
+    local top, bot = b, a
+    if pos[a][2] > pos[b][2] then top, bot = a, b end
+    if not keep and top ~= a then a, b = b, a end
+    p = {kind = "gap", s = a, e = b, ss = a == bot and "north" or "south",
+         es = b == bot and "north" or "south", vert = true, top = top, bot = bot}
+    if w[bot][1] - w[top][1] > 1 then
+      p.kind = "far"
+    elseif math.abs(pos[top][1] - pos[bot][1]) < 3.0 then
+      p.kind = "straight"
+    end
+  end
+  p.tip = tip or false
+  p.lw = {0.0, 0.0}
+  return self:add(p)
+end
+
+function Router:plan_set(kind, parent, kids)
+  local g = {kind = kind, parent = parent, kids = kids, plans = {}}
+  for k, c in ipairs(kids) do
+    local p = self:add({kind = "genchild", s = c, e = parent, ss = "north", es = "south",
+                        vert = true, tip = true, lw = {0.0, 0.0}, first = (k == 1), group = g})
+    g.plans[#g.plans + 1] = p
+  end
+  self.groups[#self.groups + 1] = g
+  return g
+end
+
+function Router:sideswap()
+  local tipuse = {}
+  for _, p in ipairs(self.plans) do
+    if p.kind ~= "loop" and p.tip then tipuse[p.e .. "|" .. p.es] = true end
+  end
+  for _, p in ipairs(self.plans) do
+    if p.kind == "gap" and not p.tip and tipuse[p.top .. "|south"] then
+      local top, bot = p.top, p.bot
+      local xt, wt = self.pos[top][1], self.pos[top][3]
+      local xb = self.pos[bot][1]
+      local side
+      if xb < xt - wt / 2.0 - 10.0 then side = "west"
+      elseif xb > xt + wt / 2.0 + 10.0 then side = "east" end
+      if side then
+        local lo, hi = math.min(xb, xt), math.max(xb, xt)
+        local blocked = false
+        for _, i in ipairs(self.rows[self.where[top][1]]) do
+          if i ~= top and lo < self.pos[i][1] + self.pos[i][3] / 2.0 and
+             hi > self.pos[i][1] - self.pos[i][3] / 2.0 then blocked = true end
+        end
+        if not blocked then
+          if p.s == top then p.ss = side else p.es = side end
+          p.kind = "lroute"
+        end
+      end
+    end
+  end
+end
+
+function Router:clear(p, x)
+  local ya, yb = self.pos[p.s][2], self.pos[p.e][2]
+  for _, i in ipairs(self.order) do
+    if i ~= p.s and i ~= p.e then
+      local bx, by, bw, bh = table.unpack(self.pos[i])
+      if math.abs(bx - x) < bw / 2.0 + 2.0 and math.min(ya, yb) < by + bh / 2.0 and
+         math.max(ya, yb) > by - bh / 2.0 then return false end
+    end
+  end
+  return true
+end
+
+function Router:assign()
+  local use, keys = {}, {}
+  for _, p in ipairs(self.plans) do
+    if p.kind ~= "loop" then
+      local ends = {{p.s, p.ss, p.e, false, p.lw[1]}, {p.e, p.es, p.s, p.tip, p.lw[2]}}
+      for _, t in ipairs(ends) do
+        local who, side, other, tip, lw = t[1], t[2], t[3], t[4], t[5]
+        local ox = self.pos[other][1]
+        local skip = false
+        if p.kind == "genchild" and who == p.e then
+          if not p.first then
+            skip = true
+          else
+            local pl = p.group.plans
+            ox = 0.0
+            for _, q in ipairs(pl) do ox = ox + self.pos[q.s][1] end
+            ox = ox / #pl
+          end
+        end
+        if not skip then
+          local k = who .. "|" .. side
+          if not use[k] then use[k] = {}; keys[#keys + 1] = k end
+          table.insert(use[k], {tip and 0 or 1, ox, p.id, who, lw, side})
+        end
+      end
+    end
+  end
+  self.use = use
+  for _, k in ipairs(keys) do
+    local lst = sorted(use[k], function(t) return {t[1], t[2]} end)
+    use[k] = lst
+    local cnt = #lst
+    local who, side = lst[1][4], lst[1][6]
+    local wd = (side == "north" or side == "south") and self.pos[who][3] or self.pos[who][4]
+    local lwm = 0.0
+    for _, t in ipairs(lst) do lwm = math.max(lwm, t[5]) end
+    if side == "east" or side == "west" then lwm = 0.0 end
+    local st = math.max(lst[1][1] == 0 and 8.0 or 5.0, lwm)
+    st = math.min(st, math.max(5.0, (wd - 4.0) / math.max(cnt - 1, 1)))
+    for j, t in ipairs(lst) do
+      local off = 0.0
+      if cnt > 1 then off = (j - 1 - (cnt - 1) / 2.0) * st end
+      self.ports[t[3] .. "|" .. t[4] .. "|" .. t[6]] = off
+    end
+  end
+  for _, p in ipairs(self.plans) do
+    if p.kind == "gap" or p.kind == "far" or p.kind == "straight" then
+      local a, b = p.s, p.e
+      local ka, kb = #use[a .. "|" .. p.ss], #use[b .. "|" .. p.es]
+      if not (ka > 1 and kb > 1) then
+        local xa, xb = self.pos[a][1], self.pos[b][1]
+        local wa, wb = self.pos[a][3], self.pos[b][3]
+        local pa, pb = self:port(p, a, p.ss), self:port(p, b, p.es)
+        local x
+        if ka == 1 and kb == 1 then
+          local lo = math.max(xa - wa / 2.0, xb - wb / 2.0) + 3.0
+          local hi = math.min(xa + wa / 2.0, xb + wb / 2.0) - 3.0
+          if lo <= hi then x = math.min(math.max(xa, lo), hi) end
+        elseif ka == 1 then
+          x = xb + pb
+          if math.abs(x - xa) > wa / 2.0 - 3.0 then x = nil end
+        else
+          x = xa + pa
+          if math.abs(x - xb) > wb / 2.0 - 3.0 then x = nil end
+        end
+        if x and self:clear(p, x) then
+          self.ports[p.id .. "|" .. a .. "|" .. p.ss] = x - xa
+          self.ports[p.id .. "|" .. b .. "|" .. p.es] = x - xb
+          p.kind = "straight"
+        end
+      end
+    end
+  end
+end
+
+function Router:port(p, who, side)
+  return self.ports[p.id .. "|" .. who .. "|" .. side] or 0.0
+end
+
+function Router:point(p, who, side)
+  local nm = self.names[who]
+  local off = self:port(p, who, side)
+  if math.abs(off) < 0.05 then return nm .. "." .. side end
+  local cn = "umlp" .. (#self.defs + 1)
+  local sh = (side == "north" or side == "south") and "xshift" or "yshift"
+  self.defs[#self.defs + 1] = string.format("\\coordinate (%s) at ([%s=%smm]%s.%s);",
+                                            cn, sh, num(off), nm, side)
+  return cn
+end
+
+function Router:xy(p, who, side)
+  local x, y, w, h = table.unpack(self.pos[who])
+  local off = self:port(p, who, side)
+  if math.abs(off) < 0.05 then off = 0.0 end
+  if side == "north" then return {x + off, y + h / 2.0} end
+  if side == "south" then return {x + off, y - h / 2.0} end
+  if side == "east" then return {x + w / 2.0, y + off} end
+  return {x - w / 2.0, y + off}
+end
+
+function Router:bus(y)
+  self.buses[#self.buses + 1] = string.format("\\coordinate (umlbus%d) at (0mm,%smm);",
+                                              #self.buses + 1, num(y))
+  return "umlbus" .. #self.buses
+end
+
+function Router:corridor(p, xu, xl)
+  local rt, rb = self.where[p.top][1], self.where[p.bot][1]
+  local iv = {}
+  for lv = rt + 1, rb - 1 do
+    for _, i in ipairs(self.rows[lv]) do
+      local x, y, w, h = table.unpack(self.pos[i])
+      iv[#iv + 1] = {x - w / 2.0 - 4.0, x + w / 2.0 + 4.0}
+    end
+  end
+  table.sort(iv, function(a, b) if a[1] ~= b[1] then return a[1] < b[1] end return a[2] < b[2] end)
+  local free, cur = {}, -1e9
+  for _, t in ipairs(iv) do
+    if t[1] > cur then free[#free + 1] = {cur, t[1]} end
+    cur = math.max(cur, t[2])
+  end
+  free[#free + 1] = {cur, 1e9}
+  local pref, best, bc = (xu + xl) / 2.0, nil, nil
+  for _, f in ipairs(free) do
+    local lo, hi = f[1], f[2]
+    if hi - lo >= 4.0 then
+      for _, d in ipairs({0, 3, -3, 6, -6, 9, -9}) do
+        local x = math.min(math.max(pref, lo + 2.0), hi - 2.0) + d
+        if not (x < lo + 1.5 or x > hi - 1.5) then
+          local c = math.abs(x - xu) + math.abs(x - xl) + math.abs(d) * 0.1
+          for _, u in ipairs(self.cors) do
+            if math.abs(x - u) < 2.5 then c = c + 100.0; break end
+          end
+          if bc == nil or c < bc - 1e-9 then best, bc = x, c end
+        end
+      end
+    end
+  end
+  if best == nil then best = pref end
+  self.cors[#self.cors + 1] = best
+  return best
+end
+
+function Router:crossings(lst, perm)
+  local c = 0
+  local function span(e)
+    local lo, hi = 1e30, -1e30
+    for _, x in ipairs(e[2]) do lo = math.min(lo, x); hi = math.max(hi, x) end
+    for _, x in ipairs(e[3]) do lo = math.min(lo, x); hi = math.max(hi, x) end
+    return lo, hi
+  end
+  for i = 1, #perm do
+    for j = i + 1, #perm do
+      local A, B = lst[perm[i]], lst[perm[j]]
+      local lo, hi = span(B)
+      for _, x in ipairs(A[3]) do if lo + 0.5 < x and x < hi - 0.5 then c = c + 1 end end
+      lo, hi = span(A)
+      for _, x in ipairs(B[2]) do if lo + 0.5 < x and x < hi - 0.5 then c = c + 1 end end
+    end
+  end
+  return c
+end
+
+function Router:finish()
+  local ents, keys = {}, {}
+  local function add(key, p, ups, lows)
+    if not ents[key] then ents[key] = {}; keys[#keys + 1] = key end
+    table.insert(ents[key], {p, ups, lows})
+  end
+  for _, p in ipairs(self.plans) do
+    local k = p.kind
+    if k ~= "loop" and k ~= "row" and k ~= "straight" then
+      if k == "genchild" then
+        if p.first then
+          local g = p.group
+          local lows = {}
+          for _, q in ipairs(g.plans) do lows[#lows + 1] = self:xy(q, q.s, "north")[1] end
+          add("g" .. self.where[g.kids[1]][1], g, {self:xy(p, g.parent, "south")[1]}, lows)
+        end
+      else
+        local xs = self:xy(p, p.s, p.ss)[1]
+        local xe = self:xy(p, p.e, p.es)[1]
+        if k == "top" then
+          add("t" .. self.where[p.s][1], p, {}, {xs, xe})
+        else
+          local xu, xl = xe, xs
+          if p.s == p.top then xu, xl = xs, xe end
+          if k == "gap" then
+            add("g" .. self.where[p.bot][1], p, {xu}, {xl})
+          else
+            local xc = self:corridor(p, xu, xl)
+            p.xc = xc
+            add("g" .. (self.where[p.top][1] + 1), p, {xu}, {xc})
+            add("g" .. self.where[p.bot][1], p, {xc}, {xl})
+          end
+        end
+      end
+    end
+  end
+  for _, key in ipairs(keys) do
+    local lst = ents[key]
+    local n = #lst
+    local best = {}
+    for k = 1, n do best[k] = k end
+    if n > 1 and n <= 6 then
+      local bc
+      for _, pm in ipairs(perms(n)) do
+        local c = self:crossings(lst, pm)
+        if bc == nil or c < bc then bc, best = c, pm end
+      end
+    end
+    for rank, idx in ipairs(best) do
+      local p = lst[idx][1]
+      p.rank = p.rank or {}
+      p.rank[key] = {rank - 1, n}
+    end
+  end
+end
+
+function Router:busy(p, key)
+  local rank, n = p.rank[key][1], p.rank[key][2]
+  local lv = tonumber(key:sub(2))
+  if key:sub(1, 1) == "t" then return self.rowtop[lv] + 7.0 + 2.5 * (n - 1 - rank) end
+  local st = math.min(2.4, (VGAP - 8.0) / math.max(n - 1, 1))
+  return self.rowtop[lv] + VGAP / 2.0 + st * ((n - 1) / 2.0 - rank)
+end
+
+function Router:check(p, pts)
+  for _, i in ipairs(self.order) do
+    if i ~= p.s and i ~= p.e then
+      local x, y, w, h = table.unpack(self.pos[i])
+      for k = 1, #pts - 1 do
+        local x1, y1, x2, y2 = pts[k][1], pts[k][2], pts[k + 1][1], pts[k + 1][2]
+        if math.max(x1, x2) > x - w / 2.0 - 1.0 and math.min(x1, x2) < x + w / 2.0 + 1.0 and
+           math.max(y1, y2) > y - h / 2.0 - 1.0 and math.min(y1, y2) < y + h / 2.0 + 1.0 then
+          self.warn[#self.warn + 1] = string.format("a line from %s to %s crosses the box of %s",
+                                                    self.names[p.s], self.names[p.e], self.names[i])
+          return
+        end
+      end
+    end
+  end
+end
+
+function Router:render_set(g)
+  local y = self:busy(g, "g" .. self.where[g.kids[1]][1])
+  local b = self:bus(y)
+  local first = g.plans[1]
+  local pp = self:point(first, g.parent, "south")
+  local q0 = self:xy(first, g.parent, "south")
+  local dash = g.kind == "real" and ",dashed" or ""
+  local out = {string.format("\\draw[uml line%s,arrows={uml triangle-}] (%s) -- (%s |- %s);",
+                             dash, pp, pp, b)}
+  for _, q in ipairs(g.plans) do
+    local cp = self:point(q, q.s, "north")
+    local c0 = self:xy(q, q.s, "north")
+    out[#out + 1] = string.format("\\draw[uml line%s] (%s) -- (%s |- %s) -- (%s |- %s);",
+                                  dash, cp, cp, b, pp, b)
+    self:check(q, {c0, {c0[1], y}, {q0[1], y}, q0})
+  end
+  return out
+end
+
+function Router:render(p)
+  local n = self.names
+  if p.kind == "loop" then
+    local lw = math.max(8.0, math.max(p.lw[1], p.lw[2]) + 2.0)
+    return {sa = "[yshift=4.5mm]" .. n[p.s] .. ".east",
+            ea = "[yshift=-4.5mm]" .. n[p.s] .. ".east",
+            opt = string.format(",route={-- ++(%smm,0) |-},uml side route", num(lw)),
+            vert = false, s = p.s, kind = "loop", nm = ""}
+  end
+  local sa, ea = self:point(p, p.s, p.ss), self:point(p, p.e, p.es)
+  local p0, p1 = self:xy(p, p.s, p.ss), self:xy(p, p.e, p.es)
+  local opt, pts, nm = "", {p0, p1}, ""
+  local function mid(a, b, c, d)
+    return string.format("$(%s |- %s)!0.5!(%s |- %s)$", a, b, c, d)
+  end
+  if p.kind == "top" then
+    local y = self:busy(p, "t" .. self.where[p.s][1])
+    local bn = self:bus(y)
+    opt = string.format(",route={-- (%s |- %s) -|},uml top route", sa, bn)
+    pts = {p0, {p0[1], y}, {p1[1], y}, p1}
+    nm = mid(sa, bn, ea, bn)
+  elseif p.kind == "lroute" then
+    if p.s == p.top then
+      opt = ",route={-|},first horizontal"
+      pts = {p0, {p1[1], p0[2]}, p1}
+      nm = string.format("$(%s)!0.5!(%s |- %s)$", sa, ea, sa)
+    else
+      opt = ",route={|-},last horizontal"
+      pts = {p0, {p0[1], p1[2]}, p1}
+      nm = string.format("$(%s |- %s)!0.5!(%s)$", sa, ea, ea)
+    end
+  elseif p.kind == "gap" then
+    local y = self:busy(p, "g" .. self.where[p.bot][1])
+    local bn = self:bus(y)
+    opt = string.format(",route={-- (%s |- %s) -|}", sa, bn)
+    pts = {p0, {p0[1], y}, {p1[1], y}, p1}
+    nm = mid(sa, bn, ea, bn)
+  elseif p.kind == "far" then
+    local yu = self:busy(p, "g" .. (self.where[p.top][1] + 1))
+    local yl = self:busy(p, "g" .. self.where[p.bot][1])
+    local bu, bl = self:bus(yu), self:bus(yl)
+    local xc = p.xc
+    local cn = "umlcor" .. (#self.defs + 1)
+    self.defs[#self.defs + 1] = string.format("\\coordinate (%s) at (%smm,0mm);", cn, num(xc))
+    local seq
+    if p.s == p.top then
+      seq = {{sa, bu}, {cn, bu}, {cn, bl}, {ea, bl}}
+      pts = {p0, {p0[1], yu}, {xc, yu}, {xc, yl}, {p1[1], yl}, p1}
+    else
+      seq = {{sa, bl}, {cn, bl}, {cn, bu}, {ea, bu}}
+      pts = {p0, {p0[1], yl}, {xc, yl}, {xc, yu}, {p1[1], yu}, p1}
+    end
+    local parts = {}
+    for _, t in ipairs(seq) do parts[#parts + 1] = string.format("(%s |- %s)", t[1], t[2]) end
+    opt = ",route={-- " .. table.concat(parts, " -- ") .. " --}"
+    if math.abs(pts[3][1] - pts[2][1]) >= math.abs(pts[6][1] - pts[5][1]) then
+      nm = mid(seq[1][1], seq[1][2], seq[2][1], seq[2][2])
+    else
+      nm = mid(seq[3][1], seq[3][2], seq[4][1], seq[4][2])
+    end
+  end
+  self:check(p, pts)
+  return {sa = sa, ea = ea, opt = opt, vert = p.vert, s = p.s, kind = p.kind, nm = nm}
+end
+%    \end{umlcode}
+% \iffalse
+%</lua>
+% \fi
+% The writer: boxes, coordinates, relations, notes.
+% \iffalse
+%<*lua>
+% \fi
+%    \begin{umlcode}[style=umllua]
+local function wrap(text, width)
+  local lines, cur = {}, ""
+  for _, w in ipairs(split(text)) do
+    if cur ~= "" and ulen(cur) + 1 + ulen(w) > width then
+      lines[#lines + 1] = cur
+      cur = w
+    else
+      cur = (cur ~= "") and (cur .. " " .. w) or w
+    end
+  end
+  lines[#lines + 1] = cur
+  return lines
+end
+
+function M.write(m)
+  local pos, rows, nrows = layout(m)
+  local names = {}
+  for k, i in ipairs(m.order) do names[i] = "N" .. k end
+  local R = new_router(pos, rows, nrows, names, m.order)
+  local gens, gk, grp = {}, {}, {}
+  for k, r in ipairs(m.rels) do
+    if r[1] == "gen" or r[1] == "real" then
+      local key = r[1] .. "|" .. r[3]
+      if not gens[key] then gens[key] = {}; gk[#gk + 1] = key end
+      table.insert(gens[key], k)
+    end
+  end
+  for _, key in ipairs(gk) do
+    local ks = gens[key]
+    local kids, seen, dup, par = {}, {}, false, nil
+    for _, k in ipairs(ks) do
+      local r = m.rels[k]
+      par = r[3]
+      if seen[r[2]] then dup = true end
+      seen[r[2]] = true
+      kids[#kids + 1] = r[2]
+    end
+    if #ks > 1 and not dup and not seen[par] then
+      local lv, same = R.where[kids[1]][1], true
+      for _, c in ipairs(kids) do
+        if R.where[c][1] ~= lv then same = false end
+      end
+      if same and R.where[par][1] == lv - 1 then
+        local g = R:plan_set(m.rels[ks[1]][1], par, kids)
+        for j, k in ipairs(ks) do grp[k] = g.plans[j] end
+      end
+    end
+  end
+  local items = {}
+  for k, r in ipairs(m.rels) do
+    if grp[k] then
+      items[#items + 1] = {r, nil, grp[k]}
+    elseif r[1] ~= "assoc" then
+      items[#items + 1] = {r, nil, R:plan(r[2], r[3], true, true)}
+    elseif #r[3] == 2 then
+      local e1, e2 = r[3][1], r[3][2]
+      local p = R:plan(e1.type, e2.type, false)
+      local a, b = e1, e2
+      if p.s ~= e1.type then a, b = e2, e1 end
+      p.lw = {labw(a), labw(b)}
+      items[#items + 1] = {r, {a, b}, p}
+    else
+      items[#items + 1] = {r, nil, nil}
+    end
+  end
+  R:sideswap()
+  R:assign()
+  R:finish()
+  local out, mid = {}, 0
+  for _, it in ipairs(items) do
+    local r, ends2, p = it[1], it[2], it[3]
+    if r[1] ~= "assoc" and p.kind == "genchild" then
+      if p.first then
+        for _, l in ipairs(R:render_set(p.group)) do out[#out + 1] = l end
+      end
+    elseif r[1] ~= "assoc" then
+      local style = ({gen = "uml generalization", real = "uml realization",
+                      dep = "uml dependency"})[r[1]]
+      local q = R:render(p)
+      local lab = r[4] ~= "" and ("\\guillemotleft\\," .. r[4] .. "\\,\\guillemotright") or ""
+      out[#out + 1] = string.format("\\umlrel[%s%s]{%s}{%s}{%s}", style, q.opt, q.sa, q.ea, lab)
+    else
+      local ae, ends = r[2], r[3]
+      if not p then
+        mid = mid + 1
+        local dn = "D" .. mid
+        local sx, sy = 0.0, 0.0
+        for _, e in ipairs(ends) do sx = sx + pos[e.type][1]; sy = sy + pos[e.type][2] end
+        out[#out + 1] = string.format("\\umlassocdiamond[at={(%smm,%smm)}]{%s}",
+                                      num(sx / #ends), num(sy / #ends), dn)
+        for _, e in ipairs(ends) do
+          out[#out + 1] = string.format("\\umlassoc[uml association]{%s}{%s}{}{}{%s}{%s}{}",
+                                        dn, names[e.type], esc(e.name), esc(e.mult))
+        end
+      else
+        local e1, e2 = ends2[1], ends2[2]
+        local q = R:render(p)
+        if r[4] ~= "" and q.nm ~= "" then
+          local k = #R.defs + 1
+          q.opt = q.opt .. ",name at=umlnm" .. k
+          R.defs[#R.defs + 1] = string.format("\\coordinate (umlnm%d) at (%s);", k, q.nm)
+        end
+        local ts, te = tip_at(e1, e2), tip_at(e2, e1)
+        local opt = string.format("uml tips={%s}{%s},uml start shift=%smm,uml end shift=%smm%s%s",
+                                  tip_text(ts), tip_text(te), num(shift_of(ts)), num(shift_of(te)),
+                                  q.vert and ",uml vertical" or "", q.opt)
+        local isac = get(ae, "xtype") == "AssociationClass"
+        if isac then opt = opt .. ",mid=umlmid" .. names[get(ae, "id")] end
+        out[#out + 1] = string.format("\\umlassoc[%s]{%s}{%s}{%s}{%s}{%s}{%s}{%s}", opt, q.sa,
+                                      q.ea, esc(e1.name), esc(e1.mult), esc(e2.name),
+                                      esc(e2.mult), esc(r[4]))
+        if isac then
+          out[#out + 1] = string.format("\\umlassocclass{%s}{umlmid%s}", names[get(ae, "id")],
+                                        names[get(ae, "id")])
+        end
+      end
+    end
+  end
+  local L = {"\\begin{tikzpicture}[uml diagram]"}
+  for _, i in ipairs(m.order) do
+    local b = m.boxes[i]
+    local opt = string.format("at={(%smm,%smm)},name=%s", num(pos[i][1]), num(pos[i][2]), names[i])
+    local att, ops = table.concat(b.attrs, "\\\\ "), table.concat(b.ops, "\\\\ ")
+    local nm = esc(b.name)
+    if b.kind == "class" then
+      local cmd = b.abstract and "umlabstractclass" or (b.active and "umlactiveclass" or "umlclass")
+      L[#L + 1] = string.format("\\%s[%s]{%s}{%s}{%s}", cmd, opt, nm, att, ops)
+    elseif b.kind == "interface" then
+      L[#L + 1] = string.format("\\umlinterface[%s]{%s}{%s}{%s}", opt, nm, att, ops)
+    elseif b.kind == "datatype" then
+      L[#L + 1] = string.format("\\umldatatype[%s]{%s}{%s}{%s}", opt, nm, att, ops)
+    elseif b.kind == "primitive" then
+      L[#L + 1] = string.format("\\umlprimitive[%s]{%s}", opt, nm)
+    else
+      L[#L + 1] = string.format("\\umlenumeration[%s]{%s}{%s}", opt, nm, att)
+    end
+  end
+  for _, l in ipairs(R.defs) do L[#L + 1] = l end
+  for _, l in ipairs(R.buses) do L[#L + 1] = l end
+  for _, l in ipairs(out) do L[#L + 1] = l end
+  for _, w in ipairs(R.warn) do io.stderr:write("uml2tikz: warning: " .. w .. "\n") end
+  local xmax, ytop = 0.0, 0.0
+  for _, i in ipairs(m.order) do
+    xmax = math.max(xmax, pos[i][1] + pos[i][3] / 2.0)
+    ytop = math.max(ytop, pos[i][2] + pos[i][4] / 2.0)
+  end
+  for k, nt in ipairs(m.notes) do
+    local lines = wrap(nt[1], 26)
+    local mx = 0
+    for _, x in ipairs(lines) do mx = math.max(mx, ulen(x)) end
+    local nw = mx * 1.8 + 8
+    local esl = {}
+    for _, x in ipairs(lines) do esl[#esl + 1] = esc(x) end
+    L[#L + 1] = string.format("\\umlnote[at={(%smm,%smm)},name=NT%d]{%s}",
+                              num(xmax + 12 + nw / 2.0), num(ytop - 6 - 18 * (k - 1)), k,
+                              table.concat(esl, "\\\\ "))
+    for _, t in ipairs(nt[2]) do
+      L[#L + 1] = string.format("\\draw[uml link] (NT%d) -- (%s);", k, names[t])
+    end
+  end
+  L[#L + 1] = "\\end{tikzpicture}"
+  return table.concat(L, "\n") .. "\n"
+end
+%    \end{umlcode}
+% \iffalse
+%</lua>
+% \fi
+% The entry points: reading a file, writing the cache and the command line.
+% \iffalse
+%<*lua>
+% \fi
+%    \begin{umlcode}[style=umllua]
+local function read_all(path)
+  local f = assert(io.open(path, "rb"))
+  local s = f:read("*a")
+  f:close()
+  return s
+end
+
+function M.convert(path, diagram)
+  local m = M.build(M.parse(read_all(path)), diagram)
+  for _, w in ipairs(m.warn) do io.stderr:write("uml2tikz: warning: " .. w .. "\n") end
+  return M.write(m)
+end
+
+function M.cache(path, diagram, out)
+  if diagram == "" then diagram = nil end
+  local f = assert(io.open(out, "wb"))
+  f:write(M.convert(path, diagram))
+  f:close()
+end
+
+local function main(argv)
+  if #argv < 1 or argv[1] == "-h" or argv[1] == "--help" then
+    print("usage: texlua umlmagic.lua model.xmi [out.tex] [--diagram NAME]")
+    return 0
+  end
+  local src, out, dg, i = argv[1], nil, nil, 2
+  while i <= #argv do
+    if argv[i] == "--diagram" then dg = argv[i + 1]; i = i + 2
+    elseif argv[i] == "-o" then out = argv[i + 1]; i = i + 2
+    else out = out or argv[i]; i = i + 1 end
+  end
+  local txt = M.convert(src, dg)
+  if out then
+    local f = assert(io.open(out, "wb"))
+    f:write(txt)
+    f:close()
+  else
+    io.write(txt)
+  end
+  return 0
+end
+
+umlmagic = M
+if not umlmagic_loaded_by_tex and arg and arg[0] and arg[0]:match("umlmagic%.lua$") then
+  os.exit(main(arg))
+end
+return M
+%    \end{umlcode}
+% \iffalse
+%</lua>
+% \fi
+% \subsection{The Python converter \texttt{uml2tikz.py3}}\label{sec:impl-py}
+%
+% The converter has the same structure as the Lua reader. It is the reference for the
+% behaviour: when the two disagree, the Python code is the specification, and the two outputs for the same file must be identical (compare them with \texttt{cmp}).
+% Tables and helpers; the XML tree is converted to a small structure with the same names as in the Lua reader (the namespaces are dropped and \texttt{xmi:type} becomes \texttt{xtype}).
+% \iffalse
+%<*converter>
+% \fi
+%    \begin{umlcode}[style=umlpy]
+#!/usr/bin/env python3
+import sys
+import xml.etree.ElementTree as ET
+
+VIS = {"public": "\\umlpub", "private": "\\umlpri", "protected": "\\umlpro",
+       "package": "\\umlpkg"}
+ESC = {"\\": "\\textbackslash{}", "&": "\\&", "%": "\\%", "$": "\\$", "#": "\\#",
+       "_": "\\_", "{": "\\{", "}": "\\}", "~": "\\textasciitilde{}",
+       "^": "\\textasciicircum{}", "[": "{[}", "]": "{]}"}
+KINDS = {"Class": "class", "AssociationClass": "class", "Interface": "interface",
+         "DataType": "datatype", "PrimitiveType": "primitive", "Enumeration": "enumeration"}
+SHIFT = {"uml open": 3.5, "uml diamond": 6.0, "uml filled diamond": 6.0}
+GAP, VGAP, MAXW = 24.0, 28.0, 170.0
+
+
+def esc(s):
+    return "".join(ESC.get(c, c) for c in s)
+
+
+def num(x):
+    t = ("%.1f" % x).rstrip("0").rstrip(".")
+    return "0" if t in ("-0", "") else t
+
+
+class Node:
+    def __init__(self, tag, attrs, children, text):
+        self.tag, self.attrs, self.children, self.text = tag, attrs, children, text
+
+    def get(self, key, default=None):
+        return self.attrs.get(key, default)
+
+    def kids(self, tag):
+        return [c for c in self.children if c.tag == tag]
+
+    def kid(self, tag):
+        for c in self.children:
+            if c.tag == tag:
+                return c
+        return None
+
+
+def convert_tree(el):
+    attrs = {}
+    for k, v in el.attrib.items():
+        x = "XMI" in k.split("}")[0]
+        k = k.split("}")[-1].split(":")[-1]
+        if x and k == "type":
+            k, v = "xtype", v.split(":")[-1]
+        attrs[k] = v
+    kids = [convert_tree(c) for c in el if isinstance(c.tag, str)]
+    return Node(el.tag.split("}")[-1].split(":")[-1], attrs, kids, (el.text or "").strip())
+
+
+def parse_file(path):
+    return convert_tree(ET.parse(path).getroot())
+
+
+def walk(node, fn):
+    fn(node)
+    for c in node.children:
+        walk(c, fn)
+
+
+class Model:
+    pass
+
+
+class Box:
+    pass
+%    \end{umlcode}
+% \iffalse
+%</converter>
+% \fi
+% Types, multiplicities and features.
+% \iffalse
+%<*converter>
+% \fi
+%    \begin{umlcode}[style=umlpy]
+def type_name(m, node):
+    t = node.get("type")
+    if t in m.byid:
+        return m.byid[t].get("name", "")
+    k = node.kid("type")
+    if k is not None:
+        ref = k.get("href") or k.get("idref") or ""
+        if ref in m.byid:
+            return m.byid[ref].get("name", "")
+        return ref.split("#")[-1]
+    return t or ""
+
+
+def bound(node, tag):
+    k = node.kid(tag)
+    if k is None:
+        return None
+    v = k.get("value", "0" if tag == "lowerValue" else "1")
+    return "*" if v in ("*", "-1") else v
+
+
+def mult(node):
+    lo, up = bound(node, "lowerValue"), bound(node, "upperValue")
+    if lo is None and up is None:
+        return ""
+    lo, up = lo or "1", up or "1"
+    if lo == up:
+        return lo
+    if lo == "0" and up == "*":
+        return "*"
+    return lo + ".." + up
+
+
+def prop_string(m, p):
+    out = []
+    if p.get("isReadOnly") == "true":
+        out.append("readOnly")
+    if p.get("isOrdered") == "true":
+        out.append("ordered")
+    if p.get("isUnique") == "false":
+        out.append("nonunique")
+    if p.get("isDerivedUnion") == "true":
+        out.append("union")
+    for sid in p.get("subsettedProperty", "").split():
+        if sid in m.byid:
+            out.append("subsets " + m.byid[sid].get("name", ""))
+    return out
+
+
+def fmt_attr(m, p):
+    txt = ("/" if p.get("isDerived") == "true" else "") + esc(p.get("name", ""))
+    t, mu = esc(type_name(m, p)), mult(p)
+    if t:
+        txt += " : " + t
+        if mu and mu != "1":
+            txt += "[" + esc(mu) + "]"
+    d = p.kid("defaultValue")
+    if d is not None:
+        txt += " = " + esc(d.get("value", d.get("body", "")))
+    pr = prop_string(m, p)
+    if pr:
+        txt += " \\{" + esc(", ".join(pr)) + "\\}"
+    if p.get("isStatic") == "true":
+        txt = "\\umlstatic{" + txt + "}"
+    return VIS.get(p.get("visibility", "public"), "\\umlpub") + " " + txt
+
+
+def fmt_oper(m, o):
+    ps, ret = [], ""
+    for q in o.kids("ownedParameter"):
+        d = q.get("direction", "in")
+        if d == "return":
+            ret = esc(type_name(m, q))
+            continue
+        t = esc(type_name(m, q))
+        ps.append(("" if d == "in" else d + " ") + esc(q.get("name", "")) +
+                  (" : " + t if t else ""))
+    txt = esc(o.get("name", "")) + "(" + ", ".join(ps) + ")"
+    if ret:
+        txt += " : " + ret
+    if o.get("isStatic") == "true":
+        txt = "\\umlstatic{" + txt + "}"
+    if o.get("isAbstract") == "true":
+        txt = "\\umlabs{" + txt + "}"
+    return VIS.get(o.get("visibility", "public"), "\\umlpub") + " " + txt
+%    \end{umlcode}
+% \iffalse
+%</converter>
+% \fi
+% Classifiers and the model.
+% \iffalse
+%<*converter>
+% \fi
+%    \begin{umlcode}[style=umlpy]
+def make_box(m, e):
+    b = Box()
+    b.id, b.kind, b.name = e.get("id"), KINDS[e.get("xtype")], e.get("name", "")
+    b.abstract = e.get("isAbstract") == "true"
+    b.active = e.get("isActive") == "true"
+    b.attrs, b.ops = [], []
+    for p in e.kids("ownedAttribute"):
+        if p.get("association") is None:
+            b.attrs.append(fmt_attr(m, p))
+    for lit in e.kids("ownedLiteral"):
+        b.attrs.append(esc(lit.get("name", "")))
+    for o in e.kids("ownedOperation"):
+        b.ops.append(fmt_oper(m, o))
+    b.hx = b.hy = None
+    ext = e.kid("Extension")
+    lay = ext.kid("layout") if ext is not None else None
+    if lay is not None:
+        b.hx, b.hy = float(lay.get("x", "0")), float(lay.get("y", "0"))
+    return b
+
+
+def assoc_ends(m, a):
+    ids = a.get("memberEnd", "").split() or [c.get("idref") for c in a.kids("memberEnd")]
+    nav = set(a.get("navigableOwnedEnd", "").split())
+    nav |= set(c.get("idref") for c in a.kids("navigableOwnedEnd"))
+    ends = []
+    for i in ids:
+        p = m.byid.get(i)
+        if p is None or p.get("type") not in m.boxes:
+            continue
+        owner = m.owner.get(i)
+        ends.append({"name": p.get("name", ""), "type": p.get("type"), "mult": mult(p),
+                     "agg": p.get("aggregation", "none"),
+                     "nav": owner in m.boxes or i in nav})
+    return ends
+
+
+def build(root, which=None):
+    m = Model()
+    m.byid, m.warn, m.owner = {}, [], {}
+    walk(root, lambda n: m.byid.__setitem__(n.get("id"), n) if n.get("id") else None)
+    for n in m.byid.values():
+        for p in n.kids("ownedAttribute"):
+            m.owner[p.get("id")] = n.get("id")
+    scope = root
+    if which:
+        found = [n for n in m.byid.values() if n.get("xtype") == "Package" and n.get("name") == which]
+        if found:
+            scope = found[0]
+        else:
+            m.warn.append("diagram '%s' not found; using the whole model" % which)
+    elems, hosts = [], [scope]
+
+    def collect(n):
+        hosts.append(n)
+        for c in n.children:
+            if c.tag == "packagedElement":
+                elems.append(c)
+                if c.get("xtype") == "Package":
+                    collect(c)
+            elif c.tag in ("Model", "Package"):
+                collect(c)
+    if scope.tag == "XMI":
+        for c in scope.children:
+            collect(c) if c.tag in ("Model", "Package") else None
+    else:
+        collect(scope)
+    m.boxes, m.order, m.rels, m.notes = {}, [], [], []
+    for e in elems:
+        if e.get("xtype") in KINDS:
+            b = make_box(m, e)
+            m.boxes[b.id] = b
+            m.order.append(b.id)
+    for e in elems:
+        t = e.get("xtype", "")
+        if t in KINDS:
+            for g in e.kids("generalization"):
+                if g.get("general") in m.boxes:
+                    m.rels.append(("gen", e.get("id"), g.get("general"), ""))
+            for g in e.kids("interfaceRealization"):
+                if g.get("contract") in m.boxes:
+                    m.rels.append(("real", e.get("id"), g.get("contract"), ""))
+    for e in elems:
+        t = e.get("xtype", "")
+        if t in ("Dependency", "Usage", "Realization", "Abstraction"):
+            cl, su = e.get("client"), e.get("supplier")
+            if cl in m.boxes and su in m.boxes:
+                st = {"Usage": "use", "Abstraction": "abstraction"}.get(t, "")
+                m.rels.append(("real" if t == "Realization" else "dep", cl, su, st))
+    for e in elems:
+        if e.get("xtype") in ("Association", "AssociationClass"):
+            ends = assoc_ends(m, e)
+            if len(ends) >= 2:
+                m.rels.append(("assoc", e, ends, e.get("name", "")))
+    seen = set()
+    for host in hosts + elems:
+        for cm in host.kids("ownedComment"):
+            if cm.get("id") in seen:
+                continue
+            seen.add(cm.get("id"))
+            body = cm.get("body") or (cm.kid("body").text if cm.kid("body") else "")
+            tg = [x for x in cm.get("annotatedElement", "").split() if x in m.boxes]
+            if not tg and host.get("id") in m.boxes:
+                tg = [host.get("id")]
+            m.notes.append((body, tg))
+    return m
+%    \end{umlcode}
+% \iffalse
+%</converter>
+% \fi
+% Sizes, tips, hierarchy and layout.
+% \iffalse
+%<*converter>
+% \fi
+%    \begin{umlcode}[style=umlpy]
+def vis_len(s):
+    n, i = 0, 0
+    while i < len(s):
+        if s[i] == "\\":
+            i += 1
+            if i < len(s) and s[i].isalpha():
+                while i < len(s) and s[i].isalpha():
+                    i += 1
+                while i < len(s) and s[i] == " ":
+                    i += 1
+            else:
+                i += 1
+        else:
+            i += 1
+        n += 1
+    return n
+
+def box_size(b):
+    ln = max([vis_len(r) for r in [b.name] + b.attrs + b.ops] + [6])
+    w = max(16.0, ln * 1.55 + 4.0)
+    h = 7.0 + 3.9 * (len(b.attrs) + len(b.ops)) + 2.5 * ((1 if b.attrs else 0) + (1 if b.ops else 0))
+    if b.kind in ("interface", "enumeration", "datatype", "primitive"):
+        h += 3.5
+    return w, h
+
+def tip_at(near, far):
+    t = []
+    if far["agg"] == "composite":
+        t.append("uml filled diamond")
+    elif far["agg"] == "shared":
+        t.append("uml diamond")
+    if near["nav"] and not far["nav"]:
+        t.append("uml open")
+    return t
+
+
+def upper_lower(r):
+    if r[0] in ("gen", "real"):
+        return r[2], r[1]
+    if r[0] == "dep":
+        return r[1], r[2]
+    if r[0] == "assoc" and len(r[2]) == 2:
+        e1, e2 = r[2]
+        for near, far in ((e1, e2), (e2, e1)):
+            if far["agg"] != "none":
+                return near["type"], far["type"]
+        for near, far in ((e1, e2), (e2, e1)):
+            if near["nav"] and not far["nav"]:
+                return far["type"], near["type"]
+    return None
+
+
+def reaches(down, x, y):
+    stack, seen = [x], set()
+    while stack:
+        v = stack.pop()
+        if v == y:
+            return True
+        if v not in seen:
+            seen.add(v)
+            stack += down.get(v, [])
+    return False
+
+
+def chain(row, nb):
+    left, out = list(row), []
+    while left:
+        cur = left.pop(0)
+        out.append(cur)
+        while True:
+            nxt = [j for j in left if j in nb[cur]]
+            if not nxt:
+                break
+            cur = nxt[0]
+            left.remove(cur)
+            out.append(cur)
+    return out
+
+
+def split_row(row, size):
+    parts, cur, w = [], [], 0.0
+    for i in row:
+        if cur and w + GAP + size[i][0] > MAXW:
+            parts.append(cur)
+            cur, w = [], 0.0
+        w += size[i][0] + (GAP if cur else 0.0)
+        cur.append(i)
+    return parts + [cur]
+
+
+def layout(m):
+    ids = m.order
+    down, up, nb = {}, {}, {i: [] for i in ids}
+    for r in m.rels:
+        ts = [e["type"] for e in r[2]] if r[0] == "assoc" else [r[1], r[2]]
+        for x in ts:
+            nb[x] += [y for y in ts if y != x]
+        ul = upper_lower(r)
+        if ul and ul[0] != ul[1] and not reaches(down, ul[1], ul[0]):
+            down.setdefault(ul[0], []).append(ul[1])
+            up.setdefault(ul[1], []).append(ul[0])
+    level = {i: 0 for i in ids}
+    for _ in range(len(ids) + 1):
+        changed = False
+        for i in ids:
+            for p in up.get(i, []):
+                if level[i] < level[p] + 1:
+                    level[i] = level[p] + 1
+                    changed = True
+        if not changed:
+            break
+    bylevel = {}
+    for i in ids:
+        bylevel.setdefault(level[i], []).append(i)
+    lvs = sorted(bylevel)
+    order = {lv: (chain(bylevel[lv], nb) if lv == lvs[0] else bylevel[lv]) for lv in lvs}
+    for sweep in (1, -1, 1):
+        for lv in (lvs if sweep == 1 else lvs[::-1]):
+            adj = lv - sweep
+            if adj not in order:
+                continue
+            at = {j: k for k, j in enumerate(order[adj])}
+            cur = {j: k for k, j in enumerate(order[lv])}
+
+            def key(i):
+                v = [at[j] / max(1.0, len(at) - 1.0) for j in nb[i] if j in at]
+                return (sum(v) / len(v) if v else cur[i] / max(1.0, len(cur) - 1.0), cur[i])
+            order[lv] = sorted(order[lv], key=key)
+    pos, rows, y, n = {}, {}, 0.0, 0
+    for lv in lvs:
+        size = {i: box_size(m.boxes[i]) for i in order[lv]}
+        for part in split_row(order[lv], size):
+            n += 1
+            rows[n] = part
+            x = -(sum(size[i][0] for i in part) + GAP * (len(part) - 1)) / 2.0
+            hmax = max(size[i][1] for i in part)
+            for i in part:
+                w, h = size[i]
+                pos[i] = (x + w / 2.0, y - hmax / 2.0, w, h)
+                x += w + GAP
+            y -= hmax + VGAP
+    for i in ids:
+        if m.boxes[i].hx is not None:
+            pos[i] = (m.boxes[i].hx, m.boxes[i].hy, pos[i][2], pos[i][3])
+    return pos, rows
+%    \end{umlcode}
+% \iffalse
+%</converter>
+% \fi
+% The router, with the same plans, ports, corridors and ordering of buses as the Lua reader (the rules are in section~\ref{sec:xmi}).
+% \iffalse
+%<*converter>
+% \fi
+%    \begin{umlcode}[style=umlpy]
+def perms(n):
+    out = []
+
+    def go(cur, left):
+        if not left:
+            out.append(cur)
+            return
+        for k in range(len(left)):
+            go(cur + [left[k]], left[:k] + left[k + 1:])
+    go([], list(range(n)))
+    return out
+
+def labw(e):
+    n = max(len(e["name"]), len(e["mult"]))
+    return 1.5 * n + 2.0 if n > 0 else 0.0
+
+def perms(n):
+    out = []
+
+    def go(cur, left):
+        if not left:
+            out.append(cur)
+            return
+        for k in range(len(left)):
+            go(cur + [left[k]], left[:k] + left[k + 1:])
+    go([], list(range(n)))
+    return out
+
+def labw(e):
+    n = max(len(e["name"]), len(e["mult"]))
+    return 1.5 * n + 2.0 if n > 0 else 0.0
+
+class Router:
+    def __init__(self, pos, rows, names, order):
+        self.order, self.rows = order, rows
+        self.pos, self.names, self.buses, self.warn = pos, names, [], []
+        self.where, self.rowtop, self.plans, self.ports, self.defs = {}, {}, [], {}, []
+        self.groups, self.cors, self.use = [], [], {}
+        for lv, row in rows.items():
+            self.rowtop[lv] = max(pos[i][1] + pos[i][3] / 2.0 for i in row)
+            for k, i in enumerate(row):
+                self.where[i] = (lv, k)
+
+    def plan(self, a, b, keep, tip=False):
+        pos, w = self.pos, self.where
+        if a == b:
+            p = dict(kind="loop", s=a, e=a, ss="north", es="north", vert=False)
+        elif abs(pos[a][1] - pos[b][1]) < 1.0:
+            if not keep and pos[a][0] > pos[b][0]:
+                a, b = b, a
+            if w[a][0] == w[b][0] and abs(w[a][1] - w[b][1]) == 1:
+                d = ("east", "west") if pos[a][0] <= pos[b][0] else ("west", "east")
+                p = dict(kind="row", s=a, e=b, ss=d[0], es=d[1], vert=False)
+            else:
+                p = dict(kind="top", s=a, e=b, ss="north", es="north", vert=False)
+        else:
+            top, bot = (a, b) if pos[a][1] > pos[b][1] else (b, a)
+            if not keep and top != a:
+                a, b = b, a
+            p = dict(kind="gap", s=a, e=b, ss="north" if a == bot else "south",
+                     es="north" if b == bot else "south", vert=True, top=top, bot=bot)
+            if w[bot][0] - w[top][0] > 1:
+                p["kind"] = "far"
+            elif abs(pos[top][0] - pos[bot][0]) < 3.0:
+                p["kind"] = "straight"
+        p["tip"] = tip
+        p["lw"] = (0.0, 0.0)
+        self.plans.append(p)
+        return p
+
+    def plan_set(self, kind, parent, kids):
+        g = dict(kind=kind, parent=parent, kids=kids, plans=[])
+        for k, c in enumerate(kids):
+            p = dict(kind="genchild", s=c, e=parent, ss="north", es="south", vert=True,
+                     tip=True, lw=(0.0, 0.0), first=(k == 0), group=g)
+            g["plans"].append(p)
+            self.plans.append(p)
+        self.groups.append(g)
+        return g
+
+    def sideswap(self):
+        tipuse = set()
+        for p in self.plans:
+            if p["kind"] != "loop" and p["tip"]:
+                tipuse.add((p["e"], p["es"]))
+        for p in self.plans:
+            if p["kind"] != "gap" or p["tip"] or (p["top"], "south") not in tipuse:
+                continue
+            top, bot = p["top"], p["bot"]
+            xt, wt = self.pos[top][0], self.pos[top][2]
+            xb = self.pos[bot][0]
+            if xb < xt - wt / 2.0 - 10.0:
+                side = "west"
+            elif xb > xt + wt / 2.0 + 10.0:
+                side = "east"
+            else:
+                continue
+            lo, hi = min(xb, xt), max(xb, xt)
+            if any(i != top and lo < self.pos[i][0] + self.pos[i][2] / 2.0
+                   and hi > self.pos[i][0] - self.pos[i][2] / 2.0
+                   for i in self.rows[self.where[top][0]]):
+                continue
+            if p["s"] == top:
+                p["ss"] = side
+            else:
+                p["es"] = side
+            p["kind"] = "lroute"
+
+    def clear(self, p, x):
+        ya, yb = self.pos[p["s"]][1], self.pos[p["e"]][1]
+        for i in self.order:
+            if i == p["s"] or i == p["e"]:
+                continue
+            bx, by, bw, bh = self.pos[i]
+            if (abs(bx - x) < bw / 2.0 + 2.0 and min(ya, yb) < by + bh / 2.0
+                    and max(ya, yb) > by - bh / 2.0):
+                return False
+        return True
+
+    def assign(self):
+        use = {}
+        for p in self.plans:
+            if p["kind"] == "loop":
+                continue
+            for who, side, other, tip, lw in ((p["s"], p["ss"], p["e"], False, p["lw"][0]),
+                                              (p["e"], p["es"], p["s"], p["tip"], p["lw"][1])):
+                ox = self.pos[other][0]
+                if p["kind"] == "genchild" and who == p["e"]:
+                    if not p["first"]:
+                        continue
+                    pl = p["group"]["plans"]
+                    ox = sum(self.pos[q["s"]][0] for q in pl) / len(pl)
+                use.setdefault((who, side), []).append((0 if tip else 1, ox, id(p), who, lw))
+        self.use = use
+        for (who, side), lst in use.items():
+            lst.sort(key=lambda t: (t[0], t[1]))
+            k = len(lst)
+            wd = self.pos[who][2] if side in ("north", "south") else self.pos[who][3]
+            lwm = max(t[4] for t in lst)
+            if side in ("east", "west"):
+                lwm = 0.0
+            st = max(8.0 if lst[0][0] == 0 else 5.0, lwm)
+            st = min(st, max(5.0, (wd - 4.0) / max(k - 1, 1)))
+            for j, t in enumerate(lst):
+                self.ports[(t[2], t[3], side)] = (j - (k - 1) / 2.0) * st if k > 1 else 0.0
+        for p in self.plans:
+            if p["kind"] not in ("gap", "far", "straight"):
+                continue
+            a, b = p["s"], p["e"]
+            ka, kb = len(use[(a, p["ss"])]), len(use[(b, p["es"])])
+            if ka > 1 and kb > 1:
+                continue
+            xa, xb = self.pos[a][0], self.pos[b][0]
+            wa, wb = self.pos[a][2], self.pos[b][2]
+            pa = self.ports.get((id(p), a, p["ss"]), 0.0)
+            pb = self.ports.get((id(p), b, p["es"]), 0.0)
+            if ka == 1 and kb == 1:
+                lo = max(xa - wa / 2.0, xb - wb / 2.0) + 3.0
+                hi = min(xa + wa / 2.0, xb + wb / 2.0) - 3.0
+                if lo > hi:
+                    continue
+                x = min(max(xa, lo), hi)
+            elif ka == 1:
+                x = xb + pb
+                if abs(x - xa) > wa / 2.0 - 3.0:
+                    continue
+            else:
+                x = xa + pa
+                if abs(x - xb) > wb / 2.0 - 3.0:
+                    continue
+            if not self.clear(p, x):
+                continue
+            self.ports[(id(p), a, p["ss"])] = x - xa
+            self.ports[(id(p), b, p["es"])] = x - xb
+            p["kind"] = "straight"
+
+    def point(self, p, who, side):
+        nm = self.names[who]
+        off = self.ports.get((id(p), who, side), 0.0)
+        if abs(off) < 0.05:
+            return nm + "." + side
+        cn = "umlp%d" % (len(self.defs) + 1)
+        sh = "xshift" if side in ("north", "south") else "yshift"
+        self.defs.append("\\coordinate (%s) at ([%s=%smm]%s.%s);" % (cn, sh, num(off), nm, side))
+        return cn
+
+    def xy(self, p, who, side):
+        x, y, w, h = self.pos[who]
+        off = self.ports.get((id(p), who, side), 0.0)
+        if abs(off) < 0.05:
+            off = 0.0
+        return {"north": (x + off, y + h / 2.0), "south": (x + off, y - h / 2.0),
+                "east": (x + w / 2.0, y + off), "west": (x - w / 2.0, y + off)}[side]
+
+    def bus(self, y):
+        self.buses.append("\\coordinate (umlbus%d) at (0mm,%smm);" % (len(self.buses) + 1, num(y)))
+        return "umlbus%d" % len(self.buses)
+
+    def corridor(self, p, xu, xl):
+        rt, rb = self.where[p["top"]][0], self.where[p["bot"]][0]
+        iv = []
+        for lv in range(rt + 1, rb):
+            for i in self.rows[lv]:
+                x, y, w, h = self.pos[i]
+                iv.append((x - w / 2.0 - 4.0, x + w / 2.0 + 4.0))
+        iv.sort()
+        free, cur = [], -1e9
+        for lo, hi in iv:
+            if lo > cur:
+                free.append((cur, lo))
+            cur = max(cur, hi)
+        free.append((cur, 1e9))
+        pref, best, bc = (xu + xl) / 2.0, None, None
+        for lo, hi in free:
+            if hi - lo < 4.0:
+                continue
+            for d in (0, 3, -3, 6, -6, 9, -9):
+                x = min(max(pref, lo + 2.0), hi - 2.0) + d
+                if x < lo + 1.5 or x > hi - 1.5:
+                    continue
+                c = abs(x - xu) + abs(x - xl) + abs(d) * 0.1
+                if any(abs(x - u) < 2.5 for u in self.cors):
+                    c += 100.0
+                if bc is None or c < bc - 1e-9:
+                    best, bc = x, c
+        if best is None:
+            best = pref
+        self.cors.append(best)
+        return best
+
+    def crossings(self, lst, perm):
+        c = 0
+        for i in range(len(perm)):
+            for j in range(i + 1, len(perm)):
+                A, B = lst[perm[i]], lst[perm[j]]
+                v = B[1] + B[2]
+                lo, hi = min(v), max(v)
+                c += len([x for x in A[2] if lo + 0.5 < x < hi - 0.5])
+                v = A[1] + A[2]
+                lo, hi = min(v), max(v)
+                c += len([x for x in B[1] if lo + 0.5 < x < hi - 0.5])
+        return c
+
+    def finish(self):
+        ents, keys = {}, []
+
+        def add(key, p, ups, lows):
+            if key not in ents:
+                ents[key] = []
+                keys.append(key)
+            ents[key].append((p, ups, lows))
+        for p in self.plans:
+            k = p["kind"]
+            if k in ("loop", "row", "straight"):
+                continue
+            if k == "genchild":
+                if p["first"]:
+                    g = p["group"]
+                    add("g%d" % self.where[g["kids"][0]][0], g,
+                        [self.xy(p, g["parent"], "south")[0]],
+                        [self.xy(q, q["s"], "north")[0] for q in g["plans"]])
+                continue
+            xs = self.xy(p, p["s"], p["ss"])[0]
+            xe = self.xy(p, p["e"], p["es"])[0]
+            if k == "top":
+                add("t%d" % self.where[p["s"]][0], p, [], [xs, xe])
+                continue
+            xu, xl = (xs, xe) if p["s"] == p["top"] else (xe, xs)
+            if k == "gap":
+                add("g%d" % self.where[p["bot"]][0], p, [xu], [xl])
+            else:
+                xc = self.corridor(p, xu, xl)
+                p["xc"] = xc
+                add("g%d" % (self.where[p["top"]][0] + 1), p, [xu], [xc])
+                add("g%d" % self.where[p["bot"]][0], p, [xc], [xl])
+        for key in keys:
+            lst = ents[key]
+            n = len(lst)
+            best = list(range(n))
+            if 1 < n <= 6:
+                bc = None
+                for pm in perms(n):
+                    c = self.crossings(lst, pm)
+                    if bc is None or c < bc:
+                        bc, best = c, pm
+            for rank, idx in enumerate(best):
+                lst[idx][0].setdefault("rank", {})[key] = (rank, n)
+
+    def busy(self, p, key):
+        rank, n = p["rank"][key]
+        lv = int(key[1:])
+        if key[0] == "t":
+            return self.rowtop[lv] + 7.0 + 2.5 * (n - 1 - rank)
+        st = min(2.4, (VGAP - 8.0) / max(n - 1, 1))
+        return self.rowtop[lv] + VGAP / 2.0 + st * ((n - 1) / 2.0 - rank)
+
+    def check(self, p, pts):
+        for i in self.order:
+            x, y, w, h = self.pos[i]
+            if i in (p["s"], p["e"]):
+                continue
+            for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+                if (max(x1, x2) > x - w / 2.0 - 1.0 and min(x1, x2) < x + w / 2.0 + 1.0 and
+                        max(y1, y2) > y - h / 2.0 - 1.0 and min(y1, y2) < y + h / 2.0 + 1.0):
+                    self.warn.append("a line from %s to %s crosses the box of %s" % (
+                        self.names[p["s"]], self.names[p["e"]], self.names[i]))
+                    return
+
+    def render_set(self, g):
+        y = self.busy(g, "g%d" % self.where[g["kids"][0]][0])
+        b = self.bus(y)
+        first = g["plans"][0]
+        pp = self.point(first, g["parent"], "south")
+        q0 = self.xy(first, g["parent"], "south")
+        dash = ",dashed" if g["kind"] == "real" else ""
+        out = ["\\draw[uml line%s,arrows={uml triangle-}] (%s) -- (%s |- %s);" % (dash, pp, pp, b)]
+        for q in g["plans"]:
+            cp = self.point(q, q["s"], "north")
+            c0 = self.xy(q, q["s"], "north")
+            out.append("\\draw[uml line%s] (%s) -- (%s |- %s) -- (%s |- %s);" % (dash, cp, cp, b, pp, b))
+            self.check(q, [c0, (c0[0], y), (q0[0], y), q0])
+        return out
+
+    def render(self, p):
+        n = self.names
+        if p["kind"] == "loop":
+            lw = max(8.0, max(p["lw"]) + 2.0)
+            return dict(sa="[yshift=4.5mm]%s.east" % n[p["s"]],
+                        ea="[yshift=-4.5mm]%s.east" % n[p["s"]],
+                        opt=",route={-- ++(%smm,0) |-},uml side route" % num(lw), vert=False,
+                        s=p["s"], kind="loop", nm="")
+        sa, ea = self.point(p, p["s"], p["ss"]), self.point(p, p["e"], p["es"])
+        p0, p1 = self.xy(p, p["s"], p["ss"]), self.xy(p, p["e"], p["es"])
+        opt, pts, nm = "", [p0, p1], ""
+        if p["kind"] == "top":
+            y = self.busy(p, "t%d" % self.where[p["s"]][0])
+            bn = self.bus(y)
+            opt = ",route={-- (%s |- %s) -|},uml top route" % (sa, bn)
+            pts = [p0, (p0[0], y), (p1[0], y), p1]
+            nm = "$(%s |- %s)!0.5!(%s |- %s)$" % (sa, bn, ea, bn)
+        elif p["kind"] == "lroute":
+            if p["s"] == p["top"]:
+                opt = ",route={-|},first horizontal"
+                pts = [p0, (p1[0], p0[1]), p1]
+                nm = "$(%s)!0.5!(%s |- %s)$" % (sa, ea, sa)
+            else:
+                opt = ",route={|-},last horizontal"
+                pts = [p0, (p0[0], p1[1]), p1]
+                nm = "$(%s |- %s)!0.5!(%s)$" % (sa, ea, ea)
+        elif p["kind"] == "gap":
+            y = self.busy(p, "g%d" % self.where[p["bot"]][0])
+            bn = self.bus(y)
+            opt = ",route={-- (%s |- %s) -|}" % (sa, bn)
+            pts = [p0, (p0[0], y), (p1[0], y), p1]
+            nm = "$(%s |- %s)!0.5!(%s |- %s)$" % (sa, bn, ea, bn)
+        elif p["kind"] == "far":
+            yu = self.busy(p, "g%d" % (self.where[p["top"]][0] + 1))
+            yl = self.busy(p, "g%d" % self.where[p["bot"]][0])
+            bu, bl = self.bus(yu), self.bus(yl)
+            xc = p["xc"]
+            cn = "umlcor%d" % (len(self.defs) + 1)
+            self.defs.append("\\coordinate (%s) at (%smm,0mm);" % (cn, num(xc)))
+            if p["s"] == p["top"]:
+                seq = [(sa, bu), (cn, bu), (cn, bl), (ea, bl)]
+                pts = [p0, (p0[0], yu), (xc, yu), (xc, yl), (p1[0], yl), p1]
+            else:
+                seq = [(sa, bl), (cn, bl), (cn, bu), (ea, bu)]
+                pts = [p0, (p0[0], yl), (xc, yl), (xc, yu), (p1[0], yu), p1]
+            opt = ",route={-- %s --}" % " -- ".join("(%s |- %s)" % t for t in seq)
+            if abs(pts[2][0] - pts[1][0]) >= abs(pts[5][0] - pts[4][0]):
+                nm = "$(%s |- %s)!0.5!(%s |- %s)$" % (seq[0][0], seq[0][1], seq[1][0], seq[1][1])
+            else:
+                nm = "$(%s |- %s)!0.5!(%s |- %s)$" % (seq[2][0], seq[2][1], seq[3][0], seq[3][1])
+        self.check(p, pts)
+        return dict(sa=sa, ea=ea, opt=opt, vert=p["vert"], s=p["s"], kind=p["kind"], nm=nm)
+
+def tip_at(near, far):
+    t = []
+    if far["agg"] == "composite":
+        t.append("uml filled diamond")
+    elif far["agg"] == "shared":
+        t.append("uml diamond")
+    if near["nav"] and not far["nav"]:
+        t.append("uml open")
+    return t
+
+
+def tip_text(t):
+    return t[0] if len(t) == 1 else ("{" + "}{".join(t) + "}" if t else "")
+
+
+def shift_of(t):
+    return max([SHIFT[x] for x in t] + [1.0])
+%    \end{umlcode}
+% \iffalse
+%</converter>
+% \fi
+% Writer and command line.
+% \iffalse
+%<*converter>
+% \fi
+%    \begin{umlcode}[style=umlpy]
+def wrap(text, width):
+    lines, cur = [], ""
+    for w in text.split():
+        if cur and len(cur) + 1 + len(w) > width:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = (cur + " " + w) if cur else w
+    return lines + [cur]
+
+
+def write(m):
+    pos, rows = layout(m)
+    names = {i: "N%d" % (k + 1) for k, i in enumerate(m.order)}
+    R = Router(pos, rows, names, m.order)
+    gens, gk, grp = {}, [], {}
+    for k, r in enumerate(m.rels):
+        if r[0] in ("gen", "real"):
+            key = (r[0], r[2])
+            if key not in gens:
+                gens[key] = []
+                gk.append(key)
+            gens[key].append(k)
+    for key in gk:
+        ks = gens[key]
+        kids = [m.rels[k][1] for k in ks]
+        par = key[1]
+        if len(ks) > 1 and len(set(kids)) == len(kids) and par not in kids:
+            rws = set(R.where[c][0] for c in kids)
+            if len(rws) == 1 and R.where[par][0] == list(rws)[0] - 1:
+                g = R.plan_set(key[0], par, kids)
+                for j, k in enumerate(ks):
+                    grp[k] = g["plans"][j]
+    items = []
+    for k, r in enumerate(m.rels):
+        if k in grp:
+            items.append((r, None, grp[k]))
+        elif r[0] != "assoc":
+            items.append((r, None, R.plan(r[1], r[2], True, True)))
+        elif len(r[2]) == 2:
+            e1, e2 = r[2]
+            p = R.plan(e1["type"], e2["type"], False)
+            ends2 = (e1, e2) if p["s"] == e1["type"] else (e2, e1)
+            p["lw"] = (labw(ends2[0]), labw(ends2[1]))
+            items.append((r, ends2, p))
+        else:
+            items.append((r, None, None))
+    R.sideswap()
+    R.assign()
+    R.finish()
+    out, mid = [], 0
+    for r, ends2, p in items:
+        if r[0] != "assoc" and p["kind"] == "genchild":
+            if p["first"]:
+                out += R.render_set(p["group"])
+            continue
+        if r[0] != "assoc":
+            style = {"gen": "uml generalization", "real": "uml realization",
+                     "dep": "uml dependency"}[r[0]]
+            q = R.render(p)
+            lab = "\\guillemotleft\\,%s\\,\\guillemotright" % r[3] if r[3] else ""
+            out.append("\\umlrel[%s%s]{%s}{%s}{%s}" % (style, q["opt"], q["sa"], q["ea"], lab))
+            continue
+        ae, ends = r[1], r[2]
+        if p is None:
+            mid += 1
+            dn = "D%d" % mid
+            out.append("\\umlassocdiamond[at={(%smm,%smm)}]{%s}" % (
+                num(sum(pos[e["type"]][0] for e in ends) / len(ends)),
+                num(sum(pos[e["type"]][1] for e in ends) / len(ends)), dn))
+            for e in ends:
+                out.append("\\umlassoc[uml association]{%s}{%s}{}{}{%s}{%s}{}" % (
+                    dn, names[e["type"]], esc(e["name"]), esc(e["mult"])))
+            continue
+        e1, e2 = ends2
+        q = R.render(p)
+        if r[3] and q["nm"]:
+            q["opt"] += ",name at=umlnm%d" % (len(R.defs) + 1)
+            R.defs.append("\\coordinate (umlnm%d) at (%s);" % (len(R.defs) + 1, q["nm"]))
+        ts, te = tip_at(e1, e2), tip_at(e2, e1)
+        opt = "uml tips={%s}{%s},uml start shift=%smm,uml end shift=%smm%s%s" % (
+            tip_text(ts), tip_text(te), num(shift_of(ts)), num(shift_of(te)),
+            ",uml vertical" if q["vert"] else "", q["opt"])
+        isac = ae.get("xtype") == "AssociationClass"
+        if isac:
+            opt += ",mid=umlmid" + names[ae.get("id")]
+        out.append("\\umlassoc[%s]{%s}{%s}{%s}{%s}{%s}{%s}{%s}" % (
+            opt, q["sa"], q["ea"], esc(e1["name"]), esc(e1["mult"]), esc(e2["name"]),
+            esc(e2["mult"]), esc(r[3])))
+        if isac:
+            out.append("\\umlassocclass{%s}{umlmid%s}" % (names[ae.get("id")], names[ae.get("id")]))
+    L = ["\\begin{tikzpicture}[uml diagram]"]
+    for i in m.order:
+        b = m.boxes[i]
+        opt = "at={(%smm,%smm)},name=%s" % (num(pos[i][0]), num(pos[i][1]), names[i])
+        att, ops = "\\\\ ".join(b.attrs), "\\\\ ".join(b.ops)
+        nm = esc(b.name)
+        if b.kind == "class":
+            cmd = "umlabstractclass" if b.abstract else ("umlactiveclass" if b.active else "umlclass")
+            L.append("\\%s[%s]{%s}{%s}{%s}" % (cmd, opt, nm, att, ops))
+        elif b.kind == "interface":
+            L.append("\\umlinterface[%s]{%s}{%s}{%s}" % (opt, nm, att, ops))
+        elif b.kind == "datatype":
+            L.append("\\umldatatype[%s]{%s}{%s}{%s}" % (opt, nm, att, ops))
+        elif b.kind == "primitive":
+            L.append("\\umlprimitive[%s]{%s}" % (opt, nm))
+        else:
+            L.append("\\umlenumeration[%s]{%s}{%s}" % (opt, nm, att))
+    L += R.defs + R.buses + out
+    for w in R.warn:
+        sys.stderr.write("uml2tikz: warning: %s\n" % w)
+    xmax = max([pos[i][0] + pos[i][2] / 2.0 for i in pos] + [0])
+    ytop = max([pos[i][1] + pos[i][3] / 2.0 for i in pos] + [0])
+    for k, (txt, tg) in enumerate(m.notes):
+        lines = wrap(txt, 26)
+        nw = max(len(x) for x in lines) * 1.8 + 8
+        L.append("\\umlnote[at={(%smm,%smm)},name=NT%d]{%s}" % (
+            num(xmax + 12 + nw / 2.0), num(ytop - 6 - 18 * k), k + 1,
+            "\\\\ ".join(esc(x) for x in lines)))
+        for t in tg:
+            L.append("\\draw[uml link] (NT%d) -- (%s);" % (k + 1, names[t]))
+    L.append("\\end{tikzpicture}")
+    return "\n".join(L) + "\n"
+
+
+def convert(path, diagram=None):
+    m = build(parse_file(path), diagram)
+    for w in m.warn:
+        sys.stderr.write("uml2tikz: warning: %s\n" % w)
+    return write(m)
+
+
+def main(argv):
+    if len(argv) < 2 or argv[1] in ("-h", "--help"):
+        print("usage: uml2tikz.py3 model.xmi [-o out.tex] [--diagram NAME]")
+        return 0
+    out, dg, i = None, None, 2
+    while i < len(argv):
+        if argv[i] == "-o":
+            out, i = argv[i + 1], i + 2
+        elif argv[i] == "--diagram":
+            dg, i = argv[i + 1], i + 2
+        else:
+            i += 1
+    txt = convert(argv[1], dg)
+    if out:
+        with open(out, "w", encoding="utf-8", newline="\n") as f:
+            f.write(txt)
+    else:
+        sys.stdout.buffer.write(txt.encode("utf-8"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
+%    \end{umlcode}
+% \iffalse
+%</converter>
+% \fi
+% \subsection{Macros of the manual (\texttt{umlmagic-doc.sty})}
+%
+% These macros are used only to typeset this manual. The \textsf{listings} styles colour the
+% code of the chunks; \texttt{umlcode} is the environment of every chunk of \texttt{umlmagic.dtx};
+% \cs{umlexample} shows a generated picture followed by its code, and \cs{lnsym} draws a line
+% style for the tables.
+% \iffalse
+%<*docaux>
+% \fi
+%    \begin{umlcode}[style=umltex]
+% umlmagic-doc.sty -- macros used only by the umlmagic manual
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{umlmagic-doc}[2026/12/17 macros of the umlmagic manual]
+\RequirePackage{listings,xcolor}
+\lstdefinestyle{umlbase}{basicstyle=\ttfamily\scriptsize, columns=fullflexible,
+  keepspaces=true, breaklines=true, breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{red}{$\hookrightarrow$}\space},
+  frame=leftline, framerule=0.6pt, rulecolor=\color{gray!40}, xleftmargin=1.2em,
+  showstringspaces=false, upquote=true, extendedchars=true, tabsize=4,
+  keywordstyle=\bfseries\color{blue!55!black},
+  commentstyle=\itshape\color{green!35!black},
+  stringstyle=\color{red!55!black},
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+           {â}{{\^a}}1 {ê}{{\^e}}1 {ô}{{\^o}}1 {ã}{{\~a}}1 {õ}{{\~o}}1
+           {ç}{{\c c}}1 {à}{{\`a}}1 {ü}{{\"u}}1}
+\lstdefinestyle{umltex}{style=umlbase, language=[LaTeX]TeX, alsoletter={@},
+  texcsstyle=*\color{blue!55!black}}
+\lstdefinestyle{umllua}{style=umlbase, language={[5.3]Lua}}
+\lstdefinestyle{umlpy}{style=umlbase, language=Python}
+\lstdefinestyle{umlxml}{style=umlbase, language=XML}
+\lstdefinestyle{umlplain}{style=umlbase}
+\lstdefinestyle{umlexample}{style=umltex, frame=single, framerule=0.4pt, xleftmargin=0pt}
+\lstnewenvironment{umlcode}[1][]{\lstset{style=umltex,#1}}{}
+\newcommand\umlexample[2]{\par\medskip\noindent\textbf{#2}\par\nopagebreak
+  \begin{center}\umlfit{\catcode`\%=14\relax\input{umlmagic-ex-#1.tex}}\end{center}\nopagebreak
+  \lstinputlisting[style=umlexample]{umlmagic-ex-#1.tex}}
+\newcommand\lnsym[1]{\tikz[baseline=-0.6ex,uml diagram]\draw[#1] (0,0) -- (1.9,0);}
+\def\MacroFont{\fontencoding\encodingdefault\fontfamily\ttdefault
+  \fontseries\mddefault\fontshape\updefault\scriptsize}
+\renewcommand*\l@subsection{\@dottedtocline{2}{1.5em}{2.9em}}
+%    \end{umlcode}
+% \iffalse
+%</docaux>
+% \fi
+% \subsection{Bibliography (\texttt{umlmagic.bib})}
+% \iffalse
+%<*bib>
+% \fi
+%    \begin{umlcode}[style=umlplain]
+@manual{omguml,
+  author = {{Object Management Group}},
+  title = {{OMG} Unified Modeling Language ({OMG UML}), Version 2.5.1},
+  year = {2017},
+  month = dec,
+  note = {formal/17-12-05},
+  url = {https://www.omg.org/spec/UML/2.5.1/PDF}
+}
+@manual{omgxmi,
+  author = {{Object Management Group}},
+  title = {{XML} Metadata Interchange ({XMI}) Specification, Version 2.5.1},
+  year = {2015},
+  note = {formal/15-06-07},
+  url = {https://www.omg.org/spec/XMI/2.5.1}
+}
+@manual{pgf,
+  author = {Till Tantau},
+  title = {The {TikZ} and {PGF} Packages: Manual for Version 3.1},
+  year = {2023},
+  url = {https://www.ctan.org/pkg/pgf}
+}
+@manual{doc,
+  author = {Frank Mittelbach},
+  title = {The \textsf{doc} and \textsf{shortvrb} Packages},
+  year = {2021},
+  url = {https://www.ctan.org/pkg/doc}
+}
+%    \end{umlcode}
+% \iffalse
+%</bib>
+% \fi
+% \subsection{Build files}
+%
+% The classic installation file, the repository summary, the Overleaf entry points and the
+% build scripts are generated too, so the repository has a single source.
+% \subsubsection{\texttt{umlmagic.ins}}
+% \iffalse
+%<*ins>
+% \fi
+%    \begin{umlcode}[style=umltex]
+%% umlmagic.ins -- classic installation: latex umlmagic.ins (or lualatex; not plain tex)
+\input docstrip.tex
+\keepsilent
+\askforoverwritefalse
+\preamble
+
+umlmagic -- UML 2.5.1 diagrams with TikZ
+Copyright (C) 2026 Geraldo Xexéo <xexeo@ufrj.br>
+Distributed under the LaTeX Project Public License, version 1.3c or later.
+GENERATED FILE: do not edit; change umlmagic.dtx instead.
+
+\endpreamble
+\generate{\file{umlmagic-quickref.tex}{\from{umlmagic.dtx}{quickref}}}
+\nopreamble\nopostamble
+\generate{\file{umlmagic.sty}{\from{umlmagic.dtx}{package}}
+          \file{tikzlibraryumlmagic.code.tex}{\from{umlmagic.dtx}{library}}
+          \file{umlmagic.lua}{\from{umlmagic.dtx}{lua}}
+          \file{uml2tikz.py3}{\from{umlmagic.dtx}{converter}}
+          \file{umlmagic.bib}{\from{umlmagic.dtx}{bib}}}
+\endbatchfile
+%    \end{umlcode}
+% \iffalse
+%</ins>
+% \fi
+% \subsubsection{\texttt{README-ctan.md}}
+% \iffalse
+%<*readme>
+% \fi
+%    \begin{umlcode}[style=umlplain]
+# umlmagic - UML 2.5.1 diagrams with TikZ
+
+LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
+defined once, in a shared core, and every diagram type reuses it. Version 0.1.0 is the
+class diagram (with the examples of the OMG specification, the Jacobson stereotypes
+boundary, control and entity, and use case notation); every new diagram type is a new
+minor version, and the complete UML is 1.0.0. Next: use case, sequence and state machine.
+
+Web site: https://xexeo.github.io/uml-magic/
+
+Everything is in `umlmagic.dtx`, written as a literate program: package, TikZ library,
+manual, examples, quick reference, bibliography, the XMI readers `umlmagic.lua` and
+`uml2tikz.py3`, `main.tex` and `makedist.ps1`. Nothing else is a source.
+
+## Compiling
+
+    latexmk -lualatex umlmagic.dtx     # manual (MiKTeX or TeX Live)
+    .\\makedist.ps1                     # manual, quick reference and dist\\
+
+or `lualatex umlmagic.dtx`, `bibtex umlmagic`, `lualatex umlmagic.dtx` (twice). On
+Overleaf the main document is `main.tex` with the LuaLaTeX compiler.
+
+## Surface syntax
+
+    \begin{umldiagram}[LR,colors]
+      \Class{Order}{Order}{\umlpri\ date : Date}{\umlpub\ total() : Real}
+      \Class{Line}{OrderLine}{\umlpub\ quantity : Integer}{}
+      \relate[role 2=lines,mult 2={1..*}]{Order -> Line}
+    \end{umldiagram}
+
+The short commands exist only inside `umldiagram` (or `tikzpicture[uml dsl]`), so they never
+clash with other packages. Raw TikZ still works inside.
+
+## Using
+
+    \usepackage[colors]{umlmagic}
+    \begin{tikzpicture}[uml diagram]
+    \umlclass[at={(0,0)},name=A]{Order}{\umlpri\ date : Date}{\umlpub\ total() : Real}
+    \umlclass[at={(5,0)},name=B]{Customer}{}{}
+    \umlassoc{A.east}{B.west}{}{*}{customer}{1}{}
+    \end{tikzpicture}
+
+## Models from UML tools (XMI)
+
+With LuaLaTeX, no shell escape:
+
+    \includeuml[max width=\linewidth]{model.xmi}
+
+With another engine, write the cache first (`texlua` comes with MiKTeX and TeX Live):
+
+    texlua umlmagic.lua model.xmi --cache
+    python uml2tikz.py3 model.xmi -o model.umlcache.tex     # same output
+
+License: LPPL 1.3c. Author: Geraldo Xexeo (PESC/COPPE/UFRJ).
+
+## Declaration of AI use
+
+AI model: Claude Sonnet 5.5 (claude-sonnet-5-5), through Claude Code. Date: 2026-12-17.
+Human author responsible: Geraldo Xexeo. Review by the human author: pending.
+%    \end{umlcode}
+% \iffalse
+%</readme>
+% \fi
+% \subsubsection{\texttt{quickref.tex}, \texttt{main.tex} and \texttt{makedist.ps1}}
+%
+% Overleaf can only choose files of the project as main document, and
+% \texttt{umlmagic-quickref.tex} exists only after a compilation. The small \texttt{quickref.tex}
+% extracts the package, the library and the quick reference and typesets the sheet; \texttt{main.tex}
+% typesets the manual.
+% \iffalse
+%<*overleafqr>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\begingroup
+\input docstrip.tex
+\keepsilent
+\askforoverwritefalse
+\nopreamble\nopostamble
+\generate{\file{umlmagic.sty}{\from{umlmagic.dtx}{package}}
+          \file{tikzlibraryumlmagic.code.tex}{\from{umlmagic.dtx}{library}}
+          \file{umlmagic-quickref.tex}{\from{umlmagic.dtx}{quickref}}}
+\endgroup
+\input{umlmagic-quickref.tex}
+%    \end{umlcode}
+% \iffalse
+%</overleafqr>
+% \fi
+% \iffalse
+%<*main>
+% \fi
+%    \begin{umlcode}[style=umlplain]
+\input{umlmagic.dtx}
+%    \end{umlcode}
+% \iffalse
+%</main>
+% \fi
+% \iffalse
+%<*makedist>
+% \fi
+%    \begin{umlcode}[style=umlplain]
+# Builds the manual and the quick reference and collects the files in dist\
+$ErrorActionPreference = 'Stop'
+lualatex umlmagic.dtx
+bibtex umlmagic
+lualatex umlmagic.dtx
+lualatex umlmagic.dtx
+lualatex umlmagic-quickref.tex
+New-Item -ItemType Directory -Force dist | Out-Null
+Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3, umlmagic.pdf, umlmagic-quickref.pdf dist
+%    \end{umlcode}
+% \iffalse
+%</makedist>
+% \fi
+% \subsection{The quick reference}
+%
+% One landscape page with the commands and the symbols, typeset from the same macros.
+% \iffalse
+%<*quickref>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\documentclass[a4paper,landscape,9pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.4cm]{geometry}
+\usepackage[colors]{umlmagic}
+\usepackage{multicol,booktabs,array}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcommand\lnsym[1]{\tikz[baseline=-0.6ex,uml diagram]\draw[#1] (0,0) -- (1.9,0);}
+\newcommand\cs[1]{\texttt{\textbackslash#1}}
+\begin{document}
+{\Large\textbf{umlmagic} \hfill quick reference \quad (class diagram, phase 1)}\par\medskip
+\begin{multicols}{2}\small\raggedright\sloppy
+\textbf{Classifiers} \texttt{[keys]\{name\}\{attributes\}\{operations\}}\par
+\cs{umlclass} \cs{umlabstractclass} \cs{umlactiveclass} \cs{umlinterface} \cs{umldatatype}
+\cs{umlenumeration} \cs{umlinstance} \cs{umlstereoclass} \cs{umlpackage} \cs{umlnote}
+\cs{umlprimitive} \cs{umlassocdiamond} \cs{umlqualifier}\par\smallskip
+\textbf{Relations} \texttt{[style]\{from\}\{to\}\ldots}\par
+\cs{umlassoc}\texttt{\{from\}\{to\}\{role\}\{mult\}\{role\}\{mult\}\{name\}}\par
+\cs{umldep}\texttt{\{from\}\{to\}\{stereotype\}}\par
+\cs{umlgenset}\texttt{\{parent\}\{children\}\{constraint\}}\par
+\cs{umlgen} \cs{umlreal} \cs{umlrel} \cs{umlassocclass}\par\smallskip
+\textbf{Features}\par\cs{umlpub} \cs{umlpri} \cs{umlpro} \cs{umlpkg} \cs{umlstatic} \cs{umlabs} \cs{umlhead}\par\smallskip
+\textbf{Keys} \texttt{at, name, template, active, hide attributes, hide operations, show empty, route, mid, uml vertical, uml start shift, uml end shift, merge tip}\par\smallskip
+\textbf{Settings} \cs{umlset}\texttt{\{colors, font, label font, line width\}}\par\smallskip
+\textbf{Models} \cs{includeuml}\texttt{[diagram, width, max width, scale]\{model.xmi\}}\par
+\texttt{texlua umlmagic.lua model.xmi -{}-cache}\par
+\texttt{python uml2tikz.py3 model.xmi -o out.tex}\par
+\columnbreak
+\textbf{Symbols}\par\smallskip
+\begin{tabular}{@{}ll@{}}
+\lnsym{uml generalization} & generalization (triangle at the general)\\
+\lnsym{uml realization} & realization\\
+\lnsym{uml dependency} & dependency (stereotype on the line)\\
+\lnsym{uml association} & association\\
+\lnsym{uml directed association} & navigable end\\
+\lnsym{uml nonnavigable} & non-navigable end\\
+\lnsym{uml aggregation} & shared aggregation\\
+\lnsym{uml composition} & composite aggregation\\
+\lnsym{uml owned end} & end owned by the classifier\\
+\lnsym{uml link} & note, constraint, association class\\
+\end{tabular}
+\end{multicols}
+\vfill
+{\scriptsize Declaration of AI use: written by Claude Sonnet 5.5 (claude-sonnet-5-5), through Claude Code, on 2026-12-18;
+human author responsible: Geraldo Xex\'eo; review by the author pending.}
+\end{document}
+%    \end{umlcode}
+% \iffalse
+%</quickref>
+% \fi
+% \Finale
+\endinput

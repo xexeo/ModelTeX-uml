@@ -1,2 +1,59 @@
-# uml-magic
-uml-magic
+# umlmagic - UML 2.5.1 diagrams with TikZ
+
+LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
+defined once, in a shared core, and every diagram type reuses it. Version 0.1.0 is the
+class diagram (with the examples of the OMG specification, the Jacobson stereotypes
+boundary, control and entity, and use case notation); every new diagram type is a new
+minor version, and the complete UML is 1.0.0. Next: use case, sequence and state machine.
+
+Web site: https://xexeo.github.io/uml-magic/
+
+Everything is in `umlmagic.dtx`, written as a literate program: package, TikZ library,
+manual, examples, quick reference, bibliography, the XMI readers `umlmagic.lua` and
+`uml2tikz.py3`, `main.tex` and `makedist.ps1`. Nothing else is a source.
+
+## Compiling
+
+    latexmk -lualatex umlmagic.dtx     # manual (MiKTeX or TeX Live)
+    .\\makedist.ps1                     # manual, quick reference and dist\\
+
+or `lualatex umlmagic.dtx`, `bibtex umlmagic`, `lualatex umlmagic.dtx` (twice). On
+Overleaf the main document is `main.tex` with the LuaLaTeX compiler.
+
+## Surface syntax
+
+    \begin{umldiagram}[LR,colors]
+      \Class{Order}{Order}{\umlpri\ date : Date}{\umlpub\ total() : Real}
+      \Class{Line}{OrderLine}{\umlpub\ quantity : Integer}{}
+      \relate[role 2=lines,mult 2={1..*}]{Order -> Line}
+    \end{umldiagram}
+
+The short commands exist only inside `umldiagram` (or `tikzpicture[uml dsl]`), so they never
+clash with other packages. Raw TikZ still works inside.
+
+## Using
+
+    \usepackage[colors]{umlmagic}
+    \begin{tikzpicture}[uml diagram]
+    \umlclass[at={(0,0)},name=A]{Order}{\umlpri\ date : Date}{\umlpub\ total() : Real}
+    \umlclass[at={(5,0)},name=B]{Customer}{}{}
+    \umlassoc{A.east}{B.west}{}{*}{customer}{1}{}
+    \end{tikzpicture}
+
+## Models from UML tools (XMI)
+
+With LuaLaTeX, no shell escape:
+
+    \includeuml[max width=\linewidth]{model.xmi}
+
+With another engine, write the cache first (`texlua` comes with MiKTeX and TeX Live):
+
+    texlua umlmagic.lua model.xmi --cache
+    python uml2tikz.py3 model.xmi -o model.umlcache.tex     # same output
+
+License: LPPL 1.3c. Author: Geraldo Xexeo (PESC/COPPE/UFRJ).
+
+## Declaration of AI use
+
+AI model: Claude Sonnet 5.5 (claude-sonnet-5-5), through Claude Code. Date: 2026-12-17.
+Human author responsible: Geraldo Xexeo. Review by the human author: pending.
