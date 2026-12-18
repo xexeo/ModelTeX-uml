@@ -36,7 +36,7 @@
 \definecolor{umlcolor-enumeration}{HTML}{FBE9C6}
 \definecolor{umlcolor-datatype}{HTML}{EDE3F6}
 \definecolor{umlcolor-instance}{HTML}{E4EEF2}
-\definecolor{umlcolor-note}{HTML}{FFF7B8}
+\definecolor{umlcolor-note}{HTML}{FFFFFF}
 \definecolor{umlcolor-package}{HTML}{F3E1E1}
 \definecolor{umlcolor-diamond}{HTML}{F1F1F1}
 \definecolor{umlcolor-actor}{HTML}{E4EEF2}
@@ -874,3 +874,306 @@
 \tikzset{uml dsl/.style={uml diagram,
   execute at begin picture={\umlmagic@dsl@haslastfalse\def\umlmagic@dsl@dir{right}%
     \umlmagic@dsl@activate}}}
+\umlsetkeyword{create}{create}
+\umlsetkeyword{destroy}{destroy}
+\newif\ifumlmagic@sq@act
+\newif\ifumlmagic@sq@deact
+\newif\ifumlmagic@sq@create
+\newif\ifumlmagic@sq@destroy
+\newif\ifumlmagic@sq@created
+\def\umlmagic@sq@get#1#2{\expandafter\let\expandafter#1\csname umlmagic@sq@#2\endcsname}
+\def\umlmagic@sq@set#1#2{\expandafter\edef\csname umlmagic@sq@#1\endcsname{#2}}
+\tikzset{uml lifeline/.style={uml line,dash pattern=on 4pt off 3pt}}
+\pgfqkeys{/umlmagic/sq/env}{
+  gap/.store in=\umlmagic@sq@gap,
+  step/.store in=\umlmagic@sq@step,
+  frame/.store in=\umlmagic@sq@frame,
+  colors/.code={\umlset{colors}},
+  nocolors/.code={\umlset{colors=false}},
+  fit/.code={\umlmagic@dsl@fittrue
+    \if\relax\detokenize{#1}\relax\else\def\umlmagic@dsl@fitwidth{#1}\fi},
+  fit/.default={},
+  max width/.code={\umlmagic@dsl@fittrue\def\umlmagic@dsl@fitwidth{#1}},
+  .unknown/.code={%
+    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
+    \ifx\pgfkeysnovalue#1\let\umlmagic@dsl@x\umlmagic@dsl@ukey
+    \else\edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}\fi
+    \umlmagic@dsl@push\umlmagic@dsl@tikzopts\umlmagic@dsl@x},
+}
+\pgfqkeys{/umlmagic/sq/node}{
+  actor/.code={\def\umlmagic@sq@shape{actor}\def\umlmagic@sq@h{1.9}},
+  boundary/.code={\def\umlmagic@sq@shape{boundary}\def\umlmagic@sq@h{1.5}},
+  control/.code={\def\umlmagic@sq@shape{control}\def\umlmagic@sq@h{1.5}},
+  entity/.code={\def\umlmagic@sq@shape{entity}\def\umlmagic@sq@h{1.5}},
+  created/.code={\umlmagic@sq@createdtrue},
+  gap/.store in=\umlmagic@sq@lgap,
+  color/.code={\edef\umlmagic@dsl@x{uml fill={#1}}\umlmagic@dsl@push\umlmagic@sq@nx\umlmagic@dsl@x},
+  .unknown/.code={%
+    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
+    \ifx\pgfkeysnovalue#1\let\umlmagic@dsl@x\umlmagic@dsl@ukey
+    \else\edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}\fi
+    \umlmagic@dsl@push\umlmagic@sq@nx\umlmagic@dsl@x},
+}
+\pgfqkeys{/umlmagic/sq/msg}{
+  activate/.code={\umlmagic@sq@acttrue},
+  deactivate/.code={\umlmagic@sq@deacttrue},
+  create/.code={\umlmagic@sq@createtrue},
+  destroy/.code={\umlmagic@sq@destroytrue},
+  color/.code={\edef\umlmagic@dsl@x{draw={#1}}\umlmagic@dsl@push\umlmagic@sq@extra\umlmagic@dsl@x},
+  .unknown/.code={%
+    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
+    \ifx\pgfkeysnovalue#1\let\umlmagic@dsl@x\umlmagic@dsl@ukey
+    \else\edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}\fi
+    \umlmagic@dsl@push\umlmagic@sq@extra\umlmagic@dsl@x},
+}
+\def\umlmagic@sq@head@box#1#2#3#4{%
+  \node[uml box,uml fillkind=class,fill=umlfill-class,minimum height=7mm,inner xsep=3mm,
+    anchor=\umlmagic@sq@anch,name={#1},at={(\umlmagic@sq@hx cm,#4 cm)},#2]{\umlmagic@font #3};}
+\def\umlmagic@sq@head@actor#1#2#3#4{%
+  \umlactor[anchor=\umlmagic@sq@anch,at={(\umlmagic@sq@hx cm,#4 cm)},#2]{#1}{#3}}
+\def\umlmagic@sq@head@boundary#1#2#3#4{%
+  \umlboundary[anchor=\umlmagic@sq@anch,at={(\umlmagic@sq@hx cm,#4 cm)},#2]{#1}{#3}}
+\def\umlmagic@sq@head@control#1#2#3#4{%
+  \umlcontrol[anchor=\umlmagic@sq@anch,at={(\umlmagic@sq@hx cm,#4 cm)},#2]{#1}{#3}}
+\def\umlmagic@sq@head@entity#1#2#3#4{%
+  \umlentity[anchor=\umlmagic@sq@anch,at={(\umlmagic@sq@hx cm,#4 cm)},#2]{#1}{#3}}
+\def\umlmagic@sq@head#1#2#3#4#5{%
+  \umlmagic@sq@get\umlmagic@sq@hx{x@#1}%
+  \csname umlmagic@sq@head@#2\endcsname{#1}{#3}{#4}{#5}}
+\def\umlmagic@sq@lifeline#1#2#3{%
+  \def\umlmagic@sq@shape{box}\def\umlmagic@sq@h{0.7}\def\umlmagic@sq@nx{}%
+  \umlmagic@sq@createdfalse\let\umlmagic@sq@lgap\umlmagic@sq@gap
+  \pgfqkeys{/umlmagic/sq/node}{#1}%
+  \ifx\umlmagic@sq@list\@empty
+    \def\umlmagic@sq@lx{0}%
+  \else
+    \pgfmathsetmacro\umlmagic@sq@lx{\umlmagic@sq@lx+\umlmagic@sq@lgap}%
+  \fi
+  \umlmagic@sq@set{x@#2}{\umlmagic@sq@lx}%
+  \umlmagic@sq@set{n@#2}{0}%
+  \def\umlmagic@sq@t{#2}\umlmagic@dsl@push\umlmagic@sq@list\umlmagic@sq@t
+  \ifumlmagic@sq@created
+    \expandafter\edef\csname umlmagic@sq@pend@#2\endcsname##1{%
+      \noexpand\umlmagic@sq@head{#2}{\umlmagic@sq@shape}{\unexpanded\expandafter{\umlmagic@sq@nx}}%
+      {\unexpanded{#3}}{##1}}%
+  \else
+    \def\umlmagic@sq@anch{north}%
+    \umlmagic@sq@head{#2}{\umlmagic@sq@shape}{\umlmagic@sq@nx}{#3}{0}%
+    \pgfmathsetmacro\umlmagic@sq@y{min(\umlmagic@sq@y,-(\umlmagic@sq@h+0.8))}%
+  \fi}
+\def\umlmagic@sq@bar#1#2#3#4{%
+  \pgfmathsetmacro\umlmagic@sq@bxa{#1+0.15*(#4-1)-0.15}%
+  \pgfmathsetmacro\umlmagic@sq@bxb{#1+0.15*(#4-1)+0.15}%
+  \draw[uml line,fill=white] (\umlmagic@sq@bxa cm,#2 cm) rectangle (\umlmagic@sq@bxb cm,#3 cm);}
+\def\umlmagic@sq@actstart#1#2{%
+  \umlmagic@sq@get\umlmagic@sq@n{n@#1}%
+  \edef\umlmagic@sq@n{\the\numexpr\umlmagic@sq@n+1\relax}%
+  \umlmagic@sq@set{n@#1}{\umlmagic@sq@n}%
+  \umlmagic@sq@set{as@#1@\umlmagic@sq@n}{#2}}
+\def\umlmagic@sq@actend#1#2{%
+  \umlmagic@sq@get\umlmagic@sq@n{n@#1}%
+  \ifnum\umlmagic@sq@n>0
+    \umlmagic@sq@get\umlmagic@sq@ys{as@#1@\umlmagic@sq@n}%
+    \umlmagic@sq@get\umlmagic@sq@xv{x@#1}%
+    \edef\umlmagic@sq@bars{\unexpanded\expandafter{\umlmagic@sq@bars}%
+      \noexpand\umlmagic@sq@bar{\umlmagic@sq@xv}{\umlmagic@sq@ys}{#2}{\umlmagic@sq@n}}%
+    \umlmagic@sq@set{n@#1}{\the\numexpr\umlmagic@sq@n-1\relax}%
+  \fi}
+\def\umlmagic@sq@edge#1#2{%
+  \umlmagic@sq@get\umlmagic@sq@n{n@#1}\umlmagic@sq@get\umlmagic@sq@e{x@#1}%
+  \ifnum\umlmagic@sq@n>0
+    \ifnum#2>0 \pgfmathsetmacro\umlmagic@sq@e{\umlmagic@sq@e+0.15*\umlmagic@sq@n}%
+    \else \pgfmathsetmacro\umlmagic@sq@e{\umlmagic@sq@e-0.15}\fi
+  \fi}
+\def\umlmagic@sq@parse#1 #2 #3\relax{\def\umlmagic@sq@from{#1}\def\umlmagic@sq@o{#2}\def\umlmagic@sq@to{#3}}
+\def\umlmagic@sq@o@sync{->}
+\def\umlmagic@sq@o@async{->>}
+\def\umlmagic@sq@run#1{\umlmagic@sq@cmd #1}
+\def\umlmagic@sq@advance#1{\pgfmathsetmacro\umlmagic@sq@y{\umlmagic@sq@y-(#1)}}
+\def\umlmagic@sq@message#1#2#3{%
+  \umlmagic@sq@actfalse\umlmagic@sq@deactfalse\umlmagic@sq@createfalse\umlmagic@sq@destroyfalse
+  \def\umlmagic@sq@extra{}%
+  \pgfqkeys{/umlmagic/sq/msg}{#1}%
+  \umlmagic@sq@parse#2\relax
+  \ifx\umlmagic@sq@o\umlmagic@sq@o@sync\def\umlmagic@sq@sty{arrows={-uml filled triangle}}\else
+  \ifx\umlmagic@sq@o\umlmagic@sq@o@async\def\umlmagic@sq@sty{arrows={-uml open}}\else
+    \def\umlmagic@sq@sty{arrows={-uml open},dashed}\fi\fi
+  \edef\umlmagic@sq@cmd{\noexpand\draw[uml line,\umlmagic@sq@sty
+    \ifx\umlmagic@sq@extra\@empty\else,\unexpanded\expandafter{\umlmagic@sq@extra}\fi]}%
+  \umlmagic@sq@get\umlmagic@sq@xa{x@\umlmagic@sq@from}%
+  \umlmagic@sq@get\umlmagic@sq@xb{x@\umlmagic@sq@to}%
+  \ifumlmagic@sq@create
+    \def\umlmagic@sq@anch{center}%
+    \csname umlmagic@sq@pend@\umlmagic@sq@to\endcsname{\umlmagic@sq@y}%
+  \fi
+  \ifx\umlmagic@sq@from\umlmagic@sq@to
+    \umlmagic@sq@edge{\umlmagic@sq@from}{1}\let\umlmagic@sq@sx\umlmagic@sq@e
+    \pgfmathsetmacro\umlmagic@sq@yb{\umlmagic@sq@y-0.5}%
+    \ifumlmagic@sq@act\umlmagic@sq@actstart{\umlmagic@sq@to}{\umlmagic@sq@yb}\fi
+    \umlmagic@sq@edge{\umlmagic@sq@to}{1}\let\umlmagic@sq@ex\umlmagic@sq@e
+    \pgfmathsetmacro\umlmagic@sq@xc{\umlmagic@sq@sx+0.9}%
+    \pgfmathsetmacro\umlmagic@sq@yl{\umlmagic@sq@y-0.25}%
+    \edef\umlmagic@sq@path{(\umlmagic@sq@sx cm,\umlmagic@sq@y cm) -- (\umlmagic@sq@xc cm,\umlmagic@sq@y cm)
+      -- (\umlmagic@sq@xc cm,\umlmagic@sq@yb cm) -- (\umlmagic@sq@ex cm,\umlmagic@sq@yb cm);}%
+    \expandafter\umlmagic@sq@run\expandafter{\umlmagic@sq@path}%
+    \node[uml label,anchor=west] at (\umlmagic@sq@xc cm,\umlmagic@sq@yl cm){#3};
+    \ifumlmagic@sq@deact\umlmagic@sq@actend{\umlmagic@sq@from}{\umlmagic@sq@yb}\fi
+    \pgfmathsetmacro\umlmagic@sq@adv{max(\umlmagic@sq@step,1.1)}%
+  \else
+    \pgfmathtruncatemacro\umlmagic@sq@d{(\umlmagic@sq@xb>\umlmagic@sq@xa)?1:-1}%
+    \umlmagic@sq@edge{\umlmagic@sq@from}{\umlmagic@sq@d}\let\umlmagic@sq@sx\umlmagic@sq@e
+    \ifumlmagic@sq@act\umlmagic@sq@actstart{\umlmagic@sq@to}{\umlmagic@sq@y}\fi
+    \ifumlmagic@sq@create
+      \ifnum\umlmagic@sq@d>0 \def\umlmagic@sq@ea{(\umlmagic@sq@to.west)}\else\def\umlmagic@sq@ea{(\umlmagic@sq@to.east)}\fi
+    \else
+      \pgfmathtruncatemacro\umlmagic@sq@nd{-\umlmagic@sq@d}%
+      \umlmagic@sq@edge{\umlmagic@sq@to}{\umlmagic@sq@nd}%
+      \edef\umlmagic@sq@ea{(\umlmagic@sq@e cm,\umlmagic@sq@y cm)}%
+    \fi
+    \edef\umlmagic@sq@path{(\umlmagic@sq@sx cm,\umlmagic@sq@y cm) -- node[uml label,midway,above]{\unexpanded{#3}}
+      \umlmagic@sq@ea;}%
+    \expandafter\umlmagic@sq@run\expandafter{\umlmagic@sq@path}%
+    \ifumlmagic@sq@deact\umlmagic@sq@actend{\umlmagic@sq@from}{\umlmagic@sq@y}\fi
+    \ifumlmagic@sq@destroy\umlmagic@sq@destroy{\umlmagic@sq@to}\fi
+    \pgfmathsetmacro\umlmagic@sq@adv{\umlmagic@sq@step}%
+    \ifumlmagic@sq@create\pgfmathsetmacro\umlmagic@sq@adv{\umlmagic@sq@step+0.2}\fi
+  \fi
+  \umlmagic@sq@advance{\umlmagic@sq@adv}}
+\def\umlmagic@sq@destroy#1{%
+  \umlmagic@sq@get\umlmagic@sq@xv{x@#1}%
+  \draw[uml line,line width=1pt] ([shift={(-2.2mm,-2.2mm)}]\umlmagic@sq@xv cm,\umlmagic@sq@y cm)
+      -- ([shift={(2.2mm,2.2mm)}]\umlmagic@sq@xv cm,\umlmagic@sq@y cm)
+    ([shift={(-2.2mm,2.2mm)}]\umlmagic@sq@xv cm,\umlmagic@sq@y cm)
+      -- ([shift={(2.2mm,-2.2mm)}]\umlmagic@sq@xv cm,\umlmagic@sq@y cm);
+  \umlmagic@sq@set{end@#1}{\umlmagic@sq@y}}
+\def\umlmagic@sq@fd{0}
+\def\umlmagic@sq@pentagon#1#2#3{%
+  \node[uml box,anchor=north west,inner xsep=2mm,inner ysep=1mm,fill=white,name=umlmagic@sq@pg]
+    at (#1 cm,#2 cm){\umlmagic@font\bfseries #3};
+  \path[fill=white,draw=white,line width=0.9pt] (umlmagic@sq@pg.south east) -- ++(-2.2mm,0)
+    -- ++(2.2mm,2.2mm) -- cycle;
+  \draw[uml line] ([xshift=-2.2mm]umlmagic@sq@pg.south east) -- ([yshift=2.2mm]umlmagic@sq@pg.south east);}
+\def\umlmagic@sq@guard#1{%
+  \umlmagic@isempty{#1}\else
+    \node[uml label,anchor=north west] at ([xshift=1.5mm,yshift=-0.8mm]umlmagic@sq@pg.north east){[#1]};%
+  \fi}
+\def\umlmagic@sq@fraghead#1#2#3#4{\umlmagic@sq@pentagon{#1}{#2}{#3}\umlmagic@sq@guard{#4}}
+\def\umlmagic@sq@span#1{%
+  \def\umlmagic@sq@mn{1000}\def\umlmagic@sq@mx{-1000}%
+  \@for\umlmagic@sq@id:=#1\do{%
+    \umlmagic@sq@get\umlmagic@sq@xv{x@\umlmagic@sq@id}%
+    \pgfmathsetmacro\umlmagic@sq@mn{min(\umlmagic@sq@mn,\umlmagic@sq@xv)}%
+    \pgfmathsetmacro\umlmagic@sq@mx{max(\umlmagic@sq@mx,\umlmagic@sq@xv)}}}
+\def\umlmagic@sq@fragment#1#2#3#4{%
+  \edef\umlmagic@sq@fd{\the\numexpr\umlmagic@sq@fd+1\relax}%
+  \umlmagic@sq@span{#3}%
+  \pgfmathsetmacro\umlmagic@sq@m{max(1.0-0.18*\umlmagic@sq@fd,0.2)}%
+  \pgfmathsetmacro\umlmagic@sq@a{\umlmagic@sq@mn-\umlmagic@sq@m}%
+  \pgfmathsetmacro\umlmagic@sq@b{\umlmagic@sq@mx+\umlmagic@sq@m}%
+  \pgfmathsetmacro\umlmagic@sq@t{\umlmagic@sq@y+0.55}%
+  \umlmagic@sq@set{f@x0@\umlmagic@sq@fd}{\umlmagic@sq@a}%
+  \umlmagic@sq@set{f@x1@\umlmagic@sq@fd}{\umlmagic@sq@b}%
+  \umlmagic@sq@set{f@top@\umlmagic@sq@fd}{\umlmagic@sq@t}%
+  \umlmagic@sq@set{f@opts@\umlmagic@sq@fd}{\unexpanded{#1}}%
+  \edef\umlmagic@sq@bars{\unexpanded\expandafter{\umlmagic@sq@bars}%
+    \noexpand\umlmagic@sq@fraghead{\umlmagic@sq@a}{\umlmagic@sq@t}{\unexpanded{#2}}{\unexpanded{#4}}}%
+  \umlmagic@sq@advance{0.6}}
+\def\umlmagic@sq@operand#1{%
+  \umlmagic@sq@get\umlmagic@sq@a{f@x0@\umlmagic@sq@fd}\umlmagic@sq@get\umlmagic@sq@b{f@x1@\umlmagic@sq@fd}%
+  \pgfmathsetmacro\umlmagic@sq@ys{\umlmagic@sq@y+\umlmagic@sq@step-0.4}%
+  \draw[uml line,dashed] (\umlmagic@sq@a cm,\umlmagic@sq@ys cm) -- (\umlmagic@sq@b cm,\umlmagic@sq@ys cm);
+  \node[uml label,anchor=north west] at ([xshift=1.5mm]\umlmagic@sq@a cm,\umlmagic@sq@ys cm){[#1]};
+  \umlmagic@sq@advance{0.35}}
+\def\umlmagic@sq@endfragment{%
+  \umlmagic@sq@get\umlmagic@sq@a{f@x0@\umlmagic@sq@fd}\umlmagic@sq@get\umlmagic@sq@b{f@x1@\umlmagic@sq@fd}%
+  \umlmagic@sq@get\umlmagic@sq@t{f@top@\umlmagic@sq@fd}\umlmagic@sq@get\umlmagic@sq@fo{f@opts@\umlmagic@sq@fd}%
+  \pgfmathsetmacro\umlmagic@sq@bt{\umlmagic@sq@y+\umlmagic@sq@step-0.4}%
+  \edef\umlmagic@sq@path{(\umlmagic@sq@a cm,\umlmagic@sq@t cm) rectangle (\umlmagic@sq@b cm,\umlmagic@sq@bt cm);}%
+  \edef\umlmagic@sq@cmd{\noexpand\draw[uml line\ifx\umlmagic@sq@fo\@empty\else,\unexpanded\expandafter{\umlmagic@sq@fo}\fi]}%
+  \expandafter\umlmagic@sq@run\expandafter{\umlmagic@sq@path}%
+  \edef\umlmagic@sq@fd{\the\numexpr\umlmagic@sq@fd-1\relax}%
+  \umlmagic@sq@advance{0.3}}
+\def\umlmagic@sq@usedraw#1#2#3#4#5#6#7{%
+  \draw[uml line,fill=white] (#1 cm,#2 cm) rectangle (#3 cm,#4 cm);
+  \umlmagic@sq@pentagon{#1}{#2}{ref}%
+  \node[uml label,font=\umlmagic@font] at (#5 cm,#6 cm){#7};}
+\def\umlmagic@sq@use#1#2{%
+  \umlmagic@sq@span{#1}%
+  \pgfmathsetmacro\umlmagic@sq@a{\umlmagic@sq@mn-0.8}\pgfmathsetmacro\umlmagic@sq@b{\umlmagic@sq@mx+0.8}%
+  \pgfmathsetmacro\umlmagic@sq@t{\umlmagic@sq@y+0.3}\pgfmathsetmacro\umlmagic@sq@bt{\umlmagic@sq@y-0.5}%
+  \pgfmathsetmacro\umlmagic@sq@xc{(\umlmagic@sq@a+\umlmagic@sq@b)/2}\pgfmathsetmacro\umlmagic@sq@yl{\umlmagic@sq@y-0.15}%
+  \edef\umlmagic@sq@bars{\unexpanded\expandafter{\umlmagic@sq@bars}%
+    \noexpand\umlmagic@sq@usedraw{\umlmagic@sq@a}{\umlmagic@sq@t}{\umlmagic@sq@b}{\umlmagic@sq@bt}%
+      {\umlmagic@sq@xc}{\umlmagic@sq@yl}{\unexpanded{#2}}}%
+  \umlmagic@sq@advance{1.1}}
+\def\umlmagic@sq@statedraw#1#2#3{%
+  \node[uml box,rounded corners=3mm,fill=white,inner xsep=2.5mm,inner ysep=1.2mm]
+    at (#1 cm,#2 cm){\umlmagic@font #3};}
+\def\umlmagic@sq@state#1#2{%
+  \umlmagic@sq@get\umlmagic@sq@xv{x@#1}%
+  \edef\umlmagic@sq@bars{\unexpanded\expandafter{\umlmagic@sq@bars}%
+    \noexpand\umlmagic@sq@statedraw{\umlmagic@sq@xv}{\umlmagic@sq@y}{\unexpanded{#2}}}%
+  \umlmagic@sq@advance{\umlmagic@sq@step}}
+\def\umlmagic@sq@comment#1#2#3{%
+  \umlmagic@sq@get\umlmagic@sq@xv{x@#2}%
+  \pgfmathsetmacro\umlmagic@sq@xc{\umlmagic@sq@xv+0.6}%
+  \umlnote[#1,name=umlmagic@sq@cn,anchor=west,at={(\umlmagic@sq@xc cm,\umlmagic@sq@y cm)}]{#3}%
+  \draw[uml link] (\umlmagic@sq@xv cm,\umlmagic@sq@y cm) -- (umlmagic@sq@cn.west);
+  \umlmagic@sq@advance{1.0}}
+\def\umlmagic@sq@finish{%
+  \pgfmathsetmacro\umlmagic@sq@ye{\umlmagic@sq@y+\umlmagic@sq@step-0.5}%
+  \@for\umlmagic@sq@id:=\umlmagic@sq@list\do{%
+    \@ifundefined{umlmagic@sq@end@\umlmagic@sq@id}%
+      {\let\umlmagic@sq@t\umlmagic@sq@ye}%
+      {\umlmagic@sq@get\umlmagic@sq@t{end@\umlmagic@sq@id}}%
+    \umlmagic@sq@get\umlmagic@sq@xv{x@\umlmagic@sq@id}%
+    \draw[uml lifeline] (\umlmagic@sq@id.south) -- (\umlmagic@sq@xv cm,\umlmagic@sq@t cm);}%
+  \umlmagic@sq@bars
+  \ifx\umlmagic@sq@frame\@empty\else
+    \pgfmathsetmacro\umlmagic@sq@b{\umlmagic@sq@lx+1.2}%
+    \pgfmathsetmacro\umlmagic@sq@bt{\umlmagic@sq@ye-0.3}%
+    \draw[uml line] (-1.2cm,0.8cm) rectangle (\umlmagic@sq@b cm,\umlmagic@sq@bt cm);
+    \umlmagic@sq@pentagon{-1.2}{0.8}{sd\ \umlmagic@sq@frame}%
+  \fi}
+\def\umlmagic@sq@activate{%
+  \DeclareDocumentCommand\Lifeline{O{} m m}{\umlmagic@sq@lifeline{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Message{O{} m m}{\umlmagic@sq@message{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Activate{m}{%
+    \pgfmathsetmacro\umlmagic@sq@t{\umlmagic@sq@y+\umlmagic@sq@step}\umlmagic@sq@actstart{##1}{\umlmagic@sq@t}}%
+  \DeclareDocumentCommand\Deactivate{m}{%
+    \pgfmathsetmacro\umlmagic@sq@t{\umlmagic@sq@y+\umlmagic@sq@step}\umlmagic@sq@actend{##1}{\umlmagic@sq@t}}%
+  \DeclareDocumentCommand\Destroy{m}{\umlmagic@sq@destroy{##1}\umlmagic@sq@advance{\umlmagic@sq@step}}%
+  \DeclareDocumentCommand\Comment{O{} m m}{\umlmagic@sq@comment{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\StateInvariant{m m}{\umlmagic@sq@state{##1}{##2}}%
+  \DeclareDocumentCommand\InteractionUse{m m}{\umlmagic@sq@use{##1}{##2}}%
+  \DeclareDocumentCommand\CombinedFragment{O{} m m m}{\umlmagic@sq@fragment{##1}{##2}{##3}{##4}}%
+  \DeclareDocumentCommand\InteractionOperand{m}{\umlmagic@sq@operand{##1}}%
+  \DeclareDocumentCommand\EndCombinedFragment{}{\umlmagic@sq@endfragment}%
+  \DeclareDocumentCommand\Gap{m}{\umlmagic@sq@advance{##1}}%
+}
+\NewDocumentEnvironment{umlsequence}{O{}}
+  {%
+    \begingroup
+    \umlmagic@dsl@fitfalse
+    \def\umlmagic@dsl@fitwidth{\linewidth}\def\umlmagic@dsl@tikzopts{}%
+    \def\umlmagic@sq@gap{3.4}\def\umlmagic@sq@step{0.9}\def\umlmagic@sq@frame{}%
+    \def\umlmagic@sq@list{}\def\umlmagic@sq@bars{}\def\umlmagic@sq@y{0}\def\umlmagic@sq@lx{0}%
+    \def\umlmagic@sq@fd{0}%
+    \pgfqkeys{/umlmagic/sq/env}{#1}%
+    \ifumlmagic@dsl@fit\begin{lrbox}{\umlmagic@dsl@box}\fi
+    \edef\umlmagic@dsl@x{uml diagram
+      \ifx\umlmagic@dsl@tikzopts\@empty\else,\unexpanded\expandafter{\umlmagic@dsl@tikzopts}\fi}%
+    \expandafter\tikzpicture\expandafter[\umlmagic@dsl@x]%
+    \umlmagic@sq@activate
+  }
+  {%
+    \umlmagic@sq@finish
+    \endtikzpicture
+    \ifumlmagic@dsl@fit
+      \end{lrbox}%
+      \ifdim\wd\umlmagic@dsl@box>\umlmagic@dsl@fitwidth\relax
+        \resizebox{\umlmagic@dsl@fitwidth}{!}{\usebox\umlmagic@dsl@box}%
+      \else\usebox\umlmagic@dsl@box\fi
+    \fi
+    \endgroup
+  }

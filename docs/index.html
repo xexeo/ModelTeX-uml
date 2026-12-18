@@ -36,7 +36,7 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 </header>
 <main>
 <h2>What it is</h2>
-<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>0.2.2</b> covers class diagrams and use case diagrams, with the examples of the OMG specification, plus the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
+<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>0.3.0</b> covers class, use case and sequence diagrams, with the examples of the OMG specification, plus the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
 
 <h2>A short syntax, a safe one</h2>
 <p>Nodes chain automatically with an implicit cursor, relations are written as chains, and raw TikZ still works inside. The short commands exist only inside the <code>umldiagram</code> environment, so they never clash with beamer, amsmath or todonotes.</p>
@@ -54,6 +54,19 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 <h2>Use case diagrams</h2>
 <p>Actors, use cases, the system boundary, include and extend, in the three notations of chapter 18. The key <code>straight</code> draws lines between facing anchors.</p>
 <div class="fig"><img src="ex-usecase.png" alt="ATM use case diagram"></div>
+<h2>Sequence diagrams</h2>
+<p>Time runs down and the lifelines go left to right, so a diagram is written in reading order. Messages (<code>-&gt;</code> call, <code>-&gt;&gt;</code> asynchronous, <code>--&gt;</code> reply), nested activations, creation, destruction, combined fragments, interaction uses.</p>
+<pre><code>\begin{umlsequence}[colors,frame=Order]
+  \Lifeline{c}{:Customer}  \Lifeline{o}{:Order}  \Lifeline{s}{:Stock}
+  \Message{c -&gt; o}{place()}
+  \CombinedFragment{alt}{c,o,s}{in stock}
+    \Message[activate]{o -&gt; s}{reserve()}
+    \Message[deactivate]{s --&gt; o}{ok}
+  \InteractionOperand{else}
+    \Message{o --&gt; c}{rejected}
+  \EndCombinedFragment
+\end{umlsequence}</code></pre>
+<div class="fig"><img src="ex-sequence.png" alt="Sequence diagram with an alt fragment"></div>
 <h2>Jacobson stereotypes</h2>
 <pre><code>\begin{umldiagram}[LR,gap=2.4cm]
   \Actor{u}{User}  \Boundary{b}{LoginForm}
@@ -65,8 +78,8 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 <h2>Colour and your own stereotypes</h2>
 <p>Every element takes a colour, and a stereotype is declared in one line. The four archetypes of <i>UML in Color</i> (moment-interval, role, party/place/thing, description) are predeclared.</p>
 <pre><code>\declarestereotype[color=orange!35,stereotypename=company]{class}{company}
-\company[at={(5,-3)}]{oba}{Oba!}
-\Association[color=red!70!black]{oba -- sale}</code></pre>
+\company[at={(5,-3)}]{supp}{Supplier}
+\Association[color=red!70!black]{supp -- sale}</code></pre>
 <div class="fig"><img src="ex-color.png" alt="UML in Color example"></div>
 
 <h2>Operators</h2>
