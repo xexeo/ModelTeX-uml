@@ -57,6 +57,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
           \file{umlmagic-ex-uc-box.tex}{\from{umlmagic.dtx}{ex-uc-box}}
           \file{umlmagic-ex-uc-actors.tex}{\from{umlmagic.dtx}{ex-uc-actors}}
           \file{umlmagic-ex-uc-atm.tex}{\from{umlmagic.dtx}{ex-uc-atm}}
+          \file{umlmagic-ex-color.tex}{\from{umlmagic.dtx}{ex-color}}
           \file{umlmagic-ex-composite.tex}{\from{umlmagic.dtx}{ex-composite}}
           \file{umlmagic-ex-assocclass.tex}{\from{umlmagic.dtx}{ex-assocclass}}
           \file{umlmagic-ex-qualified.tex}{\from{umlmagic.dtx}{ex-qualified}}
@@ -82,7 +83,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \usepackage[hidelinks]{hyperref}
 \AtBeginDocument{\hypersetup{hidelinks}}
 \newcommand\TikZ{Ti\emph{k}Z}
-\def\umlmagicversion{0.2.0}
+\def\umlmagicversion{0.2.1}
 \def\umlmagicdate{2026/12/18}
 \DisableCrossrefs
 \setlength{\parindent}{0pt}
@@ -691,6 +692,35 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \end{umldiagram}
 %</ex-uc-atm>
 % \fi
+% \section{Colour and stereotypes}\label{sec:color}
+% The fill of any element is a key: \texttt{fill} on boxes and use cases, \texttt{uml fill} on every node (also on notes, actors and the Jacobson icons), and \texttt{color} inside \texttt{umldiagram} (\verb|\Class[color=red!20]|, \verb|\Association[color=blue]| for the line). \cs{umlsetcolor}\marg{kind}\marg{colour} changes the colour of a whole kind (\texttt{class}, \texttt{interface}, \texttt{note}, \ldots).
+%
+% A stereotype is declared in one line:
+% \begin{verbatim}
+% \declarestereotype[color=red,stereotypename=company]{class}{company}
+% \company{oba}{Oba!}   % node name, then the text
+% \end{verbatim}
+% The keys are \texttt{color}, \texttt{line color}, \texttt{stereotypename} (the keyword between guillemets; empty for none) and \texttt{local} (the command exists only inside \texttt{umldiagram}). The base is \texttt{class}, \texttt{interface}, \texttt{datatype}, \texttt{enumeration}, \texttt{package}, \texttt{instance}, \texttt{actor}, \texttt{usecase}, \texttt{boundary}, \texttt{control} or \texttt{entity}. The new command takes \oarg{keys}\marg{node name}\marg{text} and, for classes, two optional groups for attributes and operations; inside \texttt{umldiagram} it also takes part in the cursor. The key \texttt{st=}\meta{name} applies a stereotype to any element. The four archetypes of \emph{UML in Color} are predeclared, as local commands (so that \cs{Description} does not clash with document classes): \texttt{MomentInterval} (pink), \texttt{Role} (yellow), \texttt{PartyPlaceThing} (green) and \texttt{Description} (blue).
+% \umlexample{color}{Archetypes in colour, a user stereotype and coloured elements}
+% \iffalse
+%<*ex-color>
+\declarestereotype[color=orange!35,stereotypename=company]{class}{company}
+\begin{umldiagram}[LR,straight]
+  \PartyPlaceThing[at={(0,0)}]{cust}{Customer}
+  \MomentInterval[at={(5,0)}]{sale}{Sale}{\umlpub\ date : Date}
+  \PartyPlaceThing[at={(10,0)}]{item}{Item}
+  \Description[at={(10,3)}]{desc}{ItemDescription}
+  \Role[at={(0,-3)}]{buyer}{Buyer}
+  \company[at={(5,-3)}]{oba}{Oba!}
+  \Association[mult 1=1,mult 2=*]{cust -- sale}
+  \Association[mult 1=*,mult 2=1]{sale -- item}
+  \Association[color=blue!60!black]{item -- desc}
+  \Association{buyer -- cust}
+  \Association[color=red!70!black]{oba -- sale}
+  \Comment[at={(0,3)},color=yellow!50]{n1}{colour is a key}
+\end{umldiagram}
+%</ex-color>
+% \fi
 % \section{Models from other tools}\label{sec:xmi}
 %
 % UML tools export models as XMI (XML Metadata Interchange), the OMG interchange format of
@@ -1214,9 +1244,9 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   uml qualifier/.style={uml box,font=\umlmagic@labelfont,inner sep=2.4pt,fill=white},
   uml assoc diamond/.style={uml box,diamond,aspect=1.4,minimum width=7mm,
     minimum height=5mm,fill=umlfill-diamond},
-  uml note/.style={uml box,draw=none,inner sep=4pt,fill=none,
+  uml note/.style={uml fillkind=note,uml box,draw=none,inner sep=4pt,fill=none,
     path picture={%
-      \path[uml line,fill=umlfill-note] let \p1=(path picture bounding box.south west),
+      \path[uml line,fill=umlfill-this] let \p1=(path picture bounding box.south west),
         \p2=(path picture bounding box.north east) in
         (\x1,\y1) -- (\x1,\y2) -- (\x2-3.2mm,\y2) -- (\x2,\y2-3.2mm) -- (\x2,\y1) -- cycle;
       \path[uml line] let \p1=(path picture bounding box.south west),
@@ -1271,13 +1301,14 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \def\umlmagic@node#1#2#3#4#5#6#7{%
   \begingroup
   \umlmagic@hideattrfalse\umlmagic@hideopsfalse\umlmagic@activefalse
-  \umlmagic@showemptyfalse\def\umlmagic@template{}%
+  \umlmagic@showemptyfalse\def\umlmagic@template{}\def\umlmagic@kwd{}%
   \tikzset{#1}%
+  \def\umlmagic@stk{#3}\umlmagic@isempty{#3}\let\umlmagic@stk\umlmagic@kwd\fi
   \ifumlmagic@active\umlmagic@pad=7pt\fi
   \pgfinterruptpicture
   \umlmagic@font
-  \umlmagic@isempty{#3}\sbox\umlmagic@bn{\begin{tabular}{@{}c@{}}#4{#5}\end{tabular}}%
-  \else\sbox\umlmagic@bn{\begin{tabular}{@{}c@{}}\umlmagic@guil{#3}\\[-1pt]#4{#5}\end{tabular}}\fi
+  \expandafter\umlmagic@isempty\expandafter{\umlmagic@stk}\sbox\umlmagic@bn{\begin{tabular}{@{}c@{}}#4{#5}\end{tabular}}%
+  \else\sbox\umlmagic@bn{\begin{tabular}{@{}c@{}}\umlmagic@guil{\umlmagic@stk}\\[-1pt]#4{#5}\end{tabular}}\fi
   \umlmagic@w=\wd\umlmagic@bn
   \umlmagic@isempty{#6}\else\ifumlmagic@sa\ifumlmagic@hideattr\else
     \sbox\umlmagic@ba{\umlmagic@lines{#6}}\umlmagic@maxw\umlmagic@ba
@@ -1491,10 +1522,10 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \def\umlmagic@usecaseext{}
 \usetikzlibrary{fit}
 \tikzset{
-  uml actor/.style={draw=none,fill=none,inner sep=0pt,outer sep=0pt,minimum width=10mm,
+  uml actor/.style={uml fillkind=actor,draw=none,fill=none,inner sep=0pt,outer sep=0pt,minimum width=10mm,
     align=center,font=\umlmagic@font,
     path picture={%
-      \path[uml line,fill=umlfill-actor] let \p1=(path picture bounding box.north) in
+      \path[uml line,fill=umlfill-this] let \p1=(path picture bounding box.north) in
         (\x1,\y1-3.6mm) circle (1.8mm)
         (\x1,\y1-5.4mm) -- (\x1,\y1-9.8mm)
         (\x1-3mm,\y1-7.4mm) -- (\x1+3mm,\y1-7.4mm)
@@ -1545,23 +1576,115 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % \iffalse
 %</library>
 % \fi
+% Colour of every element and user-defined stereotypes. The key \texttt{uml fill} (also \texttt{color} inside \texttt{umldiagram}) sets the fill of any node, including the shapes drawn by a path picture; \cs{declarestereotype} registers a stereotype with a colour and a keyword and defines the command that draws it. The four archetypes of Coad, Lefebvre and De Luca (\emph{UML in Color}) are declared with it.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\definecolor{umlcoad-mi}{HTML}{F7B9C8}
+\definecolor{umlcoad-role}{HTML}{FFF29A}
+\definecolor{umlcoad-ppt}{HTML}{B9E6B3}
+\definecolor{umlcoad-desc}{HTML}{B5D3F1}
+\tikzset{
+  uml fillkind/.code={\colorlet{umlfill-this}{umlfill-#1}},
+  uml fill/.code={\colorlet{umlfill-this}{#1}\tikzset{fill=#1}},
+  uml line color/.style={draw=#1},
+  st/.code={\umlmagic@applyst{#1}},
+  keyword/.store in=\umlmagic@kwd}
+\def\umlsetcolor#1#2{\colorlet{umlfill-#1}{#2}}
+\def\umlmagic@stlist{}
+\newif\ifumlmagic@stlocal
+\def\umlmagic@bar@class{two}\def\umlmagic@bcs@class{\umlclass}
+\def\umlmagic@bar@interface{two}\def\umlmagic@bcs@interface{\umlinterface}
+\def\umlmagic@bar@datatype{two}\def\umlmagic@bcs@datatype{\umldatatype}
+\def\umlmagic@bar@enumeration{one}\def\umlmagic@bcs@enumeration{\umlenumeration}
+\def\umlmagic@bar@package{one}\def\umlmagic@bcs@package{\umlpackage}
+\def\umlmagic@bar@instance{one}\def\umlmagic@bcs@instance{\umlinstance}
+\def\umlmagic@bar@actor{zero}\def\umlmagic@bcs@actor{\umlactor}
+\def\umlmagic@bar@usecase{zero}\def\umlmagic@bcs@usecase{\umlusecase}
+\def\umlmagic@bar@boundary{zero}\def\umlmagic@bcs@boundary{\umlboundary}
+\def\umlmagic@bar@control{zero}\def\umlmagic@bcs@control{\umlcontrol}
+\def\umlmagic@bar@entity{zero}\def\umlmagic@bcs@entity{\umlentity}
+\pgfqkeys{/umlmagic/st}{
+  color/.store in=\umlmagic@sf,
+  line color/.store in=\umlmagic@sd,
+  stereotypename/.store in=\umlmagic@sk,
+  local/.is if=umlmagic@stlocal}
+\def\umlmagic@applyst#1{%
+  \expandafter\ifx\csname umlmagic@st@#1@fill\endcsname\relax
+    \PackageWarning{umlmagic}{Unknown stereotype #1}%
+  \else
+    \edef\umlmagic@t{\csname umlmagic@st@#1@fill\endcsname}%
+    \ifx\umlmagic@t\@empty\else\edef\umlmagic@u{\noexpand\tikzset{uml fill={\umlmagic@t}}}\umlmagic@u\fi
+    \edef\umlmagic@t{\csname umlmagic@st@#1@draw\endcsname}%
+    \ifx\umlmagic@t\@empty\else\edef\umlmagic@u{\noexpand\tikzset{draw={\umlmagic@t}}}\umlmagic@u\fi
+    \edef\umlmagic@kwd{\csname umlmagic@st@#1@kw\endcsname}%
+  \fi}
+\def\umlmagic@dsl@g#1{\@ifnextchar\bgroup{#1}{#1{}}}
+\def\umlmagic@stc@zero#1#2#3#4{%
+  \csname umlmagic@bcs@\csname umlmagic@st@#1@base\endcsname\endcsname[st={#1},#2]{#3}{#4}}
+\def\umlmagic@stc@one#1#2#3#4{\umlmagic@dsl@g{\umlmagic@stc@onea{#1}{#2}{#3}{#4}}}
+\def\umlmagic@stc@onea#1#2#3#4#5{%
+  \csname umlmagic@bcs@\csname umlmagic@st@#1@base\endcsname\endcsname[st={#1},name={#3},#2]{#4}{#5}}
+\def\umlmagic@stc@two#1#2#3#4{\umlmagic@dsl@g{\umlmagic@stc@twoa{#1}{#2}{#3}{#4}}}
+\def\umlmagic@stc@twoa#1#2#3#4#5{\umlmagic@dsl@g{\umlmagic@stc@twob{#1}{#2}{#3}{#4}{#5}}}
+\def\umlmagic@stc@twob#1#2#3#4#5#6{%
+  \csname umlmagic@bcs@\csname umlmagic@st@#1@base\endcsname\endcsname[st={#1},name={#3},#2]{#4}{#5}{#6}}
+\def\umlmagic@stcore#1#2#3#4{%
+  \csname umlmagic@stc@\csname umlmagic@bar@\csname umlmagic@st@#1@base\endcsname\endcsname\endcsname
+    {#1}{#2}{#3}{#4}}
+\def\umlmagic@dsl@mkcmd#1{%
+  \expandafter\DeclareDocumentCommand\csname#1\endcsname{O{} m m}{%
+    \csname umlmagic@dsl@c@\csname umlmagic@bar@\csname umlmagic@st@#1@base\endcsname\endcsname\endcsname
+      {#1}{##1}{##2}{##3}}}
+\def\umlmagic@dsl@c@zero#1#2#3#4{%
+  \expandafter\umlmagic@dsl@emit\csname umlmagic@bcs@\csname umlmagic@st@#1@base\endcsname\endcsname
+    {st={#1},#2}{#3}{{#3}{#4}}}
+\def\umlmagic@dsl@c@one#1#2#3#4{\umlmagic@dsl@g{\umlmagic@dsl@c@onea{#1}{#2}{#3}{#4}}}
+\def\umlmagic@dsl@c@onea#1#2#3#4#5{%
+  \expandafter\umlmagic@dsl@emit\csname umlmagic@bcs@\csname umlmagic@st@#1@base\endcsname\endcsname
+    {st={#1},#2}{#3}{{#4}{#5}}}
+\def\umlmagic@dsl@c@two#1#2#3#4{\umlmagic@dsl@g{\umlmagic@dsl@c@twoa{#1}{#2}{#3}{#4}}}
+\def\umlmagic@dsl@c@twoa#1#2#3#4#5{\umlmagic@dsl@g{\umlmagic@dsl@c@twob{#1}{#2}{#3}{#4}{#5}}}
+\def\umlmagic@dsl@c@twob#1#2#3#4#5#6{%
+  \expandafter\umlmagic@dsl@emit\csname umlmagic@bcs@\csname umlmagic@st@#1@base\endcsname\endcsname
+    {st={#1},#2}{#3}{{#4}{#5}{#6}}}
+\NewDocumentCommand\declarestereotype{O{} m m}{%
+  \umlmagic@stlocalfalse\def\umlmagic@sf{}\def\umlmagic@sd{}\def\umlmagic@sk{#3}%
+  \pgfqkeys{/umlmagic/st}{#1}%
+  \expandafter\xdef\csname umlmagic@st@#3@fill\endcsname{\umlmagic@sf}%
+  \expandafter\xdef\csname umlmagic@st@#3@draw\endcsname{\umlmagic@sd}%
+  \expandafter\xdef\csname umlmagic@st@#3@kw\endcsname{\umlmagic@sk}%
+  \expandafter\xdef\csname umlmagic@st@#3@base\endcsname{#2}%
+  \ifx\umlmagic@stlist\@empty\xdef\umlmagic@stlist{#3}\else\xdef\umlmagic@stlist{\umlmagic@stlist,#3}\fi
+  \ifumlmagic@stlocal\else
+    \expandafter\DeclareDocumentCommand\csname#3\endcsname{O{} m m}{\umlmagic@stcore{#3}{##1}{##2}{##3}}%
+  \fi}
+\declarestereotype[color=umlcoad-mi,stereotypename={moment-interval},local]{class}{MomentInterval}
+\declarestereotype[color=umlcoad-role,stereotypename={role},local]{class}{Role}
+\declarestereotype[color=umlcoad-ppt,stereotypename={party, place or thing},local]{class}{PartyPlaceThing}
+\declarestereotype[color=umlcoad-desc,stereotypename={description},local]{class}{Description}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
 % The Jacobson stereotypes of a class: boundary, control and entity, drawn as icons with the name below (the box form is \verb|\umlclass[stereotype]|).
 % \iffalse
 %<*library>
 % \fi
 %    \begin{umlcode}[style=umltex]
 \tikzset{
-  uml boundary/.style={uml actor,path picture={%
-      \path[uml line,fill=umlfill-class] let \p1=(path picture bounding box.north) in
+  uml boundary/.style={uml actor,uml fillkind=class,path picture={%
+      \path[uml line,fill=umlfill-this] let \p1=(path picture bounding box.north) in
         (\x1+1.5mm,\y1-4.6mm) circle (3.6mm)
         (\x1-5mm,\y1-1mm) -- (\x1-5mm,\y1-8.2mm)
         (\x1-5mm,\y1-4.6mm) -- (\x1-2.1mm,\y1-4.6mm);}},
-  uml control/.style={uml actor,path picture={%
-      \path[uml line,fill=umlfill-class] let \p1=(path picture bounding box.north) in
+  uml control/.style={uml actor,uml fillkind=class,path picture={%
+      \path[uml line,fill=umlfill-this] let \p1=(path picture bounding box.north) in
         (\x1,\y1-4.9mm) circle (3.6mm)
         (\x1+1.2mm,\y1-0.1mm) -- (\x1-0.5mm,\y1-1.3mm) -- (\x1+1.2mm,\y1-2.5mm);}},
-  uml entity/.style={uml actor,path picture={%
-      \path[uml line,fill=umlfill-class] let \p1=(path picture bounding box.north) in
+  uml entity/.style={uml actor,uml fillkind=class,path picture={%
+      \path[uml line,fill=umlfill-this] let \p1=(path picture bounding box.north) in
         (\x1,\y1-4.2mm) circle (3.6mm)
         (\x1-3.6mm,\y1-8.2mm) -- (\x1+3.6mm,\y1-8.2mm);}},
 }
@@ -1649,6 +1772,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   below left/.code={\umlmagic@dsl@place{below left}{#1}},
   below left/.default={of \umlmagic@dsl@last},
   abstract/.code={\umlmagic@dsl@abstracttrue},
+  color/.code={\edef\umlmagic@dsl@x{uml fill={#1}}\umlmagic@dsl@push\umlmagic@dsl@nodeextra\umlmagic@dsl@x},
   for/.store in=\umlmagic@dsl@notefor,
   .unknown/.code={%
     \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
@@ -1667,6 +1791,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   name/.store in=\umlmagic@dsl@name,
   class/.store in=\umlmagic@dsl@class,
   note/.store in=\umlmagic@dsl@note,
+  color/.code={\edef\umlmagic@dsl@x{draw={#1}}\umlmagic@dsl@push\umlmagic@dsl@extra\umlmagic@dsl@x},
   .unknown/.code={%
     \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
     \ifx\pgfkeysnovalue#1%
@@ -1909,6 +2034,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \def\umlmagic@dsl@one#1#2#3#4{\umlmagic@dsl@g{\umlmagic@dsl@onea#1{#2}{#3}{#4}}}
 \def\umlmagic@dsl@onea#1#2#3#4#5{\umlmagic@dsl@emit#1{#2}{#3}{{#4}{#5}}}
 \def\umlmagic@dsl@activate{%
+  \@for\umlmagic@sn:=\umlmagic@stlist\do{\expandafter\umlmagic@dsl@mkcmd\expandafter{\umlmagic@sn}}%
   \DeclareDocumentCommand\cursor{m}{\def\umlmagic@dsl@last{##1}\umlmagic@dsl@haslasttrue}%
   \DeclareDocumentCommand\from{m}{\def\umlmagic@dsl@last{##1}\umlmagic@dsl@haslasttrue}%
   \let\pub\umlpub \let\pri\umlpri \let\pro\umlpro \let\pkg\umlpkg
@@ -4482,10 +4608,11 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 # umlmagic - UML 2.5.1 diagrams with TikZ
 
 LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
-defined once, in a shared core, and every diagram type reuses it. Version 0.2.0 has the
+defined once, in a shared core, and every diagram type reuses it. Version 0.2.1 has the
 class diagram (with the examples of the OMG specification and the Jacobson stereotypes
 boundary, control and entity) and the use case diagram (actors, use cases, subject,
-include and extend, with the OMG examples); every new diagram type is a new
+include and extend, with the OMG examples), colour for every element and stereotypes defined
+by the user, with the four archetypes of UML in Color; every new diagram type is a new
 minor version, and the complete UML is 1.0.0. Next: sequence and state machine.
 
 Web site: https://xexeo.github.io/uml-magic/

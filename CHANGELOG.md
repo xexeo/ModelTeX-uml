@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 - 2026-12-18
+- Colour of every element: `uml fill`, `color` in `umldiagram`, `\umlsetcolor`.
+- `\declarestereotype[color=..,stereotypename=..]{base}{command}` defines a stereotype and its command.
+- UML in Color (Coad): `MomentInterval`, `Role`, `PartyPlaceThing`, `Description`.
+
 ## 0.2.0 - 2026-12-18
 - Use case diagram: `Actor`, `UseCase`, `Subject`, `Include`, `Extend` (with `note` for condition and extension point), classifier-rectangle forms `UseCaseBox`, `ActorBox`, `ActorIcon`.
 - Environment key `straight` for lines between facing anchors.

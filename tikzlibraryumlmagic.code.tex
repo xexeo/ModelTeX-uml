@@ -130,9 +130,9 @@
   uml qualifier/.style={uml box,font=\umlmagic@labelfont,inner sep=2.4pt,fill=white},
   uml assoc diamond/.style={uml box,diamond,aspect=1.4,minimum width=7mm,
     minimum height=5mm,fill=umlfill-diamond},
-  uml note/.style={uml box,draw=none,inner sep=4pt,fill=none,
+  uml note/.style={uml fillkind=note,uml box,draw=none,inner sep=4pt,fill=none,
     path picture={%
-      \path[uml line,fill=umlfill-note] let \p1=(path picture bounding box.south west),
+      \path[uml line,fill=umlfill-this] let \p1=(path picture bounding box.south west),
         \p2=(path picture bounding box.north east) in
         (\x1,\y1) -- (\x1,\y2) -- (\x2-3.2mm,\y2) -- (\x2,\y2-3.2mm) -- (\x2,\y1) -- cycle;
       \path[uml line] let \p1=(path picture bounding box.south west),
@@ -164,13 +164,14 @@
 \def\umlmagic@node#1#2#3#4#5#6#7{%
   \begingroup
   \umlmagic@hideattrfalse\umlmagic@hideopsfalse\umlmagic@activefalse
-  \umlmagic@showemptyfalse\def\umlmagic@template{}%
+  \umlmagic@showemptyfalse\def\umlmagic@template{}\def\umlmagic@kwd{}%
   \tikzset{#1}%
+  \def\umlmagic@stk{#3}\umlmagic@isempty{#3}\let\umlmagic@stk\umlmagic@kwd\fi
   \ifumlmagic@active\umlmagic@pad=7pt\fi
   \pgfinterruptpicture
   \umlmagic@font
-  \umlmagic@isempty{#3}\sbox\umlmagic@bn{\begin{tabular}{@{}c@{}}#4{#5}\end{tabular}}%
-  \else\sbox\umlmagic@bn{\begin{tabular}{@{}c@{}}\umlmagic@guil{#3}\\[-1pt]#4{#5}\end{tabular}}\fi
+  \expandafter\umlmagic@isempty\expandafter{\umlmagic@stk}\sbox\umlmagic@bn{\begin{tabular}{@{}c@{}}#4{#5}\end{tabular}}%
+  \else\sbox\umlmagic@bn{\begin{tabular}{@{}c@{}}\umlmagic@guil{\umlmagic@stk}\\[-1pt]#4{#5}\end{tabular}}\fi
   \umlmagic@w=\wd\umlmagic@bn
   \umlmagic@isempty{#6}\else\ifumlmagic@sa\ifumlmagic@hideattr\else
     \sbox\umlmagic@ba{\umlmagic@lines{#6}}\umlmagic@maxw\umlmagic@ba
@@ -325,10 +326,10 @@
 \def\umlmagic@usecaseext{}
 \usetikzlibrary{fit}
 \tikzset{
-  uml actor/.style={draw=none,fill=none,inner sep=0pt,outer sep=0pt,minimum width=10mm,
+  uml actor/.style={uml fillkind=actor,draw=none,fill=none,inner sep=0pt,outer sep=0pt,minimum width=10mm,
     align=center,font=\umlmagic@font,
     path picture={%
-      \path[uml line,fill=umlfill-actor] let \p1=(path picture bounding box.north) in
+      \path[uml line,fill=umlfill-this] let \p1=(path picture bounding box.north) in
         (\x1,\y1-3.6mm) circle (1.8mm)
         (\x1,\y1-5.4mm) -- (\x1,\y1-9.8mm)
         (\x1-3mm,\y1-7.4mm) -- (\x1+3mm,\y1-7.4mm)
@@ -366,18 +367,101 @@
     \draw (0,1.1mm) circle (0.5mm) (0,0.6mm) -- (0,-0.6mm) (-0.8mm,0.2mm) -- (0.8mm,0.2mm)
       (0,-0.6mm) -- (-0.7mm,-1.6mm) (0,-0.6mm) -- (0.7mm,-1.6mm);
   \end{scope}}
+\definecolor{umlcoad-mi}{HTML}{F7B9C8}
+\definecolor{umlcoad-role}{HTML}{FFF29A}
+\definecolor{umlcoad-ppt}{HTML}{B9E6B3}
+\definecolor{umlcoad-desc}{HTML}{B5D3F1}
 \tikzset{
-  uml boundary/.style={uml actor,path picture={%
-      \path[uml line,fill=umlfill-class] let \p1=(path picture bounding box.north) in
+  uml fillkind/.code={\colorlet{umlfill-this}{umlfill-#1}},
+  uml fill/.code={\colorlet{umlfill-this}{#1}\tikzset{fill=#1}},
+  uml line color/.style={draw=#1},
+  st/.code={\umlmagic@applyst{#1}},
+  keyword/.store in=\umlmagic@kwd}
+\def\umlsetcolor#1#2{\colorlet{umlfill-#1}{#2}}
+\def\umlmagic@stlist{}
+\newif\ifumlmagic@stlocal
+\def\umlmagic@bar@class{two}\def\umlmagic@bcs@class{\umlclass}
+\def\umlmagic@bar@interface{two}\def\umlmagic@bcs@interface{\umlinterface}
+\def\umlmagic@bar@datatype{two}\def\umlmagic@bcs@datatype{\umldatatype}
+\def\umlmagic@bar@enumeration{one}\def\umlmagic@bcs@enumeration{\umlenumeration}
+\def\umlmagic@bar@package{one}\def\umlmagic@bcs@package{\umlpackage}
+\def\umlmagic@bar@instance{one}\def\umlmagic@bcs@instance{\umlinstance}
+\def\umlmagic@bar@actor{zero}\def\umlmagic@bcs@actor{\umlactor}
+\def\umlmagic@bar@usecase{zero}\def\umlmagic@bcs@usecase{\umlusecase}
+\def\umlmagic@bar@boundary{zero}\def\umlmagic@bcs@boundary{\umlboundary}
+\def\umlmagic@bar@control{zero}\def\umlmagic@bcs@control{\umlcontrol}
+\def\umlmagic@bar@entity{zero}\def\umlmagic@bcs@entity{\umlentity}
+\pgfqkeys{/umlmagic/st}{
+  color/.store in=\umlmagic@sf,
+  line color/.store in=\umlmagic@sd,
+  stereotypename/.store in=\umlmagic@sk,
+  local/.is if=umlmagic@stlocal}
+\def\umlmagic@applyst#1{%
+  \expandafter\ifx\csname umlmagic@st@#1@fill\endcsname\relax
+    \PackageWarning{umlmagic}{Unknown stereotype #1}%
+  \else
+    \edef\umlmagic@t{\csname umlmagic@st@#1@fill\endcsname}%
+    \ifx\umlmagic@t\@empty\else\edef\umlmagic@u{\noexpand\tikzset{uml fill={\umlmagic@t}}}\umlmagic@u\fi
+    \edef\umlmagic@t{\csname umlmagic@st@#1@draw\endcsname}%
+    \ifx\umlmagic@t\@empty\else\edef\umlmagic@u{\noexpand\tikzset{draw={\umlmagic@t}}}\umlmagic@u\fi
+    \edef\umlmagic@kwd{\csname umlmagic@st@#1@kw\endcsname}%
+  \fi}
+\def\umlmagic@dsl@g#1{\@ifnextchar\bgroup{#1}{#1{}}}
+\def\umlmagic@stc@zero#1#2#3#4{%
+  \csname umlmagic@bcs@\csname umlmagic@st@#1@base\endcsname\endcsname[st={#1},#2]{#3}{#4}}
+\def\umlmagic@stc@one#1#2#3#4{\umlmagic@dsl@g{\umlmagic@stc@onea{#1}{#2}{#3}{#4}}}
+\def\umlmagic@stc@onea#1#2#3#4#5{%
+  \csname umlmagic@bcs@\csname umlmagic@st@#1@base\endcsname\endcsname[st={#1},name={#3},#2]{#4}{#5}}
+\def\umlmagic@stc@two#1#2#3#4{\umlmagic@dsl@g{\umlmagic@stc@twoa{#1}{#2}{#3}{#4}}}
+\def\umlmagic@stc@twoa#1#2#3#4#5{\umlmagic@dsl@g{\umlmagic@stc@twob{#1}{#2}{#3}{#4}{#5}}}
+\def\umlmagic@stc@twob#1#2#3#4#5#6{%
+  \csname umlmagic@bcs@\csname umlmagic@st@#1@base\endcsname\endcsname[st={#1},name={#3},#2]{#4}{#5}{#6}}
+\def\umlmagic@stcore#1#2#3#4{%
+  \csname umlmagic@stc@\csname umlmagic@bar@\csname umlmagic@st@#1@base\endcsname\endcsname\endcsname
+    {#1}{#2}{#3}{#4}}
+\def\umlmagic@dsl@mkcmd#1{%
+  \expandafter\DeclareDocumentCommand\csname#1\endcsname{O{} m m}{%
+    \csname umlmagic@dsl@c@\csname umlmagic@bar@\csname umlmagic@st@#1@base\endcsname\endcsname\endcsname
+      {#1}{##1}{##2}{##3}}}
+\def\umlmagic@dsl@c@zero#1#2#3#4{%
+  \expandafter\umlmagic@dsl@emit\csname umlmagic@bcs@\csname umlmagic@st@#1@base\endcsname\endcsname
+    {st={#1},#2}{#3}{{#3}{#4}}}
+\def\umlmagic@dsl@c@one#1#2#3#4{\umlmagic@dsl@g{\umlmagic@dsl@c@onea{#1}{#2}{#3}{#4}}}
+\def\umlmagic@dsl@c@onea#1#2#3#4#5{%
+  \expandafter\umlmagic@dsl@emit\csname umlmagic@bcs@\csname umlmagic@st@#1@base\endcsname\endcsname
+    {st={#1},#2}{#3}{{#4}{#5}}}
+\def\umlmagic@dsl@c@two#1#2#3#4{\umlmagic@dsl@g{\umlmagic@dsl@c@twoa{#1}{#2}{#3}{#4}}}
+\def\umlmagic@dsl@c@twoa#1#2#3#4#5{\umlmagic@dsl@g{\umlmagic@dsl@c@twob{#1}{#2}{#3}{#4}{#5}}}
+\def\umlmagic@dsl@c@twob#1#2#3#4#5#6{%
+  \expandafter\umlmagic@dsl@emit\csname umlmagic@bcs@\csname umlmagic@st@#1@base\endcsname\endcsname
+    {st={#1},#2}{#3}{{#4}{#5}{#6}}}
+\NewDocumentCommand\declarestereotype{O{} m m}{%
+  \umlmagic@stlocalfalse\def\umlmagic@sf{}\def\umlmagic@sd{}\def\umlmagic@sk{#3}%
+  \pgfqkeys{/umlmagic/st}{#1}%
+  \expandafter\xdef\csname umlmagic@st@#3@fill\endcsname{\umlmagic@sf}%
+  \expandafter\xdef\csname umlmagic@st@#3@draw\endcsname{\umlmagic@sd}%
+  \expandafter\xdef\csname umlmagic@st@#3@kw\endcsname{\umlmagic@sk}%
+  \expandafter\xdef\csname umlmagic@st@#3@base\endcsname{#2}%
+  \ifx\umlmagic@stlist\@empty\xdef\umlmagic@stlist{#3}\else\xdef\umlmagic@stlist{\umlmagic@stlist,#3}\fi
+  \ifumlmagic@stlocal\else
+    \expandafter\DeclareDocumentCommand\csname#3\endcsname{O{} m m}{\umlmagic@stcore{#3}{##1}{##2}{##3}}%
+  \fi}
+\declarestereotype[color=umlcoad-mi,stereotypename={moment-interval},local]{class}{MomentInterval}
+\declarestereotype[color=umlcoad-role,stereotypename={role},local]{class}{Role}
+\declarestereotype[color=umlcoad-ppt,stereotypename={party, place or thing},local]{class}{PartyPlaceThing}
+\declarestereotype[color=umlcoad-desc,stereotypename={description},local]{class}{Description}
+\tikzset{
+  uml boundary/.style={uml actor,uml fillkind=class,path picture={%
+      \path[uml line,fill=umlfill-this] let \p1=(path picture bounding box.north) in
         (\x1+1.5mm,\y1-4.6mm) circle (3.6mm)
         (\x1-5mm,\y1-1mm) -- (\x1-5mm,\y1-8.2mm)
         (\x1-5mm,\y1-4.6mm) -- (\x1-2.1mm,\y1-4.6mm);}},
-  uml control/.style={uml actor,path picture={%
-      \path[uml line,fill=umlfill-class] let \p1=(path picture bounding box.north) in
+  uml control/.style={uml actor,uml fillkind=class,path picture={%
+      \path[uml line,fill=umlfill-this] let \p1=(path picture bounding box.north) in
         (\x1,\y1-4.9mm) circle (3.6mm)
         (\x1+1.2mm,\y1-0.1mm) -- (\x1-0.5mm,\y1-1.3mm) -- (\x1+1.2mm,\y1-2.5mm);}},
-  uml entity/.style={uml actor,path picture={%
-      \path[uml line,fill=umlfill-class] let \p1=(path picture bounding box.north) in
+  uml entity/.style={uml actor,uml fillkind=class,path picture={%
+      \path[uml line,fill=umlfill-this] let \p1=(path picture bounding box.north) in
         (\x1,\y1-4.2mm) circle (3.6mm)
         (\x1-3.6mm,\y1-8.2mm) -- (\x1+3.6mm,\y1-8.2mm);}},
 }
@@ -456,6 +540,7 @@
   below left/.code={\umlmagic@dsl@place{below left}{#1}},
   below left/.default={of \umlmagic@dsl@last},
   abstract/.code={\umlmagic@dsl@abstracttrue},
+  color/.code={\edef\umlmagic@dsl@x{uml fill={#1}}\umlmagic@dsl@push\umlmagic@dsl@nodeextra\umlmagic@dsl@x},
   for/.store in=\umlmagic@dsl@notefor,
   .unknown/.code={%
     \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
@@ -474,6 +559,7 @@
   name/.store in=\umlmagic@dsl@name,
   class/.store in=\umlmagic@dsl@class,
   note/.store in=\umlmagic@dsl@note,
+  color/.code={\edef\umlmagic@dsl@x{draw={#1}}\umlmagic@dsl@push\umlmagic@dsl@extra\umlmagic@dsl@x},
   .unknown/.code={%
     \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
     \ifx\pgfkeysnovalue#1%
@@ -716,6 +802,7 @@
 \def\umlmagic@dsl@one#1#2#3#4{\umlmagic@dsl@g{\umlmagic@dsl@onea#1{#2}{#3}{#4}}}
 \def\umlmagic@dsl@onea#1#2#3#4#5{\umlmagic@dsl@emit#1{#2}{#3}{{#4}{#5}}}
 \def\umlmagic@dsl@activate{%
+  \@for\umlmagic@sn:=\umlmagic@stlist\do{\expandafter\umlmagic@dsl@mkcmd\expandafter{\umlmagic@sn}}%
   \DeclareDocumentCommand\cursor{m}{\def\umlmagic@dsl@last{##1}\umlmagic@dsl@haslasttrue}%
   \DeclareDocumentCommand\from{m}{\def\umlmagic@dsl@last{##1}\umlmagic@dsl@haslasttrue}%
   \let\pub\umlpub \let\pri\umlpri \let\pro\umlpro \let\pkg\umlpkg
