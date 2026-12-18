@@ -120,11 +120,12 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \usepackage{booktabs,longtable,array,tabularx,graphicx}
 \usepackage[font=small,labelfont=bf,skip=4pt,hypcap=false]{caption}
 \usepackage{listings}
+\usepackage{needspace}
 \usepackage[round]{natbib}
 \usepackage[hidelinks]{hyperref}
 \AtBeginDocument{\hypersetup{hidelinks}}
 \newcommand\TikZ{Ti\emph{k}Z}
-\def\umlmagicversion{0.11.0}
+\def\umlmagicversion{0.11.1}
 \def\umlmagicdate{2026/12/18}
 \DisableCrossrefs
 \setlength{\parindent}{0pt}
@@ -191,7 +192,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % 8 & Deployment & 0.8.0 & nodes (3D box), artifacts\\
 % 9 & Communication & 0.9.0 & lifelines linked by connectors, numbered messages\\
 % 10 & Timing and interaction overview & 0.10.0 & states along a time axis, value lifelines, interaction uses in a flow\\
-% 11 & Object & \textbf{0.11.0} & instances with slots and values, links, slots as links, nested roles\\
+% 11 & Object & 0.11.0, 0.11.1 & instances with slots and values, links, slots as links, nested roles\\
 % \bottomrule
 % \end{tabular}
 % \caption{Phases of the package.}
@@ -847,7 +848,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % \item[\cs{Package}\oarg{keys}\marg{id}\marg{name}\marg{text}] the folder. With an empty text the name is in the body; with a text (the members, one per line) the name is in the tab. As for classes, the first argument is the id of the node and the second the text shown, so the same name can appear in several packages.
 % \item[\cs{PackageFit}\oarg{keys}\marg{id}\marg{name}\marg{members}] the package drawn around members that are already placed (a comma list of ids of classes or of other packages): the nesting notation, with the name in the tab. The package is filled behind its members.
 % \item[\cs{Ownership}\oarg{keys}\marg{package}\marg{members}] the alternative notation of ownership: lines from the package to the members, with the circle-plus at the package end.
-% \item[\cs{Model}\oarg{keys}\marg{id}\marg{name}\marg{text}] a package with the small triangle in the upper right corner; \cs{Profile} a package with the keyword \guillemotleft profile\guillemotright.
+% \item[\cs{Model}\oarg{keys}\marg{id}\marg{name}\marg{text}] a package with the small triangle in the upper right corner; \cs{ModelFit}\oarg{keys}\marg{id}\marg{name}\marg{members} is the model drawn around members that are already placed, as \cs{PackageFit} is; \cs{Profile} a package with the keyword \guillemotleft profile\guillemotright.
 % \item[\cs{PackageImport}\oarg{keys}\marg{A -> B}] a dashed arrow with the keyword \guillemotleft import\guillemotright{} (public import); \cs{PackageAccess} draws \guillemotleft access\guillemotright{} (private import), \cs{PackageMerge} \guillemotleft merge\guillemotright{} and \cs{ProfileApplication} \guillemotleft apply\guillemotright. \cs{ElementImport} and \cs{ElementAccess} are the same arrows to an element; the key \texttt{alias=} writes the alias below the keyword.
 % \end{description}
 % The keywords can be translated with \cs{umlsetkeyword} (\texttt{import}, \texttt{access}, \texttt{merge}, \texttt{apply}, \texttt{profile}).
@@ -1467,7 +1468,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % \begin{description}
 % \item[\cs{Node}\oarg{keys}\marg{id}\marg{name}\oarg{list}] a node, drawn with the depth of a cube. The name is written with the colon of an instance, as in \texttt{:AppServer}. The optional last group is a list of deployed elements, one per line. \cs{Device} and \cs{ExecutionEnvironment} are nodes with the keywords \guillemotleft device\guillemotright{} and \guillemotleft executionEnvironment\guillemotright.
 % \item[\cs{NodeFit}\oarg{keys}\marg{id}\marg{name}\marg{members}] a node drawn as a cube around members that are already placed (artifacts, other nodes); the name stays on its top left corner. \texttt{uml keyword=device} adds the keyword.
-% \item[\cs{Artifact}\oarg{keys}\marg{id}\marg{name}\oarg{list}] the classifier box with the keyword \guillemotleft artifact\guillemotright{} and the icon of a page. \cs{DeploymentSpecification} has the keyword \guillemotleft deployment spec\guillemotright{} and a list of the properties.
+% \item[\cs{Artifact}\oarg{keys}\marg{id}\marg{name}\oarg{list}] the classifier box with the keyword \guillemotleft artifact\guillemotright{} and the icon of a page; \cs{ArtifactIcon}\marg{id}\marg{name} is the alternative form, only the icon with the name below (figure 19.9). \cs{DeploymentSpecification} has the keyword \guillemotleft deployment spec\guillemotright{} and a list of the properties.
 % \item[\cs{Deploy}\marg{A -> B}] and \cs{Manifestation}\marg{A -> B} the dashed arrows with the keywords \guillemotleft deploy\guillemotright{} and \guillemotleft manifest\guillemotright; \cs{CommunicationPath}\marg{A -- \textbar protocol\textbar\ B} is an association between nodes.
 % \end{description}
 %
@@ -1522,6 +1523,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \Dependency{sp ..> a}
   \Node[at={(0,-3.4)}]{n}{:Servlet container}
   \Deploy{a -> n}
+  \ArtifactIcon[at={(7,-3.4)}]{ic}{order.war}
 \end{umldiagram}
 %</ex-dep-spec>
 % \fi
@@ -1534,7 +1536,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % \item[\cs{PartConnector}\marg{A -- B}] the connector that carries the messages; \cs{Association} draws the same line.
 % \item[\cs{Message}\oarg{keys}\marg{from}\marg{to}\marg{label}] a message from one lifeline to another: a small arrow beside the connector, in the direction of the message, with the label written along it. The label is the sequence expression of clause 17.9.1.3, for instance \texttt{1.2.1:}, \texttt{1b.1:}, \texttt{1.1*[i := 1..n]:} or \texttt{2[x > y]:}, followed by the signature. Keys: \texttt{uml side=left} (default) or \texttt{right}, the side of the line seen in the direction of the message, so that a message and its reply fall on opposite sides; \texttt{uml slot=}\meta{n}, to stack several messages on the same side; \texttt{uml pos=}\meta{fraction}, the place along the line; \texttt{uml async} for the open arrow of an asynchronous message and \texttt{uml reply} for the dashed line of a reply.
 % \end{description}
-% Found and lost messages (a dot instead of a lifeline) are not implemented.
+% A lost or a found message needs no new command: put a small filled circle where the message ends or starts, with \cs{InitialNode}\oarg{at=\ldots}\marg{id}\marg{} (a lost message is \cs{Message}\marg{a}\marg{dot}\marg{label}, a found message the reverse), and join it to the lifeline with a connector. The second example above shows a lost message.
 %
 % \umlexample{comm-basic}{Messages sent concurrently from a part to two instances, and the numbering of the nested messages (OMG, figure 17.26)}
 % \iffalse
@@ -1573,6 +1575,9 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \Message[uml reply]{l}{o}{1.1.1: ok}
   \Message{o}{p}{1.2[total > 0]: charge(total)}
   \Message[uml async]{p}{o}{1.3: paid()}
+  \InitialNode[at={(18,-4.4)}]{lost}{}
+  \PartConnector{p -- lost}
+  \Message{p}{lost}{1.3.1: notify()}
 \end{umldiagram}
 %</ex-comm-order>
 % \fi
@@ -1587,7 +1592,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % \item[\cs{TValue}\marg{id}\marg{name}\marg{list}] the compact lifeline: a band whose values are written inside and whose changes are crossings; the list is of the same form.
 % \item[\cs{TEvent}\marg{id}\marg{time}\marg{state}\marg{label}] the label of the event or stimulus that causes a change, written at the point.
 % \item[\cs{TMessage}\marg{id}\marg{time}\marg{state}\marg{id}\marg{time}\marg{state}\marg{label}] a message, an arrow from a point of one lifeline to a point of another.
-% \item[\cs{TDuration}\marg{time}\marg{time}\marg{label}] a duration constraint, the dimension above the first lifeline; \cs{TTicks}\marg{list} the ruler below the last one, with the marks \meta{time}/\meta{label}.
+% \item[\cs{TDestroy}\marg{id}\marg{time}\marg{state}] the cross of a destruction occurrence on a lifeline; \item[\cs{TDuration}\marg{time}\marg{time}\marg{label}] a duration constraint, the dimension above the first lifeline; \cs{TTicks}\marg{list} the ruler below the last one, with the marks \meta{time}/\meta{label}.
 % \end{description}
 % A dotted guide is drawn at each state level. Text in braces, as in \texttt{\textbackslash\{d..3*d\textbackslash\}}, is protected from the commas of the lists.
 %
@@ -1599,9 +1604,10 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \Timing{u}{0/Idle, 2/WaitCard, 5/WaitAccess, 9/Idle, 13}
   \TEvent{u}{9}{Idle}{OK \{t..t+3\}}
   \TLifeline{a}{:ACSystem}{NoCard,HasCard}
-  \Timing{a}{0/NoCard, 3/HasCard, 8/NoCard, 13}
+  \Timing{a}{0/NoCard, 3/HasCard, 8/NoCard, 11}
   \TMessage{u}{2}{WaitCard}{a}{3}{HasCard}{Code}
   \TDuration{2}{5}{\{d..3*d\}}
+  \TDestroy{a}{11}{NoCard}
   \TTicks{0/0, 1/1, 2/2, 5/t, 9/t+3}
 \end{umltiming}
 %</ex-tm-user>
@@ -2424,6 +2430,9 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \NewDocumentCommand\umlmodel{O{} m m}{%
   \begingroup\umlmagic@pkgscan{#1}{#2}\umlpackage[#1]{#2}{#3}%
   \umlmagic@modelmark{\umlmagic@pkgid}\endgroup}
+\NewDocumentCommand\umlmodelfit{O{} m m}{%
+  \begingroup\umlmagic@pkgscan{#1}{#2}\umlpackagefit[#1]{#2}{#3}%
+  \umlmagic@modelmark{\umlmagic@pkgid}\endgroup}
 \NewDocumentCommand\umlprofile{O{} m m}{%
   \begingroup\def\umlmagic@pkgkw{\umlkw{profile}}\umlpackage[#1]{#2}{#3}\endgroup}
 \NewDocumentCommand\umlowns{O{} m m}{%
@@ -3024,7 +3033,12 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \umlmagic@dsl@vertfalse}
 \def\umlmagic@dsl@hop#1#2#3#4#5{%
   \edef\umlmagic@dsl@kind{#1}%
-  \ifx\umlmagic@dsl@kind\umlmagic@dsl@kdefault\let\umlmagic@dsl@kind\umlmagic@dsl@defkind\fi
+  \ifx\umlmagic@dsl@kind\umlmagic@dsl@kdefault\let\umlmagic@dsl@kind\umlmagic@dsl@defkind\else
+    \def\umlmagic@tmpa{dep}\ifx\umlmagic@dsl@kind\umlmagic@tmpa
+      \@for\umlmagic@tmpb:=deploy,manifest,usage\do{%
+        \ifx\umlmagic@dsl@defkind\umlmagic@tmpb\let\umlmagic@dsl@kind\umlmagic@dsl@defkind\fi}%
+    \fi
+  \fi
   \ifnum#2=1
     \edef\umlmagic@dsl@s{#4}\edef\umlmagic@dsl@e{#3}%
     \let\umlmagic@dsl@rs\umlmagic@dsl@rb \let\umlmagic@dsl@ms\umlmagic@dsl@mb
@@ -3218,6 +3232,8 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \DeclareDocumentCommand\GeneralizationSet{O{} m m m}{\umlgenset[##1]{##2}{##3}{##4}}%
   \DeclareDocumentCommand\PackageFit{O{} m m m}{%
     \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlpackagefit{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\ModelFit{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlmodelfit{##1}{##2}{{##3}{##4}}}%
   \DeclareDocumentCommand\Model{O{} m m}{\umlmagic@dsl@one\umlmodel{##1}{##2}{##3}}%
   \DeclareDocumentCommand\Profile{O{} m m}{\umlmagic@dsl@one\umlprofile{##1}{##2}{##3}}%
   \DeclareDocumentCommand\Ownership{O{} m m}{\umlowns[##1]{##2}{##3}}%
@@ -3253,6 +3269,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \DeclareDocumentCommand\Node{O{} m m O{}}{\umlmagic@dsl@emit\umlnode{##1}{##2}{{##3}{##4}}}%
   \DeclareDocumentCommand\Device{O{} m m O{}}{\umlmagic@dsl@emit\umlnode{uml keyword=device,##1}{##2}{{##3}{##4}}}%
   \DeclareDocumentCommand\ExecutionEnvironment{O{} m m O{}}{\umlmagic@dsl@emit\umlnode{uml keyword=executionEnvironment,##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\ArtifactIcon{O{} m m}{\umlmagic@dsl@emit\umlartifacticon{##1}{##2}{{##3}}}%
   \DeclareDocumentCommand\Artifact{O{} m m O{}}{\umlmagic@dsl@emit\umlartifact{##1}{##2}{{##3}{##4}}}%
   \DeclareDocumentCommand\DeploymentSpecification{O{} m m O{}}{\umlmagic@dsl@emit\umlartifact{uml keyword=deployment spec,##1}{##2}{{##3}{##4}}}%
   \DeclareDocumentCommand\NodeFit{O{} m m m}{%
@@ -4074,6 +4091,15 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \begin{pgfonlayer}{\umlmagic@lay}\umlmagic@tmp\umlmagic@cube{\umlmagic@obid}\end{pgfonlayer}%
   \expandafter\xdef\csname umlmagic@isfit@\umlmagic@obid\endcsname{1}%
   \endgroup}
+\NewDocumentCommand\umlartifacticon{O{} m}{%
+  \begingroup\def\umlmagic@obfk{artifact}\umlmagic@obscan{#1}{#2}%
+  \edef\umlmagic@tmp{\noexpand\node[align=center,inner sep=1mm,name={\umlmagic@obid},\unexpanded{#1}]{%
+    \noexpand\tikz[baseline=0pt,uml diagram]{\noexpand\draw[uml line,fill=umlfill-ob]
+      (0,0) -- (0,8mm) -- (4.2mm,8mm) -- (6.4mm,5.8mm) -- (6.4mm,0) -- cycle;
+      \noexpand\draw[uml line] (4.2mm,8mm) -- (4.2mm,5.8mm) -- (6.4mm,5.8mm);}%
+    \noexpand\\[1mm]\noexpand\umlmagic@font\unexpanded{#2}};}%
+  \umlmagic@tmp
+  \endgroup}
 \NewDocumentCommand\umlartifact{O{} m m}{%
   \begingroup\def\umlmagic@obfk{artifact}\umlmagic@obscan{#1}{#2}%
   \ifx\umlmagic@obkw\@empty\def\umlmagic@obkw{artifact}\fi
@@ -4606,6 +4632,10 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
     \draw[uml line] (\umlmagic@tm@xa,0.2) -- (\umlmagic@tm@xa,0.7) (\umlmagic@tm@x,0.2) -- (\umlmagic@tm@x,0.7);
     \draw[uml line,<->] (\umlmagic@tm@xa,0.5) -- (\umlmagic@tm@x,0.5)
       node[midway,above,inner sep=0.6mm,uml label]{##3};}%
+  \DeclareDocumentCommand\TDestroy{m m m}{%
+    \umlmagic@tm@xof{##2}\edef\umlmagic@tm@yp{\umlmagic@tm@gety{##1}{##3}}%
+    \draw[uml line] (\umlmagic@tm@x-0.15,\umlmagic@tm@yp-0.15) -- (\umlmagic@tm@x+0.15,\umlmagic@tm@yp+0.15)
+      (\umlmagic@tm@x-0.15,\umlmagic@tm@yp+0.15) -- (\umlmagic@tm@x+0.15,\umlmagic@tm@yp-0.15);}%
   \DeclareDocumentCommand\TTicks{m}{\def\umlmagic@tm@ticks{##1}}%
 }
 \def\umlmagic@tm@finish{%
@@ -7079,7 +7109,7 @@ if __name__ == "__main__":
 \lstdefinestyle{umlplain}{style=umlbase}
 \lstdefinestyle{umlexample}{style=umltex, frame=single, framerule=0.4pt, xleftmargin=0pt}
 \lstnewenvironment{umlcode}[1][]{\lstset{style=umltex,#1}}{}
-\newcommand\umlexample[2]{\par\medskip\noindent\textbf{#2}\par\nopagebreak
+\newcommand\umlexample[2]{\par\Needspace{14\baselineskip}\medskip\noindent\textbf{#2}\par\nopagebreak
   \begin{center}\umlfit{\catcode`\%=14\relax\catcode`\|=12\relax\input{umlmagic-ex-#1.tex}}\end{center}\nopagebreak
   \lstinputlisting[style=umlexample]{umlmagic-ex-#1.tex}}
 \newcommand\lnsym[1]{\tikz[baseline=-0.6ex,uml diagram]\draw[#1] (0,0) -- (1.9,0);}
@@ -7167,7 +7197,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 # umlmagic - UML 2.5.1 diagrams with TikZ
 
 LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
-defined once, in a shared core, and every diagram type reuses it. Version 0.11.0 has the
+defined once, in a shared core, and every diagram type reuses it. Version 0.11.1 has the
 class diagram (with the examples of the OMG specification and the Jacobson stereotypes
 boundary, control and entity) and the use case diagram (actors, use cases, subject,
 include and extend, with the OMG examples), colour for every element and stereotypes defined
@@ -7310,7 +7340,7 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
    \node[fill=\qrc,text=white,font=\bfseries\scriptsize,rounded corners=1.5pt,anchor=west,inner xsep=3pt,inner ysep=1.5pt]at([xshift=5pt]b.north west){\qrt};\end{tikzpicture}\par\vspace{1.2mm}}
 \begin{document}
 \noindent\begin{tikzpicture}\node[fill=qr-class,text=white,rounded corners=3pt,inner xsep=8pt,inner ysep=4pt,anchor=west,text width=\dimexpr\linewidth-16pt\relax]{{\Large\bfseries umlmagic}\hfill{\large quick reference \quad UML 2.5.1 diagrams for \TeX}};\end{tikzpicture}\par\medskip
-\begin{multicols}{3}\fontsize{8.3}{10}\selectfont\raggedright\sloppy
+\begin{multicols}{3}\fontsize{7.9}{9.4}\selectfont\raggedright\sloppy
 \begin{qbox}{class}{Classifiers}
 \texttt{[keys]\{name\}\{attributes\}\{operations\}}\par
 \cs{umlclass} \cs{umlabstractclass} \cs{umlactiveclass} \cs{umlinterface} \cs{umldatatype}
@@ -7337,7 +7367,7 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 \begin{qbox}{package}{Package diagram}
 (in \texttt{umldiagram})\par
 \cs{Package}\texttt{\{id\}\{name\}} \cs{PackageFit}\texttt{\{id\}\{name\}\{members\}}
-\cs{Ownership}\texttt{\{package\}\{members\}} \cs{Model} \cs{Profile}\par
+\cs{Ownership}\texttt{\{package\}\{members\}} \cs{Model} \cs{ModelFit} \cs{Profile}\par
 \cs{PackageImport} \cs{PackageAccess} \cs{ElementImport} \cs{ElementAccess}
 \cs{PackageMerge} \cs{ProfileApplication}\texttt{\{A -> B\}}
 \end{qbox}

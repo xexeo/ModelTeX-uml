@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.1 - 2026-12-18
+- Review of the earlier diagrams. Fix: `Deploy`, `Manifestation` and `Usage` keep their keyword when the chain is written with `..>`.
+- New: `ModelFit` (a model drawn around members), `ArtifactIcon` (the icon-only artifact), `TDestroy` (destruction occurrence in timing diagrams).
+- Lost and found messages in communication diagrams, drawn with a dot node (example added).
+- Manual: the headings of the examples no longer stay alone at the bottom of a page.
+
 ## 0.11.0 - 2026-12-18
 - Object diagram (OMG clauses 9.8 and 11.4): `Instance`, `InstanceValue` (value specification below the name), `Link`, `SlotLink` (a slot drawn as a link), `InstanceFit` (an instance with nested roles).
 - Quick reference redesigned: one coloured box for each diagram, in three columns.

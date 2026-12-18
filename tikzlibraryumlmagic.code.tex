@@ -277,6 +277,9 @@
 \NewDocumentCommand\umlmodel{O{} m m}{%
   \begingroup\umlmagic@pkgscan{#1}{#2}\umlpackage[#1]{#2}{#3}%
   \umlmagic@modelmark{\umlmagic@pkgid}\endgroup}
+\NewDocumentCommand\umlmodelfit{O{} m m}{%
+  \begingroup\umlmagic@pkgscan{#1}{#2}\umlpackagefit[#1]{#2}{#3}%
+  \umlmagic@modelmark{\umlmagic@pkgid}\endgroup}
 \NewDocumentCommand\umlprofile{O{} m m}{%
   \begingroup\def\umlmagic@pkgkw{\umlkw{profile}}\umlpackage[#1]{#2}{#3}\endgroup}
 \NewDocumentCommand\umlowns{O{} m m}{%
@@ -802,7 +805,12 @@
   \umlmagic@dsl@vertfalse}
 \def\umlmagic@dsl@hop#1#2#3#4#5{%
   \edef\umlmagic@dsl@kind{#1}%
-  \ifx\umlmagic@dsl@kind\umlmagic@dsl@kdefault\let\umlmagic@dsl@kind\umlmagic@dsl@defkind\fi
+  \ifx\umlmagic@dsl@kind\umlmagic@dsl@kdefault\let\umlmagic@dsl@kind\umlmagic@dsl@defkind\else
+    \def\umlmagic@tmpa{dep}\ifx\umlmagic@dsl@kind\umlmagic@tmpa
+      \@for\umlmagic@tmpb:=deploy,manifest,usage\do{%
+        \ifx\umlmagic@dsl@defkind\umlmagic@tmpb\let\umlmagic@dsl@kind\umlmagic@dsl@defkind\fi}%
+    \fi
+  \fi
   \ifnum#2=1
     \edef\umlmagic@dsl@s{#4}\edef\umlmagic@dsl@e{#3}%
     \let\umlmagic@dsl@rs\umlmagic@dsl@rb \let\umlmagic@dsl@ms\umlmagic@dsl@mb
@@ -996,6 +1004,8 @@
   \DeclareDocumentCommand\GeneralizationSet{O{} m m m}{\umlgenset[##1]{##2}{##3}{##4}}%
   \DeclareDocumentCommand\PackageFit{O{} m m m}{%
     \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlpackagefit{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\ModelFit{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlmodelfit{##1}{##2}{{##3}{##4}}}%
   \DeclareDocumentCommand\Model{O{} m m}{\umlmagic@dsl@one\umlmodel{##1}{##2}{##3}}%
   \DeclareDocumentCommand\Profile{O{} m m}{\umlmagic@dsl@one\umlprofile{##1}{##2}{##3}}%
   \DeclareDocumentCommand\Ownership{O{} m m}{\umlowns[##1]{##2}{##3}}%
@@ -1031,6 +1041,7 @@
   \DeclareDocumentCommand\Node{O{} m m O{}}{\umlmagic@dsl@emit\umlnode{##1}{##2}{{##3}{##4}}}%
   \DeclareDocumentCommand\Device{O{} m m O{}}{\umlmagic@dsl@emit\umlnode{uml keyword=device,##1}{##2}{{##3}{##4}}}%
   \DeclareDocumentCommand\ExecutionEnvironment{O{} m m O{}}{\umlmagic@dsl@emit\umlnode{uml keyword=executionEnvironment,##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\ArtifactIcon{O{} m m}{\umlmagic@dsl@emit\umlartifacticon{##1}{##2}{{##3}}}%
   \DeclareDocumentCommand\Artifact{O{} m m O{}}{\umlmagic@dsl@emit\umlartifact{##1}{##2}{{##3}{##4}}}%
   \DeclareDocumentCommand\DeploymentSpecification{O{} m m O{}}{\umlmagic@dsl@emit\umlartifact{uml keyword=deployment spec,##1}{##2}{{##3}{##4}}}%
   \DeclareDocumentCommand\NodeFit{O{} m m m}{%
@@ -1763,6 +1774,15 @@
   \begin{pgfonlayer}{\umlmagic@lay}\umlmagic@tmp\umlmagic@cube{\umlmagic@obid}\end{pgfonlayer}%
   \expandafter\xdef\csname umlmagic@isfit@\umlmagic@obid\endcsname{1}%
   \endgroup}
+\NewDocumentCommand\umlartifacticon{O{} m}{%
+  \begingroup\def\umlmagic@obfk{artifact}\umlmagic@obscan{#1}{#2}%
+  \edef\umlmagic@tmp{\noexpand\node[align=center,inner sep=1mm,name={\umlmagic@obid},\unexpanded{#1}]{%
+    \noexpand\tikz[baseline=0pt,uml diagram]{\noexpand\draw[uml line,fill=umlfill-ob]
+      (0,0) -- (0,8mm) -- (4.2mm,8mm) -- (6.4mm,5.8mm) -- (6.4mm,0) -- cycle;
+      \noexpand\draw[uml line] (4.2mm,8mm) -- (4.2mm,5.8mm) -- (6.4mm,5.8mm);}%
+    \noexpand\\[1mm]\noexpand\umlmagic@font\unexpanded{#2}};}%
+  \umlmagic@tmp
+  \endgroup}
 \NewDocumentCommand\umlartifact{O{} m m}{%
   \begingroup\def\umlmagic@obfk{artifact}\umlmagic@obscan{#1}{#2}%
   \ifx\umlmagic@obkw\@empty\def\umlmagic@obkw{artifact}\fi
@@ -2206,6 +2226,10 @@
     \draw[uml line] (\umlmagic@tm@xa,0.2) -- (\umlmagic@tm@xa,0.7) (\umlmagic@tm@x,0.2) -- (\umlmagic@tm@x,0.7);
     \draw[uml line,<->] (\umlmagic@tm@xa,0.5) -- (\umlmagic@tm@x,0.5)
       node[midway,above,inner sep=0.6mm,uml label]{##3};}%
+  \DeclareDocumentCommand\TDestroy{m m m}{%
+    \umlmagic@tm@xof{##2}\edef\umlmagic@tm@yp{\umlmagic@tm@gety{##1}{##3}}%
+    \draw[uml line] (\umlmagic@tm@x-0.15,\umlmagic@tm@yp-0.15) -- (\umlmagic@tm@x+0.15,\umlmagic@tm@yp+0.15)
+      (\umlmagic@tm@x-0.15,\umlmagic@tm@yp+0.15) -- (\umlmagic@tm@x+0.15,\umlmagic@tm@yp-0.15);}%
   \DeclareDocumentCommand\TTicks{m}{\def\umlmagic@tm@ticks{##1}}%
 }
 \def\umlmagic@tm@finish{%
