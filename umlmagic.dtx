@@ -83,7 +83,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \usepackage[hidelinks]{hyperref}
 \AtBeginDocument{\hypersetup{hidelinks}}
 \newcommand\TikZ{Ti\emph{k}Z}
-\def\umlmagicversion{0.2.1}
+\def\umlmagicversion{0.2.2}
 \def\umlmagicdate{2026/12/18}
 \DisableCrossrefs
 \setlength{\parindent}{0pt}
@@ -677,17 +677,17 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 %<*ex-uc-atm>
 \begin{umldiagram}[colors,straight]
   \Actor[at={(-1.5,0)}]{cu}{Customer}
-  \Actor[at={(12,0)}]{bk}{Bank}
-  \UseCase[at={(5.5,2.4)}]{wd}{Withdraw}
+  \Actor[at={(12.5,0)}]{bk}{Bank}
+  \UseCase[at={(4.5,2.4)}]{wd}{Withdraw}
   \UseCase[at={(5.5,0.6)}]{dp}{Deposit}
   \UseCase[at={(5.5,-1.2)}]{rg}{Register ATM}
-  \UseCase[at={(2.8,3.9)}]{ci}{Card Identification}
+  \UseCase[at={(9.8,2.4)}]{ci}{Card Identification}
   \Subject{atm}{ATMsystem}{wd,dp,rg,ci}
-  \Association[mult 2=1]{cu -- wd}
-  \Association[mult 2=1]{cu -- dp}
-  \Association[mult 2=1]{cu -- rg}
-  \Association[mult 1=1]{bk -- dp}
-  \Association[mult 1=1]{bk -- rg}
+  \Association{cu -- wd}
+  \Association{cu -- dp}
+  \Association{cu -- rg}
+  \Association{bk -- dp}
+  \Association{bk -- rg}
   \Include{wd -> ci}
 \end{umldiagram}
 %</ex-uc-atm>
@@ -1859,8 +1859,13 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \def\umlmagic@dsl@decide{%
   \dimen4=\dimen0 \ifdim\dimen4<\z@\dimen4=-\dimen4\fi
   \dimen6=\dimen2 \ifdim\dimen6<\z@\dimen6=-\dimen6\fi
-  \ifumlmagic@dsl@straight\ifdim\dimen4<\dimen6 \dimen4=0pt \else\dimen6=0pt \fi\fi
   \global\def\umlmagic@dsl@rt{}%
+  \ifumlmagic@dsl@straight
+    \pgfmathparse{int(round(atan2(\the\dimen2,\the\dimen0)))}\xdef\umlmagic@dsl@ang{\pgfmathresult}%
+    \pgfmathparse{int(round(atan2(\the\dimen2,\the\dimen0)+180))}\xdef\umlmagic@dsl@angb{\pgfmathresult}%
+    \xdef\umlmagic@dsl@sa{\umlmagic@dsl@s.\umlmagic@dsl@ang}\xdef\umlmagic@dsl@ea{\umlmagic@dsl@e.\umlmagic@dsl@angb}%
+    \ifdim\dimen4>\dimen6 \global\umlmagic@dsl@vertfalse\else\global\umlmagic@dsl@verttrue\fi
+  \else
   \ifdim\dimen6<0.8mm
     \global\umlmagic@dsl@vertfalse
     \ifdim\dimen0>\z@
@@ -1888,7 +1893,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
     \else
       \xdef\umlmagic@dsl@ea{\umlmagic@dsl@e.north}%
     \fi
-  \fi\fi}
+  \fi\fi\fi}
 \def\umlmagic@dsl@hop#1#2#3#4#5{%
   \edef\umlmagic@dsl@kind{#1}%
   \ifx\umlmagic@dsl@kind\umlmagic@dsl@kdefault\let\umlmagic@dsl@kind\umlmagic@dsl@defkind\fi
@@ -4608,7 +4613,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 # umlmagic - UML 2.5.1 diagrams with TikZ
 
 LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
-defined once, in a shared core, and every diagram type reuses it. Version 0.2.1 has the
+defined once, in a shared core, and every diagram type reuses it. Version 0.2.2 has the
 class diagram (with the examples of the OMG specification and the Jacobson stereotypes
 boundary, control and entity) and the use case diagram (actors, use cases, subject,
 include and extend, with the OMG examples), colour for every element and stereotypes defined

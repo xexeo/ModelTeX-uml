@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 - 2026-12-18
+- Mode `straight`: lines leave and arrive at the border point facing the other node (anchors by angle), so lines of one node no longer share a point.
+- ATM example redrawn without multiplicities; site images re-rendered at higher resolution.
+
 ## 0.2.1 - 2026-12-18
 - Colour of every element: `uml fill`, `color` in `umldiagram`, `\umlsetcolor`.
 - `\declarestereotype[color=..,stereotypename=..]{base}{command}` defines a stereotype and its command.
