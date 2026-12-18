@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0 - 2026-12-18
+- Profile diagram (OMG clause 12.3): `Metaclass`, `Stereotype`, `Extension` (filled triangle, `{required}`), `ProfileFit`, `MetaclassReference` and `MetamodelReference` («reference»), `StereotypedClass` (applied stereotype with tagged values) and `StereotypeIcon`.
+- Three new examples.
+
 ## 0.11.1 - 2026-12-18
 - Review of the earlier diagrams. Fix: `Deploy`, `Manifestation` and `Usage` keep their keyword when the chain is written with `..>`.
 - New: `ModelFit` (a model drawn around members), `ArtifactIcon` (the icon-only artifact), `TDestroy` (destruction occurrence in timing diagrams).

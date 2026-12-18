@@ -95,6 +95,7 @@
   uml generalization/.style={uml tips={}{uml triangle},uml end shift=4.5mm},
   uml realization/.style={uml generalization,dashed},
   uml dependency/.style={uml tips={}{uml open},dashed,uml end shift=3.5mm},
+  uml extension/.style={uml tips={}{uml filled triangle},uml end shift=4.5mm},
   uml association/.style={uml line},
   uml directed association/.style={uml tips={}{uml open},uml end shift=3.5mm},
   uml aggregation/.style={uml tips={uml diamond}{},uml start shift=6mm},
@@ -413,6 +414,9 @@
 \umlsetkeyword{apply}{apply}
 \umlsetkeyword{profile}{profile}
 \umlsetkeyword{deploy}{deploy}
+\umlsetkeyword{reference}{reference}
+\umlsetkeyword{metaclass}{metaclass}
+\umlsetkeyword{stereotype}{stereotype}
 \umlsetkeyword{manifest}{manifest}
 \umlsetkeyword{extension points}{extension points}
 \def\umlmagic@usecaseext{}
@@ -708,6 +712,9 @@
 \def\umlmagic@dsl@style@intr{uml transition,uml bolt}
 \def\umlmagic@dsl@style@exc{uml tips={}{},uml bolt,uml side name}
 \def\umlmagic@dsl@style@pimport{uml dependency,uml side name}
+\def\umlmagic@dsl@style@mref{uml dependency,uml side name}
+\def\umlmagic@dsl@style@ext{uml extension}
+\def\umlmagic@dsl@auto@mref{\umlmagic@guil{\umlkw{reference}}}
 \def\umlmagic@dsl@style@paccess{uml dependency,uml side name}
 \def\umlmagic@dsl@style@pmerge{uml dependency,uml side name}
 \def\umlmagic@dsl@style@papply{uml dependency,uml side name}
@@ -1059,6 +1066,15 @@
     \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlstructure{uml fillkind=instance,uml heading={\ },##1}{##2}{{\umlmagic@fmtinstance{##3}}{##4}}}%
   \DeclareDocumentCommand\Link{O{} m}{\umlmagic@dsl@chain{assoc}{##1}{##2}}%
   \DeclareDocumentCommand\SlotLink{O{} m}{\umlmagic@dsl@chain{dassoc}{##1}{##2}}%
+  \DeclareDocumentCommand\Metaclass{O{} m m}{\umlmagic@dsl@emit\umlstereoclass{##1}{##2}{{metaclass}{##3}{}{}}}%
+  \DeclareDocumentCommand\Stereotype{O{} m m m}{\umlmagic@dsl@emit\umlstereoclass{##1}{##2}{{stereotype}{##3}{##4}{}}}%
+  \DeclareDocumentCommand\StereotypedClass{O{} m m m m}{\umlmagic@dsl@emit\umlstereoclass{##1}{##2}{{##3}{##4}{##5}{}}}%
+  \DeclareDocumentCommand\Extension{O{} m}{\umlmagic@dsl@chain{ext}{##1}{##2}}%
+  \DeclareDocumentCommand\MetaclassReference{O{} m}{\umlmagic@dsl@chain{mref}{##1}{##2}}%
+  \DeclareDocumentCommand\MetamodelReference{O{} m}{\umlmagic@dsl@chain{mref}{##1}{##2}}%
+  \DeclareDocumentCommand\ProfileFit{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlprofilefit{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\StereotypeIcon{O{} m m m}{\umlmagic@dsl@emit\umlstereoicon{##1}{##2}{{##3}{##4}}}%
   \DeclareDocumentCommand\Component{O{} m m}{\umlmagic@dsl@emit\umlcomponent{##1}{##2}{{##3}}}%
   \DeclareDocumentCommand\Part{O{} m m}{\umlmagic@dsl@one\umlpart{##1}{##2}{##3}}%
   \DeclareDocumentCommand\Port{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlport{##1}{##2}}%
@@ -1831,6 +1847,15 @@
     minimum width=22mm,name={\umlmagic@obid},\unexpanded{#1}]{\noexpand\umlmagic@font
     \noexpand\begin{tabular}{@{}c@{}}\noexpand\umlmagic@fmtinstance{\unexpanded{#2}}\noexpand\\
     \unexpanded{#3}\noexpand\end{tabular}};}%
+  \umlmagic@tmp
+  \endgroup}
+\NewDocumentCommand\umlprofilefit{O{} m m}{%
+  \begingroup\def\umlmagic@pkgkw{\umlkw{profile}}\umlpackagefit[#1]{#2}{#3}\endgroup}
+\NewDocumentCommand\umlstereoicon{O{} m m}{%
+  \begingroup\umlmagic@obscan{#1}{#2}%
+  \edef\umlmagic@tmp{\noexpand\node[align=center,inner sep=1mm,name={\umlmagic@obid},\unexpanded{#1}]%
+    {\noexpand\umlmagic@font\noexpand\begin{tabular}{@{}c@{}}\unexpanded{#3}\noexpand\\[1mm]
+    \noexpand\bfseries\unexpanded{#2}\noexpand\end{tabular}};}%
   \umlmagic@tmp
   \endgroup}
 \umlsetkeyword{create}{create}

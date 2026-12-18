@@ -99,6 +99,9 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
           \file{umlmagic-ex-obj-values.tex}{\from{umlmagic.dtx}{ex-obj-values}}
           \file{umlmagic-ex-obj-links.tex}{\from{umlmagic.dtx}{ex-obj-links}}
           \file{umlmagic-ex-obj-struct.tex}{\from{umlmagic.dtx}{ex-obj-struct}}
+          \file{umlmagic-ex-prof-extension.tex}{\from{umlmagic.dtx}{ex-prof-extension}}
+          \file{umlmagic-ex-prof-ejb.tex}{\from{umlmagic.dtx}{ex-prof-ejb}}
+          \file{umlmagic-ex-prof-apply.tex}{\from{umlmagic.dtx}{ex-prof-apply}}
           \file{umlmagic-ex-composite.tex}{\from{umlmagic.dtx}{ex-composite}}
           \file{umlmagic-ex-assocclass.tex}{\from{umlmagic.dtx}{ex-assocclass}}
           \file{umlmagic-ex-qualified.tex}{\from{umlmagic.dtx}{ex-qualified}}
@@ -125,7 +128,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \usepackage[hidelinks]{hyperref}
 \AtBeginDocument{\hypersetup{hidelinks}}
 \newcommand\TikZ{Ti\emph{k}Z}
-\def\umlmagicversion{0.11.1}
+\def\umlmagicversion{0.12.0}
 \def\umlmagicdate{2026/12/18}
 \DisableCrossrefs
 \setlength{\parindent}{0pt}
@@ -193,6 +196,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % 9 & Communication & 0.9.0 & lifelines linked by connectors, numbered messages\\
 % 10 & Timing and interaction overview & 0.10.0 & states along a time axis, value lifelines, interaction uses in a flow\\
 % 11 & Object & 0.11.0, 0.11.1 & instances with slots and values, links, slots as links, nested roles\\
+% 12 & Profile & \textbf{0.12.0} & metaclasses, stereotypes, extensions, profile application, icons\\
 % \bottomrule
 % \end{tabular}
 % \caption{Phases of the package.}
@@ -1717,6 +1721,61 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 %</ex-obj-struct>
 % \fi
 %
+% \section{Profile diagrams (phase 12)}\label{sec:prof}
+% Profile diagrams are \texttt{umldiagram}s; the frame is \texttt{frame=\{profile Name\}}. The names follow the OMG model (clause 12.3).
+%
+% \begin{description}
+% \item[\cs{Metaclass}\oarg{keys}\marg{id}\marg{name}] a class box with the keyword \guillemotleft metaclass\guillemotright.
+% \item[\cs{Stereotype}\oarg{keys}\marg{id}\marg{name}\marg{properties}] a class box with the keyword \guillemotleft stereotype\guillemotright; the third group lists the properties (the tags), one per line, and may be empty.
+% \item[\cs{Extension}\marg{S -> M}] the extension: a solid line with a filled triangle at the metaclass. The adornment \texttt{\{required\}} is a label, \cs{Extension}\marg{S -> \textbar\textbackslash\{required\textbackslash\}\textbar\ M}.
+% \item[\cs{ProfileFit}\oarg{keys}\marg{id}\marg{name}\marg{members}] a profile drawn around members already placed, with the keyword \guillemotleft profile\guillemotright; \cs{Profile} is the compact form. \cs{ProfileApplication}\marg{P -> Q} is the dashed arrow with \guillemotleft apply\guillemotright, and \cs{MetaclassReference} and \cs{MetamodelReference}\marg{Q -> M} the dashed arrow with \guillemotleft reference\guillemotright.
+% \item[\cs{StereotypedClass}\oarg{keys}\marg{id}\marg{stereotype}\marg{name}\marg{values}] a class with an applied stereotype above its name, and the tagged values in the compartment, written \texttt{name = value}. The keyword of several stereotypes is a comma list.
+% \item[\cs{StereotypeIcon}\oarg{keys}\marg{id}\marg{name}\marg{icon}] the presentation with an icon: the box is replaced by the icon, drawn by the code of the last group (a picture, an \cs{includegraphics}), with the name below.
+% \end{description}
+%
+% \umlexample{prof-extension}{A stereotype extending a metaclass, and a required extension (OMG, figures 12.19 and 12.20)}
+% \iffalse
+%<*ex-prof-extension>
+\begin{umldiagram}[colors,straight]
+  \Stereotype[at={(0,0)}]{home}{Home}{}
+  \Metaclass[at={(8,0)}]{iface}{Interface}
+  \Extension{home -> iface}
+  \Stereotype[at={(0,-3.2)}]{bean}{Bean}{}
+  \Metaclass[at={(8,-3.2)}]{comp}{Component}
+  \Extension{bean -> |\{required\}| comp}
+\end{umldiagram}
+%</ex-prof-extension>
+% \fi
+% \umlexample{prof-ejb}{A simple profile, drawn around its metaclass and stereotypes (OMG, figure 12.21)}
+% \iffalse
+%<*ex-prof-ejb>
+\begin{umldiagram}[colors,straight]
+  \Metaclass[at={(0,0)}]{comp}{Component}
+  \Stereotype[at={(0,-4)}]{bean}{Bean}{}
+  \Stereotype[at={(-3.6,-8)}]{ent}{Entity}{persistent : Boolean}
+  \Stereotype[at={(3.6,-8)}]{ses}{Session}{stateful : Boolean}
+  \Extension{bean -> |\{required\}| comp}
+  \Generalization{ent -> bean}
+  \Generalization{ses -> bean}
+  \ProfileFit{ejb}{EJB}{comp,bean,ent,ses}
+\end{umldiagram}
+%</ex-prof-ejb>
+% \fi
+% \umlexample{prof-apply}{Applying a profile to a package, a reference to a metaclass, an element with an applied stereotype, and an icon (OMG, clause 12.3.4)}
+% \iffalse
+%<*ex-prof-apply>
+\begin{umldiagram}[colors,straight]
+  \Package[at={(0,0)}]{shop}{Shop}
+  \Profile[at={(8,0)}]{ejb}{EJB}
+  \ProfileApplication{shop -> ejb}
+  \Metaclass[at={(16,0)}]{comp}{Component}
+  \MetaclassReference{ejb -> comp}
+  \StereotypedClass[at={(0,-3.6)}]{ord}{Entity}{Order}{date : Date\\ persistent = true}
+  \StereotypeIcon[at={(8,-3.6)}]{ico}{Order}{\tikz[uml diagram]\draw[uml line,fill=green!25] (0,0) circle (4mm) node{\textbf{E}};}
+\end{umldiagram}
+%</ex-prof-apply>
+% \fi
+%
 % \section{Models from other tools}\label{sec:xmi}
 %
 % UML tools export models as XMI (XML Metadata Interchange), the OMG interchange format of
@@ -2205,6 +2264,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   uml generalization/.style={uml tips={}{uml triangle},uml end shift=4.5mm},
   uml realization/.style={uml generalization,dashed},
   uml dependency/.style={uml tips={}{uml open},dashed,uml end shift=3.5mm},
+  uml extension/.style={uml tips={}{uml filled triangle},uml end shift=4.5mm},
   uml association/.style={uml line},
   uml directed association/.style={uml tips={}{uml open},uml end shift=3.5mm},
   uml aggregation/.style={uml tips={uml diamond}{},uml start shift=6mm},
@@ -2605,6 +2665,9 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \umlsetkeyword{apply}{apply}
 \umlsetkeyword{profile}{profile}
 \umlsetkeyword{deploy}{deploy}
+\umlsetkeyword{reference}{reference}
+\umlsetkeyword{metaclass}{metaclass}
+\umlsetkeyword{stereotype}{stereotype}
 \umlsetkeyword{manifest}{manifest}
 \umlsetkeyword{extension points}{extension points}
 \def\umlmagic@usecaseext{}
@@ -2936,6 +2999,9 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \def\umlmagic@dsl@style@intr{uml transition,uml bolt}
 \def\umlmagic@dsl@style@exc{uml tips={}{},uml bolt,uml side name}
 \def\umlmagic@dsl@style@pimport{uml dependency,uml side name}
+\def\umlmagic@dsl@style@mref{uml dependency,uml side name}
+\def\umlmagic@dsl@style@ext{uml extension}
+\def\umlmagic@dsl@auto@mref{\umlmagic@guil{\umlkw{reference}}}
 \def\umlmagic@dsl@style@paccess{uml dependency,uml side name}
 \def\umlmagic@dsl@style@pmerge{uml dependency,uml side name}
 \def\umlmagic@dsl@style@papply{uml dependency,uml side name}
@@ -3287,6 +3353,15 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
     \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlstructure{uml fillkind=instance,uml heading={\ },##1}{##2}{{\umlmagic@fmtinstance{##3}}{##4}}}%
   \DeclareDocumentCommand\Link{O{} m}{\umlmagic@dsl@chain{assoc}{##1}{##2}}%
   \DeclareDocumentCommand\SlotLink{O{} m}{\umlmagic@dsl@chain{dassoc}{##1}{##2}}%
+  \DeclareDocumentCommand\Metaclass{O{} m m}{\umlmagic@dsl@emit\umlstereoclass{##1}{##2}{{metaclass}{##3}{}{}}}%
+  \DeclareDocumentCommand\Stereotype{O{} m m m}{\umlmagic@dsl@emit\umlstereoclass{##1}{##2}{{stereotype}{##3}{##4}{}}}%
+  \DeclareDocumentCommand\StereotypedClass{O{} m m m m}{\umlmagic@dsl@emit\umlstereoclass{##1}{##2}{{##3}{##4}{##5}{}}}%
+  \DeclareDocumentCommand\Extension{O{} m}{\umlmagic@dsl@chain{ext}{##1}{##2}}%
+  \DeclareDocumentCommand\MetaclassReference{O{} m}{\umlmagic@dsl@chain{mref}{##1}{##2}}%
+  \DeclareDocumentCommand\MetamodelReference{O{} m}{\umlmagic@dsl@chain{mref}{##1}{##2}}%
+  \DeclareDocumentCommand\ProfileFit{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlprofilefit{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\StereotypeIcon{O{} m m m}{\umlmagic@dsl@emit\umlstereoicon{##1}{##2}{{##3}{##4}}}%
   \DeclareDocumentCommand\Component{O{} m m}{\umlmagic@dsl@emit\umlcomponent{##1}{##2}{{##3}}}%
   \DeclareDocumentCommand\Part{O{} m m}{\umlmagic@dsl@one\umlpart{##1}{##2}{##3}}%
   \DeclareDocumentCommand\Port{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlport{##1}{##2}}%
@@ -4170,6 +4245,26 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
     minimum width=22mm,name={\umlmagic@obid},\unexpanded{#1}]{\noexpand\umlmagic@font
     \noexpand\begin{tabular}{@{}c@{}}\noexpand\umlmagic@fmtinstance{\unexpanded{#2}}\noexpand\\
     \unexpanded{#3}\noexpand\end{tabular}};}%
+  \umlmagic@tmp
+  \endgroup}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% \subsection{Profile diagrams}\label{sec:impl-prof}
+%
+% A profile diagram reuses the class box, with the keywords \guillemotleft metaclass\guillemotright{} and \guillemotleft stereotype\guillemotright, the package of the package diagram with the keyword \guillemotleft profile\guillemotright, and the dependencies of the package diagram, whose keyword here is \guillemotleft reference\guillemotright{} for the references of a profile and \guillemotleft apply\guillemotright{} for its application. The one new symbol is the extension, a solid line from a stereotype to the metaclass it extends, with a filled triangle at the metaclass. A stereotype with an icon replaces the box of its elements by the icon with the name below.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\NewDocumentCommand\umlprofilefit{O{} m m}{%
+  \begingroup\def\umlmagic@pkgkw{\umlkw{profile}}\umlpackagefit[#1]{#2}{#3}\endgroup}
+\NewDocumentCommand\umlstereoicon{O{} m m}{%
+  \begingroup\umlmagic@obscan{#1}{#2}%
+  \edef\umlmagic@tmp{\noexpand\node[align=center,inner sep=1mm,name={\umlmagic@obid},\unexpanded{#1}]%
+    {\noexpand\umlmagic@font\noexpand\begin{tabular}{@{}c@{}}\unexpanded{#3}\noexpand\\[1mm]
+    \noexpand\bfseries\unexpanded{#2}\noexpand\end{tabular}};}%
   \umlmagic@tmp
   \endgroup}
 %    \end{umlcode}
@@ -7197,12 +7292,12 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 # umlmagic - UML 2.5.1 diagrams with TikZ
 
 LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
-defined once, in a shared core, and every diagram type reuses it. Version 0.11.1 has the
+defined once, in a shared core, and every diagram type reuses it. Version 0.12.0 has the
 class diagram (with the examples of the OMG specification and the Jacobson stereotypes
 boundary, control and entity) and the use case diagram (actors, use cases, subject,
 include and extend, with the OMG examples), colour for every element and stereotypes defined
-by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), the package diagram (nesting, imports, merges, models and profiles) and the state machine diagram (states, regions, pseudostates, transitions, graphical transition symbols, protocol state machines) and the activity diagram (actions, control and object nodes, pins, flows, swimlanes, regions, exception handlers, pins), and the component and composite structure diagram (components, ports, provided and required interfaces, parts, connectors, collaborations), and the deployment diagram (nodes, devices, execution environments, artifacts, deployment specifications, communication paths), and the communication diagram (lifelines, connectors, numbered messages), the timing diagram, the interaction overview diagram and the object diagram; every new diagram type is a new
-minor version, and the complete UML is 1.0.0. Next: the profile diagram and the review for 1.0.0.
+by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), the package diagram (nesting, imports, merges, models and profiles) and the state machine diagram (states, regions, pseudostates, transitions, graphical transition symbols, protocol state machines) and the activity diagram (actions, control and object nodes, pins, flows, swimlanes, regions, exception handlers, pins), and the component and composite structure diagram (components, ports, provided and required interfaces, parts, connectors, collaborations), and the deployment diagram (nodes, devices, execution environments, artifacts, deployment specifications, communication paths), and the communication diagram (lifelines, connectors, numbered messages), the timing diagram, the interaction overview diagram and the object diagram and the profile diagram; every new diagram type is a new
+minor version, and the complete UML is 1.0.0. Next: the review for 1.0.0.
 
 Web site: https://xexeo.github.io/uml-magic/
 
@@ -7425,6 +7520,12 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 (in \texttt{umldiagram})
 \cs{Instance}\texttt{\{id\}\{name : T\}\{slots\}} \cs{InstanceValue}\texttt{\{id\}\{name : T\}\{value\}}
 \cs{Link}\texttt{\{a -- b\}} \cs{SlotLink}\texttt{\{a -> \textbar slot\textbar\ b\}} \cs{InstanceFit}\texttt{\{id\}\{name\}\{members\}}
+\end{qbox}
+\begin{qbox}{package}{Profile diagram}
+(in \texttt{umldiagram})
+\cs{Metaclass}\texttt{\{id\}\{name\}} \cs{Stereotype}\texttt{\{id\}\{name\}\{props\}} \cs{Extension}\texttt{\{S -> \textbar\textbackslash\{required\textbackslash\}\textbar\ M\}}
+\cs{ProfileFit}\texttt{\{id\}\{name\}\{members\}} \cs{ProfileApplication} \cs{MetaclassReference} \cs{MetamodelReference}
+\cs{StereotypedClass}\texttt{\{id\}\{St\}\{name\}\{values\}} \cs{StereotypeIcon}\texttt{\{id\}\{name\}\{icon\}}
 \end{qbox}
 \begin{qbox}{usecase}{Sequence diagram}
 (\texttt{umlsequence})\par

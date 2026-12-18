@@ -36,7 +36,7 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 </header>
 <main>
 <h2>What it is</h2>
-<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>0.11.1</b> covers class, use case, sequence, package, state machine, activity, component, composite structure, deployment, communication, timing, interaction overview and object diagrams, with the examples of the OMG specification, plus the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
+<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>0.12.0</b> covers class, use case, sequence, package, state machine, activity, component, composite structure, deployment, communication, timing, interaction overview, object and profile diagrams, with the examples of the OMG specification, plus the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
 
 <h2>A short syntax, a safe one</h2>
 <p>Nodes chain automatically with an implicit cursor, relations are written as chains, and raw TikZ still works inside. The short commands exist only inside the <code>umldiagram</code> environment, so they never clash with beamer, amsmath or todonotes.</p>
@@ -169,6 +169,16 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 <div class="fig"><img src="ex-obj-values.png" alt="Instances with values and slots"></div>
 <div class="fig"><img src="ex-obj-links.png" alt="Links"></div>
 <div class="fig"><img src="ex-obj-struct.png" alt="Nested roles"></div>
+<h2>Profiles</h2>
+<p>Metaclasses, stereotypes, extensions, profile application and references, applied stereotypes and icons (OMG clause 12.3).</p>
+<pre><code>\begin{umldiagram}[colors,straight]
+  \Stereotype[at={(0,0)}]{bean}{Bean}{}
+  \Metaclass[at={(8,0)}]{comp}{Component}
+  \Extension{bean -&gt; |\{required\}| comp}
+\end{umldiagram}</code></pre>
+<div class="fig"><img src="ex-prof-extension.png" alt="Extensions"></div>
+<div class="fig"><img src="ex-prof-ejb.png" alt="A simple profile"></div>
+<div class="fig"><img src="ex-prof-apply.png" alt="Applying a profile"></div>
 <h2>Jacobson stereotypes</h2>
 <pre><code>\begin{umldiagram}[LR,gap=2.4cm]
   \Actor{u}{User}  \Boundary{b}{LoginForm}
