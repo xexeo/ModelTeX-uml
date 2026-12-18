@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 - 2026-12-18
+- Component and composite structure diagram (OMG clauses 11.2, 11.3, 11.6 and 11.7): `Component` (icon, compartments for provided and required interfaces, realizations and artifacts), `Port`, `Part` (multiplicity, role, keyword, values).
+- Interfaces in ball and socket notation: `ProvidedInterface`, `RequiredInterface` (key `uml dir`) and `AssemblyConnector` (ball inside socket on the line).
+- `ComponentFit` and `ClassFit` draw the internal structure around existing parts; `PartConnector`.
+- Collaborations: `Collaboration`, `CollaborationUse`, `CollaborationFit`, `RoleBinding`.
+- Colour kinds `component` and `part`; five new examples.
+
 ## 0.6.1 - 2026-12-18
 - Pins (OMG clause 16): arrow inside the pin (`uml pin arrow`), streaming pins (`uml stream`, filled), exception pins (`uml exception`), annotations `{stream}`, `{control}` and `[state]`, `ControlPin`, `ValuePin`, standalone `Pin`, `ParameterSet`.
 - `LocalPrecondition` and `LocalPostcondition` notes attached to an action.

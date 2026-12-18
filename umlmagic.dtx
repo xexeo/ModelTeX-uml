@@ -81,6 +81,11 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
           \file{umlmagic-ex-act-regions.tex}{\from{umlmagic.dtx}{ex-act-regions}}
           \file{umlmagic-ex-act-params.tex}{\from{umlmagic.dtx}{ex-act-params}}
           \file{umlmagic-ex-act-pins.tex}{\from{umlmagic.dtx}{ex-act-pins}}
+          \file{umlmagic-ex-cmp-ports.tex}{\from{umlmagic.dtx}{ex-cmp-ports}}
+          \file{umlmagic-ex-cmp-component.tex}{\from{umlmagic.dtx}{ex-cmp-component}}
+          \file{umlmagic-ex-cmp-wiring.tex}{\from{umlmagic.dtx}{ex-cmp-wiring}}
+          \file{umlmagic-ex-cmp-structure.tex}{\from{umlmagic.dtx}{ex-cmp-structure}}
+          \file{umlmagic-ex-cmp-collab.tex}{\from{umlmagic.dtx}{ex-cmp-collab}}
           \file{umlmagic-ex-composite.tex}{\from{umlmagic.dtx}{ex-composite}}
           \file{umlmagic-ex-assocclass.tex}{\from{umlmagic.dtx}{ex-assocclass}}
           \file{umlmagic-ex-qualified.tex}{\from{umlmagic.dtx}{ex-qualified}}
@@ -106,7 +111,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \usepackage[hidelinks]{hyperref}
 \AtBeginDocument{\hypersetup{hidelinks}}
 \newcommand\TikZ{Ti\emph{k}Z}
-\def\umlmagicversion{0.6.1}
+\def\umlmagicversion{0.7.0}
 \def\umlmagicdate{2026/12/18}
 \DisableCrossrefs
 \setlength{\parindent}{0pt}
@@ -168,8 +173,8 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % 3 & Sequence & 0.3.0 & lifeline, messages, activations, fragments\\
 % 4 & Package & 0.4.0 & nesting, ownership, import, access, merge, models, profiles\\
 % 5 & State machine & 0.5.0 & states, regions, pseudostates, transitions, protocol\\
-% 6 & Activity & \textbf{0.6.0} & actions, control and object nodes, flows, partitions, regions\\
-% 7 & Component and composite structure & planned & ports, ball and socket, parts\\
+% 6 & Activity & 0.6.0, 0.6.1 & actions, control and object nodes, flows, partitions, regions\\
+% 7 & Component and composite structure & \textbf{0.7.0} & components, ports, ball and socket, parts, collaborations\\
 % 8 & Deployment & planned & nodes (3D box), artifacts\\
 % 9 & Communication, timing, interaction overview & planned & numbered messages, time axes\\
 % \bottomrule
@@ -1324,6 +1329,115 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 %</ex-act-params>
 % \fi
 %
+% \section{Component and composite structure diagrams (phase 7)}\label{sec:cmp}
+% These diagrams are drawn in \texttt{umldiagram} too. The colour kinds are \texttt{component} and \texttt{part}; the frame is \texttt{frame=\{cmp Name\}}. The names follow the OMG model (clauses 11.2, 11.3, 11.6 and 11.7).
+%
+% \begin{description}
+% \item[\cs{Component}\oarg{keys}\marg{id}\marg{name}] a classifier box with the keyword \guillemotleft component\guillemotright{} and the icon. The compartments of the black-box and white-box notations are keys: \texttt{uml provided=}, \texttt{uml required=}, \texttt{uml realizations=} and \texttt{uml artifacts=}, each a comma list.
+% \item[\cs{Port}\oarg{keys}\marg{id}\marg{label}] the small square of a port, put on the border with \texttt{at=\{(c.east)\}}; the label is written beside it, on the side given by \texttt{uml pos}, in the form \texttt{name : Type [mult]}.
+% \item[\cs{ProvidedInterface}\oarg{keys}\marg{id}\marg{name}] the ball, on a stick that leaves the point given by \texttt{at} in the direction \texttt{uml dir=right}, \texttt{left}, \texttt{up} or \texttt{down}; several interfaces on one ball are listed with commas. \cs{RequiredInterface} is the socket, in the same way.
+% \item[\cs{AssemblyConnector}\oarg{keys}\marg{provider anchor}\marg{requirer anchor}\marg{label}] the connector in ball-and-socket notation between two simple ports: the line with the ball (towards the provider) inside the socket, turned along the line. The anchors are TikZ points, such as \texttt{po.east}.
+% \item[\cs{Part}\oarg{keys}\marg{id}\marg{name : Type}\marg{values}] a part box; \texttt{dashed} makes it a role, \texttt{uml mult=}\meta{m} writes the multiplicity in the corner and \texttt{uml keyword=} adds the keyword above the name. The optional last group is the compartment of the values of the properties.
+% \item[\cs{PartConnector}\marg{A -- B}] a connector between parts or ports, written as an association (so the chain operators and the labels work as usual); \cs{RoleBinding}\marg{use .. \textbar role\textbar\ client} is the dashed line of a collaboration use, written with the dotted operator and the name of the role at the client end.
+% \item[\cs{ComponentFit} and \cs{ClassFit}\oarg{keys}\marg{id}\marg{name}\marg{members}] a component or a class drawn around the parts, ports and classes that are already placed, with the heading \emph{internal structure} (\texttt{uml heading=} changes it, as in \emph{packaged elements}). Ports of the box itself are placed afterwards with \texttt{at=\{(id.west)\}}.
+% \item[\cs{Collaboration}\marg{id}\marg{name} and \cs{CollaborationUse}\marg{id}\marg{occurrence : Type}] a dashed ellipse. \cs{CollaborationFit}\marg{id}\marg{name}\marg{roles} draws it around the roles of the collaboration.
+% \end{description}
+% The interfaces as classifiers, with the realization and the usage arrows, are drawn with \cs{Interface}, \cs{Realization} and \cs{Usage} of the class diagram.
+%
+% \umlexample{cmp-ports}{Ports with provided and required interfaces in ball and socket notation, and an assembly connector (OMG, figures 11.4, 11.13 and 11.14)}
+% \iffalse
+%<*ex-cmp-ports>
+\begin{umldiagram}[colors,frame={cmp Ports}]
+  \Component[at={(0,0)},minimum width=34mm,minimum height=18mm]{ord}{OrderProcess}
+  \Port[at={(ord.west)}]{pw}{}
+  \ProvidedInterface[at={(pw.west)},uml dir=left,uml pos=above]{ioe}{OrderEntry}
+  \Port[at={(ord.east)}]{pe}{}
+  \RequiredInterface[at={(pe.east)},uml dir=right,uml pos=above]{ipa}{Payment}
+  \Port[at={(ord.north)},uml pos=aboveright]{pn}{Online Services}
+  \ProvidedInterface[at={(pn.north)},uml dir=up]{iot}{OrderEntry, Tracking}
+  \Component[at={(12,0)},minimum width=30mm,minimum height=18mm]{cus}{Customer}
+  \Port[at={(cus.west)}]{pc}{}
+  \Port[at={(ord.south)},uml pos=belowright]{ps}{p : IPowerTrain}
+  \AssemblyConnector{pc.west}{pe.east}{Payment}
+\end{umldiagram}
+%</ex-cmp-ports>
+% \fi
+% \umlexample{cmp-component}{Notations of a component: black box and white box with compartments, and interfaces as classifiers (OMG, figures 11.41 to 11.44)}
+% \iffalse
+%<*ex-cmp-component>
+\begin{umldiagram}[colors]
+  \Component[at={(0,0)},uml provided={ItemAllocation, Tracking},uml required={Person, Invoice, OrderableItem}]{o1}{Order}
+  \Component[at={(6.4,0)},uml provided={ItemAllocation, Tracking},uml required={Person, Invoice, OrderableItem},uml realizations={OrderHeader, LineItem},uml artifacts={Order.jar}]{o2}{Order}
+  \Interface[at={(13,2)}]{oe}{OrderEntry}{}{Create()\\ Validate()\\ AddOrderLine()}
+  \Component[at={(13,-2.2)}]{o3}{Order}
+  \Interface[at={(18,-2.2)}]{pe}{Person}{}{Create()\\ FindByName()\\ GetDetails()}
+  \Realization{o3 .|> oe}
+  \Usage{o3 ..> |\guillemotleft use\guillemotright| pe}
+\end{umldiagram}
+%</ex-cmp-component>
+% \fi
+% \umlexample{cmp-wiring}{The internal structure of a component, with assembly and delegation connectors (OMG, figures 11.46 and 11.47)}
+% \iffalse
+%<*ex-cmp-wiring>
+\begin{umldiagram}[colors,straight,frame={cmp Store}]
+  \Component[at={(0,0)}]{ord}{:Order}
+  \Component[at={(6.6,0)}]{cus}{:Customer}
+  \Component[at={(0,-3.4)}]{pro}{:Product}
+  \Port[at={(ord.east)}]{po}{}
+  \Port[at={(cus.west)}]{pc}{}
+  \Port[at={(ord.south)}]{ps}{}
+  \Port[at={(pro.north)}]{pp}{}
+  \Port[at={(ord.west)}]{pw}{}
+  \Port[at={(cus.east)}]{pe}{}
+  \AssemblyConnector{pc.west}{po.east}{Person}
+  \AssemblyConnector{ps.south}{pp.north}{OrderableItem}
+  \ComponentFit[uml heading={internal structure}]{store}{Store}{ord,cus,pro,po,pc,ps,pp,pw,pe}
+  \Port[at={(store.west)},uml pos=left]{sw}{OrderEntry}
+  \Port[at={(store.east)},uml pos=right]{se}{Account}
+  \PartConnector{sw -- pw}
+  \PartConnector{pe -- se}
+\end{umldiagram}
+%</ex-cmp-wiring>
+% \fi
+% \umlexample{cmp-structure}{A class with an internal structure, parts with multiplicities and a role (OMG, figure 11.5)}
+% \iffalse
+%<*ex-cmp-structure>
+\begin{umldiagram}[colors,frame={cmp Car}]
+  \Part[at={(0,0)},uml mult=2]{rear}{rear : Wheel}{}
+  \Part[at={(5.4,0)},dashed]{eng}{e : Engine}{}
+  \Part[at={(2.7,-2.6)}]{ax}{a : Axle}{}
+  \ClassFit{car}{Car}{rear,eng,ax}
+  \PartConnector{rear -- |axle| eng}
+  \Part[at={(12,0)},uml mult=4]{w}{w : Wheel}{}
+  \Port[at={(w.east)}]{pw}{}
+  \Part[at={(15.6,0)},uml keyword=component]{c}{e : Engine}{}
+  \Port[at={(c.west)}]{pc}{}
+  \PartConnector{pw -- pc}
+\end{umldiagram}
+%</ex-cmp-structure>
+% \fi
+% \umlexample{cmp-collab}{The Sale collaboration, and BrokeredSale with two occurrences of it (OMG, figures 11.52 and 11.53)}
+% \iffalse
+%<*ex-cmp-collab>
+\begin{umldiagram}[colors,straight]
+  \Part[at={(0,0)}]{buyer}{buyer}
+  \Part[at={(4.4,0)}]{seller}{seller}
+  \PartConnector{buyer -- seller}
+  \CollaborationFit{sale}{Sale}{buyer,seller}
+  \Part[at={(15,0)}]{broker}{broker}
+  \Part[at={(24,2.6)}]{producer}{producer}
+  \Part[at={(24,-2.6)}]{consumer}{consumer}
+  \CollaborationUse[at={(19.4,2.6)}]{wh}{wholesale : Sale}
+  \CollaborationUse[at={(19.4,-2.6)}]{rt}{retail : Sale}
+  \RoleBinding{wh .. |seller| producer}
+  \RoleBinding{wh .. |buyer| broker}
+  \RoleBinding{rt .. |seller| broker}
+  \RoleBinding{rt .. |buyer| consumer}
+  \CollaborationFit{bs}{BrokeredSale}{broker,producer,consumer,wh,rt}
+\end{umldiagram}
+%</ex-cmp-collab>
+% \fi
+%
 % \section{Models from other tools}\label{sec:xmi}
 %
 % UML tools export models as XMI (XML Metadata Interchange), the OMG interchange format of
@@ -1713,7 +1827,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \def\umlmagic@midname{umlmid}
 \def\umlmagic@nameat{}
 \def\umlmagic@mergetip{uml triangle}
-\def\umlmagic@kinds{class,interface,enumeration,datatype,instance,note,package,diamond,actor,usecase,subject,state,activity}
+\def\umlmagic@kinds{class,interface,enumeration,datatype,instance,note,package,diamond,actor,usecase,subject,state,activity,component,part}
 %    \end{umlcode}
 % \iffalse
 %</library>
@@ -1737,6 +1851,8 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \definecolor{umlcolor-subject}{HTML}{FFFFFF}
 \definecolor{umlcolor-state}{HTML}{FBEBCF}
 \definecolor{umlcolor-activity}{HTML}{DCEBF7}
+\definecolor{umlcolor-component}{HTML}{E8E2F5}
+\definecolor{umlcolor-part}{HTML}{F4F6FB}
 \def\umlmagic@setcolors#1{%
   \edef\umlmagic@tmp{#1}\def\umlmagic@true{true}%
   \@for\umlmagic@k:=\umlmagic@kinds\do{%
@@ -2529,6 +2645,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \def\umlmagic@dsl@style@extend{uml dependency}
 \def\umlmagic@dsl@style@link{uml link}
 \def\umlmagic@dsl@style@trans{uml transition}
+\def\umlmagic@dsl@style@rbind{uml tips={}{},dashed}
 \def\umlmagic@dsl@style@flow{uml transition}
 \def\umlmagic@dsl@style@intr{uml transition,uml bolt}
 \def\umlmagic@dsl@style@exc{uml tips={}{},uml bolt,uml side name}
@@ -2850,6 +2967,22 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \DeclareDocumentCommand\SignalSend{O{} m m}{\umlmagic@dsl@emit\umlsignalsend{##1}{##2}{{##2}{##3}}}%
   \DeclareDocumentCommand\Action{O{} m m}{\umlmagic@dsl@emit\umlaction{##1}{##2}{{##2}{##3}}}%
   \DeclareDocumentCommand\Transition{O{} m}{\umlmagic@dsl@chain{trans}{##1}{##2}}%
+  \DeclareDocumentCommand\Component{O{} m m}{\umlmagic@dsl@emit\umlcomponent{##1}{##2}{{##3}}}%
+  \DeclareDocumentCommand\Part{O{} m m}{\umlmagic@dsl@one\umlpart{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Port{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlport{##1}{##2}}%
+  \DeclareDocumentCommand\ProvidedInterface{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlprovided{##1}{##2}}%
+  \DeclareDocumentCommand\RequiredInterface{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlrequired{##1}{##2}}%
+  \DeclareDocumentCommand\AssemblyConnector{O{} m m m}{\umlassembly[##1]{##2}{##3}{##4}}%
+  \DeclareDocumentCommand\ComponentFit{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlstructure{uml keyword=component,uml fillkind=component,##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\ClassFit{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlstructure{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\Collaboration{O{} m m}{\umlmagic@dsl@emit\umlcollab{##1}{##2}{{##3}}}%
+  \DeclareDocumentCommand\CollaborationUse{O{} m m}{\umlmagic@dsl@emit\umlcollab{##1}{##2}{{##3}}}%
+  \DeclareDocumentCommand\CollaborationFit{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlcollabfit{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\PartConnector{O{} m}{\umlmagic@dsl@chain{assoc}{##1}{##2}}%
+  \DeclareDocumentCommand\RoleBinding{O{} m}{\umlmagic@dsl@chain{rbind}{##1}{##2}}%
   \DeclareDocumentCommand\ActionNode{O{} m m}{\umlmagic@dsl@emit\umlactnode{##1}{##2}{{##2}{##3}}}%
   \DeclareDocumentCommand\CallBehaviorAction{O{} m m}{\umlmagic@dsl@emit\umlcallbehavior{##1}{##2}{{##2}{##3}}}%
   \DeclareDocumentCommand\SendSignalAction{O{} m m}{\umlmagic@dsl@emit\umlsignalsend{##1}{##2}{{##2}{##3}}}%
@@ -3133,6 +3266,10 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \def\umlmagic@pa@above{south}\def\umlmagic@pb@above{north}
 \def\umlmagic@pa@left{east}\def\umlmagic@pb@left{west}
 \def\umlmagic@pa@right{west}\def\umlmagic@pb@right{east}
+\def\umlmagic@pa@aboveright{south west}\def\umlmagic@pb@aboveright{north east}
+\def\umlmagic@pa@aboveleft{south east}\def\umlmagic@pb@aboveleft{north west}
+\def\umlmagic@pa@belowright{north west}\def\umlmagic@pb@belowright{south east}
+\def\umlmagic@pa@belowleft{north east}\def\umlmagic@pb@belowleft{south west}
 \def\umlmagic@psscan#1#2{%
   \def\umlmagic@stid{#2}\def\umlmagic@pspos{below}%
   \pgfkeys{/umlmagic/ps/.cd,
@@ -3182,6 +3319,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % \fi
 %    \begin{umlcode}[style=umltex]
 \newif\ifumlmagic@obexp
+\def\umlmagic@obfk{class}
 \tikzset{
   uml in state/.code={}, uml annotation/.code={}, uml keyword/.code={}, uml heading/.code={},
   uml pre/.code={}, uml post/.code={}, uml expansion/.code={},
@@ -3211,6 +3349,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \def\umlmagic@obscan#1#2{%
   \def\umlmagic@obstate{}\def\umlmagic@obann{}\def\umlmagic@obkw{}\def\umlmagic@obhead{}%
   \def\umlmagic@obpre{}\def\umlmagic@obpost{}\umlmagic@obexpfalse
+  \def\umlmagic@obmult{}\def\umlmagic@obid{#2}\colorlet{umlfill-ob}{umlfill-\umlmagic@obfk}
   \pgfkeys{/umlmagic/ob/.cd,
     uml in state/.code={\def\umlmagic@obstate{##1}},
     uml annotation/.code={\def\umlmagic@obann{##1}},
@@ -3219,6 +3358,11 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
     uml pre/.code={\def\umlmagic@obpre{##1}},
     uml post/.code={\def\umlmagic@obpost{##1}},
     uml expansion/.code={\umlmagic@obexptrue},
+    uml mult/.code={\def\umlmagic@obmult{##1}},
+    uml fillkind/.code={\colorlet{umlfill-ob}{umlfill-##1}},
+    name/.code={\def\umlmagic@obid{##1}},
+    uml fill/.code={\colorlet{umlfill-ob}{##1}},
+    fill/.code={\colorlet{umlfill-ob}{##1}},
     .unknown/.code={},#1}}
 \def\umlmagic@obtext#1{%
   \def\umlmagic@obl{}%
@@ -3382,6 +3526,197 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
         {\noexpand\bfseries\unexpanded\expandafter{\umlmagic@rn}};}%
       \umlmagic@tmp}%
   \fi
+  \endgroup}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% \subsection{Component and composite structure diagrams}\label{sec:impl-cmp}
+%
+% This diagram reuses the classifier boxes, the interface notation of the class diagram, the groups of the activity diagram and the pins (a port is a pin with a larger square). What is new is the notation of the interfaces of a port and of a component: the \emph{ball} of a provided interface and the \emph{socket} of a required one, each on a short stick that leaves a point given with \texttt{at} in the direction \texttt{uml dir}, and the \emph{ball-and-socket} symbol on a connector, which is a ball inside a concentric half circle placed on the middle of the line and turned along it. A component is a classifier box with the keyword and the icon, with optional compartments for the provided and required interfaces, the realizations and the artifacts; a component or a class with an internal structure is a box fitted around parts that already exist, with the heading of the compartment, like the composite state. A part is a box with the multiplicity in the corner, solid for a composition and dashed for a role. A collaboration is a dashed ellipse, either around its roles or alone.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\tikzset{
+  uml dir/.code={}, uml provided/.code={}, uml required/.code={}, uml realizations/.code={},
+  uml artifacts/.code={}, uml mult/.code={},
+  uml component/.style={uml box,inner xsep=0pt,inner ysep=1.6mm,minimum height=11mm,
+    minimum width=32mm,align=center},
+  uml part/.style={uml box,fill=umlfill-part,inner xsep=3.5mm,inner ysep=1.5mm,minimum height=9mm,
+    minimum width=14mm,align=center},
+  uml port/.style={rectangle,draw=black,line width=\umlmagic@lw,fill=white,minimum size=3mm,
+    inner sep=0pt,outer sep=0pt},
+  uml ball/.style={circle,draw=black,line width=\umlmagic@lw,fill=white,minimum size=3.6mm,
+    inner sep=0pt,outer sep=0pt},
+  uml socket/.style={circle,draw=none,minimum size=5.4mm,inner sep=0pt,outer sep=0pt,
+    path picture={\coordinate (umlmagic@pc) at (path picture bounding box.center);
+      \draw[uml line] ([shift={\umlmagic@sks}]umlmagic@pc) arc (\umlmagic@ska:\umlmagic@skb:2.7mm);}},
+  uml ballsocket/.style={rectangle,draw=none,minimum width=7mm,minimum height=6mm,inner sep=0pt,
+    outer sep=0pt,
+    path picture={\coordinate (umlmagic@pc) at (path picture bounding box.center);
+      \draw[uml line,fill=white] (umlmagic@pc) circle (1.6mm);
+      \draw[uml line] ([shift={(0,-2.7mm)}]umlmagic@pc) arc (-90:90:2.7mm);}},
+  uml collab/.style={ellipse,draw=black,dashed,line width=\umlmagic@lw,inner xsep=4mm,
+    inner ysep=2mm,minimum width=22mm,minimum height=11mm,align=center}}
+\umlmagic@defpseudo{port}{uml port}
+\def\umlmagic@cpadd#1#2{%
+  \ifx#2\@empty\else
+    \edef\umlmagic@cprows{\unexpanded\expandafter{\umlmagic@cprows}\noexpand\\\noexpand\hline
+      \noexpand\noalign{\noexpand\vskip1pt}\noexpand\multicolumn{1}{c}{\noexpand\scriptsize\noexpand\itshape #1}}%
+    \@for\umlmagic@ci:=#2\do{%
+      \edef\umlmagic@cprows{\unexpanded\expandafter{\umlmagic@cprows}\noexpand\\\noexpand\ignorespaces
+        \unexpanded\expandafter{\umlmagic@ci}}}%
+  \fi}
+\def\umlmagic@cpicon#1{%
+  \draw[uml line,fill=white] ([shift={(-5mm,-1.5mm)}]#1.north east) rectangle ++(3.4mm,-2.6mm);
+  \draw[uml line,fill=white] ([shift={(-5.8mm,-1.9mm)}]#1.north east) rectangle ++(1.6mm,-0.8mm);
+  \draw[uml line,fill=white] ([shift={(-5.8mm,-3mm)}]#1.north east) rectangle ++(1.6mm,-0.8mm);}
+\NewDocumentCommand\umlcomponent{O{} m}{%
+  \begingroup\def\umlmagic@obfk{component}\umlmagic@obscan{#1}{#2}%
+  \def\umlmagic@cpprov{}\def\umlmagic@cpreq{}\def\umlmagic@cpreal{}\def\umlmagic@cpart{}%
+  \pgfkeys{/umlmagic/cp/.cd,
+    uml provided/.code={\def\umlmagic@cpprov{##1}},
+    uml required/.code={\def\umlmagic@cpreq{##1}},
+    uml realizations/.code={\def\umlmagic@cpreal{##1}},
+    uml artifacts/.code={\def\umlmagic@cpart{##1}},
+    .unknown/.code={},#1}%
+  \ifx\umlmagic@obkw\@empty\def\umlmagic@obkw{component}\fi
+  \edef\umlmagic@cprows{\noexpand\multicolumn{1}{c}{\noexpand\umlmagic@guil{\umlmagic@obkw}}\noexpand\\
+    \noexpand\multicolumn{1}{c}{\noexpand\bfseries\unexpanded{#2}}}%
+  \umlmagic@cpadd{provided interfaces}\umlmagic@cpprov
+  \umlmagic@cpadd{required interfaces}\umlmagic@cpreq
+  \umlmagic@cpadd{realizations}\umlmagic@cpreal
+  \umlmagic@cpadd{artifacts}\umlmagic@cpart
+  \edef\umlmagic@tmp{\noexpand\node[uml component,fill=umlfill-ob,name={\umlmagic@obid},\unexpanded{#1}]%
+    {\noexpand\umlmagic@font\noexpand\begin{tabular}{@{\kern2.2mm}l@{\kern2.2mm}}\unexpanded\expandafter{\umlmagic@cprows}%
+    \noexpand\end{tabular}};}%
+  \umlmagic@tmp
+  \expandafter\umlmagic@cpicon\expandafter{\umlmagic@obid}%
+  \endgroup}
+\def\umlmagic@partext#1#2{%
+  \def\umlmagic@obl{}%
+  \ifx\umlmagic@obkw\@empty\else
+    \edef\umlmagic@obl{\noexpand\umlmagic@guil{\umlmagic@obkw}\noexpand\\}\fi
+  \edef\umlmagic@obl{\unexpanded\expandafter{\umlmagic@obl}\unexpanded{#1}}%
+  \umlmagic@isempty{#2}\else
+    \edef\umlmagic@obl{\unexpanded\expandafter{\umlmagic@obl}\noexpand\\\noexpand\hline
+      \noexpand\noalign{\noexpand\vskip2pt}\noexpand\multicolumn{1}{@{}l@{}}{\noexpand\begin{tabular}[t]{@{}l@{}}\unexpanded{#2}\noexpand\end{tabular}}}%
+  \fi
+  \umlmagic@font\begin{tabular}{@{\kern2mm}c@{\kern2mm}}\umlmagic@obl\end{tabular}}
+\NewDocumentCommand\umlpart{O{} m m}{%
+  \begingroup\def\umlmagic@obfk{part}\umlmagic@obscan{#1}{#2}%
+  \edef\umlmagic@tmp{\noexpand\node[uml part,fill=umlfill-ob,name={\umlmagic@obid},\unexpanded{#1}]%
+    {\noexpand\umlmagic@partext{\unexpanded{#2}}{\unexpanded{#3}}};}%
+  \umlmagic@tmp
+  \ifx\umlmagic@obmult\@empty\else
+    \node[uml label,anchor=north east,inner sep=1.2mm] at (\umlmagic@obid.north east){\umlmagic@obmult};\fi
+  \endgroup}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% The interfaces on sticks and the ball-and-socket connector.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\def\umlmagic@ifv@ball@right{(6.8mm,0)}\def\umlmagic@ifv@ball@left{(-6.8mm,0)}
+\def\umlmagic@ifv@ball@up{(0,6.8mm)}\def\umlmagic@ifv@ball@down{(0,-6.8mm)}
+\def\umlmagic@ifv@socket@right{(7.7mm,0)}\def\umlmagic@ifv@socket@left{(-7.7mm,0)}
+\def\umlmagic@ifv@socket@up{(0,7.7mm)}\def\umlmagic@ifv@socket@down{(0,-7.7mm)}
+\def\umlmagic@ifo@right{west}\def\umlmagic@ifo@left{east}
+\def\umlmagic@ifo@up{south}\def\umlmagic@ifo@down{north}
+\def\umlmagic@sk@right{\def\umlmagic@sks{(0,2.7mm)}\def\umlmagic@ska{90}\def\umlmagic@skb{270}}
+\def\umlmagic@sk@left{\def\umlmagic@sks{(0,-2.7mm)}\def\umlmagic@ska{-90}\def\umlmagic@skb{90}}
+\def\umlmagic@sk@up{\def\umlmagic@sks{(-2.7mm,0)}\def\umlmagic@ska{180}\def\umlmagic@skb{360}}
+\def\umlmagic@sk@down{\def\umlmagic@sks{(2.7mm,0)}\def\umlmagic@ska{0}\def\umlmagic@skb{180}}
+\def\umlmagic@ifscan#1#2{%
+  \def\umlmagic@ifdir{right}\def\umlmagic@ifat{}\def\umlmagic@pspos{}\def\umlmagic@stid{#2}%
+  \pgfkeys{/umlmagic/if/.cd,
+    uml dir/.code={\def\umlmagic@ifdir{##1}},
+    uml pos/.code={\def\umlmagic@pspos{##1}},
+    at/.code={\def\umlmagic@ifat{##1}},
+    name/.code={\def\umlmagic@stid{##1}},
+    .unknown/.code={},#1}%
+  \ifx\umlmagic@pspos\@empty
+    \def\umlmagic@pspos{above}%
+    \if\umlmagic@ifdir u\def\umlmagic@pspos{right}\fi
+    \if\umlmagic@ifdir d\def\umlmagic@pspos{right}\fi
+  \fi}
+\def\umlmagic@ifdraw#1#2#3#4{%
+  \begingroup\umlmagic@ifscan{#2}{#3}%
+  \ifx\umlmagic@ifat\@empty
+    \node[#1,name={#3},#2]{};
+  \else
+    \edef\umlmagic@tmp{\noexpand\node[#2,#1,name={\umlmagic@stid},%
+      at={($\umlmagic@ifat+\csname umlmagic@ifv@ball@\umlmagic@ifdir\endcsname$)}]{};}%
+    \umlmagic@tmp
+    \draw[uml line] \umlmagic@ifat -- (\umlmagic@stid.\csname umlmagic@ifo@\umlmagic@ifdir\endcsname);
+  \fi
+  \umlmagic@pslabel{#4}%
+  \endgroup}
+\NewDocumentCommand\umlprovided{O{} m m}{\umlmagic@ifdraw{uml ball}{#1}{#2}{#3}}
+\NewDocumentCommand\umlrequired{O{} m m}{%
+  \begingroup\umlmagic@ifscan{#1}{#2}\csname umlmagic@sk@\umlmagic@ifdir\endcsname
+  \ifx\umlmagic@ifat\@empty
+    \node[uml socket,name={#2},#1]{};
+  \else
+    \edef\umlmagic@tmp{\noexpand\node[#1,uml socket,name={\umlmagic@stid},%
+      at={($\umlmagic@ifat+\csname umlmagic@ifv@socket@\umlmagic@ifdir\endcsname$)}]{};}%
+    \umlmagic@tmp
+    \draw[uml line] \umlmagic@ifat -- (\umlmagic@stid.\csname umlmagic@ifo@\umlmagic@ifdir\endcsname);
+  \fi
+  \umlmagic@pslabel{#3}%
+  \endgroup}
+\NewDocumentCommand\umlassembly{O{} m m m}{%
+  \begingroup
+  \path (#2) -- (#3) coordinate[midway](umlmagic@am);
+  \draw[uml line,#1] (#2) -- ($(umlmagic@am)!1.6mm!(#2)$);
+  \draw[uml line,#1] ($(umlmagic@am)!2.7mm!(#3)$) -- (#3);
+  \path (#2) -- (#3) node[midway,sloped,allow upside down,uml ballsocket]{};
+  \umlmagic@isempty{#4}\else
+    \path (#2) -- (#3) node[midway,uml label,above,yshift=2.6mm]{#4};\fi
+  \endgroup}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% The structure box and the collaboration.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\NewDocumentCommand\umlstructure{O{} m m}{%
+  \begingroup\umlmagic@obscan{#1}{#2}\umlmagic@grfit{#3}%
+  \ifx\umlmagic@obhead\@empty\def\umlmagic@obhead{internal structure}\fi
+  \edef\umlmagic@tmp{\noexpand\path node[inner sep=0pt,fit=\umlmagic@fitlist,name=umlmagic@all]{};}%
+  \umlmagic@tmp
+  \node[anchor=south,inner sep=1mm,name=umlmagic@hh] at ([yshift=1mm]umlmagic@all.north)
+    {\umlmagic@labelfont\itshape\umlmagic@obhead};
+  \def\umlmagic@strtxt{\bfseries #2}%
+  \ifx\umlmagic@obkw\@empty\node[anchor=south,inner xsep=3mm,inner ysep=1.2mm,name=umlmagic@hn]
+      at (umlmagic@hh.north){\umlmagic@font\bfseries #2};
+  \else\node[anchor=south,inner xsep=3mm,inner ysep=1.2mm,name=umlmagic@hn]
+      at (umlmagic@hh.north){\umlmagic@font\begin{tabular}{@{}c@{}}\umlmagic@guil{\umlmagic@obkw}\\\bfseries #2\end{tabular}};
+  \fi
+  \edef\umlmagic@tmp{\noexpand\node[uml box,fill=umlfill-ob,inner xsep=4mm,inner ysep=2.5mm,
+    fit=(umlmagic@all)(umlmagic@hh)(umlmagic@hn),name={\umlmagic@obid},\unexpanded{#1}]{};}%
+  \begin{pgfonlayer}{background}\umlmagic@tmp\end{pgfonlayer}%
+  \draw[uml line] (\umlmagic@obid.west |- umlmagic@hn.south) -- (\umlmagic@obid.east |- umlmagic@hn.south);
+  \def\umlmagic@tmpa{component}\ifx\umlmagic@obkw\umlmagic@tmpa\umlmagic@cpicon{\umlmagic@obid}\fi
+  \endgroup}
+\NewDocumentCommand\umlcollab{O{} m}{%
+  \node[uml collab,name={#2},#1]{\umlmagic@font #2};}
+\NewDocumentCommand\umlcollabfit{O{} m m}{%
+  \begingroup\umlmagic@obscan{#1}{#2}\umlmagic@grfit{#3}%
+  \edef\umlmagic@tmp{\noexpand\path node[inner sep=0pt,fit=\umlmagic@fitlist,name=umlmagic@all]{};}%
+  \umlmagic@tmp
+  \node[anchor=south,inner sep=1mm,name=umlmagic@hn] at ([yshift=1.5mm]umlmagic@all.north)
+    {\umlmagic@font\bfseries #2};
+  \edef\umlmagic@tmp{\noexpand\node[uml collab,fit=(umlmagic@all)(umlmagic@hn),inner xsep=7mm,
+    inner ysep=4mm,name={\umlmagic@obid},\unexpanded{#1}]{};}%
+  \begin{pgfonlayer}{background}\umlmagic@tmp\end{pgfonlayer}%
   \endgroup}
 %    \end{umlcode}
 % \iffalse
@@ -6249,12 +6584,12 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 # umlmagic - UML 2.5.1 diagrams with TikZ
 
 LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
-defined once, in a shared core, and every diagram type reuses it. Version 0.6.1 has the
+defined once, in a shared core, and every diagram type reuses it. Version 0.7.0 has the
 class diagram (with the examples of the OMG specification and the Jacobson stereotypes
 boundary, control and entity) and the use case diagram (actors, use cases, subject,
 include and extend, with the OMG examples), colour for every element and stereotypes defined
-by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), the package diagram (nesting, imports, merges, models and profiles) and the state machine diagram (states, regions, pseudostates, transitions, graphical transition symbols, protocol state machines) and the activity diagram (actions, control and object nodes, pins, flows, swimlanes, regions, exception handlers); every new diagram type is a new
-minor version, and the complete UML is 1.0.0. Next: component and composite structure.
+by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), the package diagram (nesting, imports, merges, models and profiles) and the state machine diagram (states, regions, pseudostates, transitions, graphical transition symbols, protocol state machines) and the activity diagram (actions, control and object nodes, pins, flows, swimlanes, regions, exception handlers, pins), and the component and composite structure diagram (components, ports, provided and required interfaces, parts, connectors, collaborations); every new diagram type is a new
+minor version, and the complete UML is 1.0.0. Next: deployment.
 
 Web site: https://xexeo.github.io/uml-magic/
 
@@ -6379,8 +6714,8 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 \newcommand\lnsym[1]{\tikz[baseline=-0.6ex,uml diagram]\draw[#1] (0,0) -- (1.9,0);}
 \newcommand\cs[1]{\texttt{\textbackslash#1}}
 \begin{document}
-{\Large\textbf{umlmagic} \hfill quick reference \quad (class, use case, sequence, package, state machine and activity diagrams)}\par\medskip
-\begin{multicols}{2}\footnotesize\raggedright\sloppy
+{\Large\textbf{umlmagic} \hfill quick reference \quad (class, use case, sequence, package, state, activity, component and structure)}\par\medskip
+\begin{multicols}{2}\scriptsize\raggedright\sloppy
 \textbf{Classifiers} \texttt{[keys]\{name\}\{attributes\}\{operations\}}\par
 \cs{umlclass} \cs{umlabstractclass} \cs{umlactiveclass} \cs{umlinterface} \cs{umldatatype}
 \cs{umlenumeration} \cs{umlinstance} \cs{umlstereoclass} \cs{umlpackage} \cs{umlnote}
@@ -6419,6 +6754,13 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 \cs{ControlFlow} \cs{ObjectFlow} \cs{InterruptingEdge} \cs{ExceptionHandler}\texttt{\{A -> \textbar guard\textbar\ B\}}\par
 \cs{InterruptibleRegion} \cs{StructuredNode} \cs{LoopNode} \cs{ConditionalNode} \cs{ExpansionRegion}
 \cs{ActivityBorder} \cs{Swimlanes}\texttt{\{id\}\{names\}\{a,b\textbar c\}} \cs{Activity}\par\smallskip
+\textbf{Component, structure} (in \texttt{umldiagram})\par
+\cs{Component}\texttt{\{id\}\{name\}} (\texttt{uml provided}, \texttt{uml required}, \texttt{uml realizations}, \texttt{uml artifacts})
+\cs{Port}\texttt{\{id\}\{label\}} \cs{Part}\texttt{\{id\}\{n : T\}\{values\}} (\texttt{uml mult}, \texttt{dashed})\par
+\cs{ProvidedInterface} \cs{RequiredInterface}\texttt{\{id\}\{name\}} (\texttt{at}, \texttt{uml dir}, \texttt{uml pos})
+\cs{AssemblyConnector}\texttt{\{a.east\}\{b.west\}\{label\}}\par
+\cs{ComponentFit} \cs{ClassFit}\texttt{\{id\}\{name\}\{members\}} \cs{PartConnector} \cs{RoleBinding}
+\cs{Collaboration} \cs{CollaborationUse} \cs{CollaborationFit}\par\smallskip
 \textbf{Sequence diagram} (\texttt{umlsequence})\par
 \cs{Lifeline} \cs{Message}\texttt{\{a -> b\}\{text\}} (\texttt{->}, \texttt{->>}, \texttt{-{}-{}>})
 \cs{CombinedFragment} \cs{InteractionOperand} \cs{EndCombinedFragment}

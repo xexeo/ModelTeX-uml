@@ -36,7 +36,7 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 </header>
 <main>
 <h2>What it is</h2>
-<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>0.6.1</b> covers class, use case, sequence, package, state machine and activity diagrams, with the examples of the OMG specification, plus the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
+<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>0.7.0</b> covers class, use case, sequence, package, state machine, activity, component and composite structure diagrams, with the examples of the OMG specification, plus the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
 
 <h2>A short syntax, a safe one</h2>
 <p>Nodes chain automatically with an implicit cursor, relations are written as chains, and raw TikZ still works inside. The short commands exist only inside the <code>umldiagram</code> environment, so they never clash with beamer, amsmath or todonotes.</p>
@@ -111,6 +111,19 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 <div class="fig"><img src="ex-activity-regions.png" alt="Interruptible region, expansion region and exception handler"></div>
 <p>Pins come in every notation of clause 16: names, arrows inside, streaming (filled), exception triangles, standalone, value and control pins, parameter sets and local conditions.</p>
 <div class="fig"><img src="ex-activity-pins.png" alt="Pin notations"></div>
+<h2>Components and composite structure</h2>
+<p>Components with ports, provided and required interfaces in ball and socket notation, assembly connectors, internal structure, parts and collaborations (OMG clauses 11.2 to 11.7).</p>
+<pre><code>\begin{umldiagram}[colors,frame={cmp Ports}]
+  \Component[at={(0,0)},minimum width=34mm,minimum height=18mm]{ord}{OrderProcess}
+  \Port[at={(ord.west)}]{pw}{}
+  \ProvidedInterface[at={(pw.west)},uml dir=left,uml pos=above]{ioe}{OrderEntry}
+  \Port[at={(ord.east)}]{pe}{}
+  \RequiredInterface[at={(pe.east)},uml dir=right,uml pos=above]{ipa}{Payment}
+\end{umldiagram}</code></pre>
+<div class="fig"><img src="ex-component-ports.png" alt="Ports and interfaces"></div>
+<div class="fig"><img src="ex-component-wiring.png" alt="Internal structure of a component"></div>
+<div class="fig"><img src="ex-component-notation.png" alt="Component notations"></div>
+<div class="fig"><img src="ex-component-collab.png" alt="Collaborations"></div>
 <h2>Jacobson stereotypes</h2>
 <pre><code>\begin{umldiagram}[LR,gap=2.4cm]
   \Actor{u}{User}  \Boundary{b}{LoginForm}
