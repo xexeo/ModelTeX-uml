@@ -61,6 +61,10 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
           \file{umlmagic-ex-seq-messages.tex}{\from{umlmagic.dtx}{ex-seq-messages}}
           \file{umlmagic-ex-seq-create.tex}{\from{umlmagic.dtx}{ex-seq-create}}
           \file{umlmagic-ex-seq-fragments.tex}{\from{umlmagic.dtx}{ex-seq-fragments}}
+          \file{umlmagic-ex-pkg-notation.tex}{\from{umlmagic.dtx}{ex-pkg-notation}}
+          \file{umlmagic-ex-pkg-merge.tex}{\from{umlmagic.dtx}{ex-pkg-merge}}
+          \file{umlmagic-ex-pkg-import.tex}{\from{umlmagic.dtx}{ex-pkg-import}}
+          \file{umlmagic-ex-pkg-element.tex}{\from{umlmagic.dtx}{ex-pkg-element}}
           \file{umlmagic-ex-composite.tex}{\from{umlmagic.dtx}{ex-composite}}
           \file{umlmagic-ex-assocclass.tex}{\from{umlmagic.dtx}{ex-assocclass}}
           \file{umlmagic-ex-qualified.tex}{\from{umlmagic.dtx}{ex-qualified}}
@@ -86,7 +90,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \usepackage[hidelinks]{hyperref}
 \AtBeginDocument{\hypersetup{hidelinks}}
 \newcommand\TikZ{Ti\emph{k}Z}
-\def\umlmagicversion{0.3.0}
+\def\umlmagicversion{0.4.0}
 \def\umlmagicdate{2026/12/18}
 \DisableCrossrefs
 \setlength{\parindent}{0pt}
@@ -143,14 +147,15 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % \toprule
 % Phase & Diagram & Status & Main additions to the core\\
 % \midrule
-% 1 & Class (and object, package) & 0.1.0 & classifier box, relations, labels\\
+% 1 & Class (and object) & 0.1.0 & classifier box, relations, labels\\
 % 2 & Use case & 0.2.0 & actor, ellipse, system boundary, \guillemotleft include\guillemotright\\
-% 3 & Sequence & \textbf{0.3.0} & lifeline, messages, activations, fragments\\
-% 4 & State machine & planned & state, pseudostates, transitions\\
-% 5 & Activity & planned & actions, nodes, flows, partitions\\
-% 6 & Component and composite structure & planned & ports, ball and socket, parts\\
-% 7 & Deployment & planned & nodes (3D box), artifacts\\
-% 8 & Communication, timing, interaction overview & planned & numbered messages, time axes\\
+% 3 & Sequence & 0.3.0 & lifeline, messages, activations, fragments\\
+% 4 & Package & \textbf{0.4.0} & nesting, ownership, import, access, merge, models, profiles\\
+% 5 & State machine & planned & state, pseudostates, transitions\\
+% 6 & Activity & planned & actions, nodes, flows, partitions\\
+% 7 & Component and composite structure & planned & ports, ball and socket, parts\\
+% 8 & Deployment & planned & nodes (3D box), artifacts\\
+% 9 & Communication, timing, interaction overview & planned & numbered messages, time axes\\
 % \bottomrule
 % \end{tabular}
 % \caption{Phases of the package.}
@@ -791,6 +796,93 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 %</ex-seq-fragments>
 % \fi
 %
+% \section{Package diagrams (phase 4)}\label{sec:pkg}
+% A package diagram shows the packages of a model, what they own and how they depend on each other (OMG, clauses 7.4 and 12.2). The packages are nodes of \texttt{umldiagram}, so they mix with classes in one picture, and the names follow the OMG model: \cs{Package}, \cs{Model}, \cs{Profile}, \cs{PackageImport}, \cs{PackageMerge} and so on.
+%
+% \begin{description}
+% \item[\cs{Package}\oarg{keys}\marg{id}\marg{name}\marg{text}] the folder. With an empty text the name is in the body; with a text (the members, one per line) the name is in the tab. As for classes, the first argument is the id of the node and the second the text shown, so the same name can appear in several packages.
+% \item[\cs{PackageFit}\oarg{keys}\marg{id}\marg{name}\marg{members}] the package drawn around members that are already placed (a comma list of ids of classes or of other packages): the nesting notation, with the name in the tab. The package is filled behind its members.
+% \item[\cs{Ownership}\oarg{keys}\marg{package}\marg{members}] the alternative notation of ownership: lines from the package to the members, with the circle-plus at the package end.
+% \item[\cs{Model}\oarg{keys}\marg{id}\marg{name}\marg{text}] a package with the small triangle in the upper right corner; \cs{Profile} a package with the keyword \guillemotleft profile\guillemotright.
+% \item[\cs{PackageImport}\oarg{keys}\marg{A -> B}] a dashed arrow with the keyword \guillemotleft import\guillemotright{} (public import); \cs{PackageAccess} draws \guillemotleft access\guillemotright{} (private import), \cs{PackageMerge} \guillemotleft merge\guillemotright{} and \cs{ProfileApplication} \guillemotleft apply\guillemotright. \cs{ElementImport} and \cs{ElementAccess} are the same arrows to an element; the key \texttt{alias=} writes the alias below the keyword.
+% \end{description}
+% The keywords can be translated with \cs{umlsetkeyword} (\texttt{import}, \texttt{access}, \texttt{merge}, \texttt{apply}, \texttt{profile}).
+%
+% \umlexample{pkg-notation}{Three notations of one package, a model and a profile (OMG, figures 12.4 and 12.5)}
+% \iffalse
+%<*ex-pkg-notation>
+\begin{umldiagram}[colors]
+  \Package[at={(0,0)}]{p1}{Types}
+  \Class[at={(5,0.3)}]{Integer}{Integer}
+  \Class[at={(7.2,-1.1)}]{Time}{Time}
+  \PackageFit{p2}{Types}{Integer,Time}
+  \Package[at={(11,0.3)}]{p3}{Types}
+  \Class[at={(10,-2.6)}]{Shape}{Shape}
+  \Class[at={(12.2,-2.6)}]{Point}{Point}
+  \Ownership{p3}{Shape,Point}
+  \Model[at={(0,-3.4)}]{m}{Retail}
+  \Profile[at={(4.4,-3.4)}]{pr}{Home}
+\end{umldiagram}
+%</ex-pkg-notation>
+% \fi
+% \umlexample{pkg-merge}{Package merge (OMG, figure 12.6)}
+% \iffalse
+%<*ex-pkg-merge>
+\begin{umldiagram}[colors,straight]
+  \Class[at={(0,0)}]{PA}{A}
+  \Class[at={(0,-1.9)}]{PB}{B}
+  \Class[at={(4.4,0)}]{QA}{A}
+  \Class[at={(6.6,0)}]{QC}{C}
+  \Class[at={(0,-5.4)}]{RA}{A}
+  \Class[at={(5.6,-4.4)}]{SD}{D}
+  \Class[at={(5.6,-6.3)}]{SA}{A}
+  \Class[at={(7.8,-6.3)}]{SB}{B}
+  \Generalization{PB -|> PA}
+  \Association{QA -- QC}
+  \Generalization{SA -|> SD}
+  \Association{SA -- SB}
+  \PackageFit{P}{P}{PA,PB}
+  \PackageFit{Q}{Q}{QA,QC}
+  \PackageFit{R}{R}{RA}
+  \PackageFit{S}{S}{SD,SA,SB}
+  \PackageMerge{R -> P}
+  \PackageMerge{R -> Q}
+  \PackageMerge{S -> Q}
+\end{umldiagram}
+%</ex-pkg-merge>
+% \fi
+% \umlexample{pkg-import}{Public and private package imports (OMG, figure 7.9)}
+% \iffalse
+%<*ex-pkg-import>
+\begin{umldiagram}[colors,gap=2.4cm]
+  \Package{WebShop}{WebShop}
+  \Package{ShoppingCart}{ShoppingCart}
+  \Package{Types}{Types}
+  \Package[below=of ShoppingCart]{Auxiliary}{Auxiliary}
+  \PackageImport{WebShop -> ShoppingCart}
+  \PackageImport{ShoppingCart -> Types}
+  \PackageAccess{ShoppingCart -> Auxiliary}
+\end{umldiagram}
+%</ex-pkg-import>
+% \fi
+% \umlexample{pkg-element}{Element import and element access, with an alias (OMG, figures 7.7 and 7.8)}
+% \iffalse
+%<*ex-pkg-element>
+\begin{umldiagram}[colors]
+  \DataType[at={(0,0)}]{Integer}{Integer}
+  \DataType[at={(2.8,0)}]{Time}{Time}
+  \DataType[at={(5.6,0)}]{String}{String}
+  \DataType[at={(8.4,0)}]{Real}{Real}
+  \PackageFit{Types}{Types}{Integer,Time,String,Real}
+  \Package[at={(2.8,3.6)}]{Program}{Program}
+  \Package[at={(8.4,-3.8)}]{Shapes}{Shapes}
+  \ElementImport{Program -> Time}
+  \ElementAccess{Program -> String}
+  \ElementImport[alias=Double]{Shapes -> Real}
+\end{umldiagram}
+%</ex-pkg-element>
+% \fi
+%
 % \section{Models from other tools}\label{sec:xmi}
 %
 % UML tools export models as XMI (XML Metadata Interchange), the OMG interchange format of
@@ -1258,6 +1350,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   uml start shift/.code={\def\umlmagic@sshift{#1}},
   uml end shift/.code={\def\umlmagic@eshift{#1}},
   uml vertical/.is if=umlmagic@vert,
+  uml side name/.is if=umlmagic@sidename,
   first horizontal/.is if=umlmagic@fh,
   last horizontal/.is if=umlmagic@lh,
   uml top route/.is if=umlmagic@topr,
@@ -1447,18 +1540,64 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \node[uml assoc diamond,name={#2},#1]{};}
 \NewDocumentCommand\umlqualifier{O{} m m}{%
   \node[uml qualifier,name={#2},#1]{\umlmagic@labelfont\umlmagic@lines{#3}};}
+\def\umlmagic@pkgkw{}
+\def\umlmagic@pkghead#1{\begin{tabular}{@{}c@{}}%
+  \ifx\umlmagic@pkgkw\@empty\else\umlmagic@guil{\umlmagic@pkgkw}\\[-1pt]\fi
+  \textbf{#1}\end{tabular}}
+\def\umlmagic@pkgscan#1#2{%
+  \def\umlmagic@pkgid{#2}\colorlet{umlfill-pk}{umlfill-package}%
+  \pgfkeys{/umlmagic/pkg/.cd,
+    name/.code={\def\umlmagic@pkgid{##1}},
+    uml fill/.code={\colorlet{umlfill-pk}{##1}},
+    fill/.code={\colorlet{umlfill-pk}{##1}},
+    .unknown/.code={},#1}}
 \NewDocumentCommand\umlpackage{O{} m m}{%
+  \begingroup\umlmagic@pkgscan{#1}{#2}%
   \umlmagic@isempty{#3}%
-    \node[uml box,fill=umlfill-package,name={#2},minimum width=20mm,minimum height=10mm,
-      align=center,#1]{\textbf{#2}};%
-    \node[uml box,fill=umlfill-package,anchor=south west,minimum width=11mm,
-      minimum height=4mm] at (#2.north west){};%
+    \node[uml box,fill=umlfill-pk,name={#2},minimum width=20mm,minimum height=10mm,
+      align=center,#1]{\umlmagic@pkghead{#2}};%
+    \node[uml box,fill=umlfill-pk,anchor=south west,minimum width=7mm,
+      minimum height=4mm] at (\umlmagic@pkgid.north west){};%
   \else
-    \node[uml box,fill=umlfill-package,name={#2},inner sep=4pt,minimum width=24mm,
+    \node[uml box,fill=umlfill-pk,name={#2},inner sep=4pt,minimum width=24mm,
       minimum height=12mm,#1]{\begin{tabular}[t]{@{}l@{}}#3\end{tabular}};%
-    \node[uml box,fill=umlfill-package,anchor=south west,inner xsep=4pt,
-      minimum height=4.6mm] at (#2.north west){\textbf{#2}};%
-  \fi}
+    \node[uml box,fill=umlfill-pk,anchor=south west,inner xsep=4pt,
+      minimum height=4.6mm] at (\umlmagic@pkgid.north west){\umlmagic@pkghead{#2}};%
+  \fi
+  \endgroup}
+\NewDocumentCommand\umlpackagefit{O{} m m}{%
+  \begingroup\umlmagic@pkgscan{#1}{#2}%
+  \def\umlmagic@fitlist{}%
+  \@for\umlmagic@fk:=#3\do{\edef\umlmagic@fitlist{\umlmagic@fitlist(\umlmagic@fk)}}%
+  \edef\umlmagic@tmp{\noexpand\node[uml box,fill=umlfill-pk,inner xsep=4mm,inner ysep=4mm,%
+    fit=\umlmagic@fitlist,name={#2},\unexpanded{#1}]{};}%
+  \begin{pgfonlayer}{background}%
+    \umlmagic@tmp
+    \node[uml box,fill=umlfill-pk,anchor=south west,inner xsep=4pt,
+      minimum height=4.6mm] at (\umlmagic@pkgid.north west){\umlmagic@pkghead{#2}};%
+  \end{pgfonlayer}%
+  \endgroup}
+\def\umlmagic@modelmark#1{%
+  \draw[uml line,fill=white] ([shift={(-4.4mm,-3.6mm)}]#1.north east) -- ++(2.8mm,0)
+    -- ++(-1.4mm,2.4mm) -- cycle;}
+\NewDocumentCommand\umlmodel{O{} m m}{%
+  \begingroup\umlmagic@pkgscan{#1}{#2}\umlpackage[#1]{#2}{#3}%
+  \umlmagic@modelmark{\umlmagic@pkgid}\endgroup}
+\NewDocumentCommand\umlprofile{O{} m m}{%
+  \begingroup\def\umlmagic@pkgkw{\umlkw{profile}}\umlpackage[#1]{#2}{#3}\endgroup}
+\NewDocumentCommand\umlowns{O{} m m}{%
+  \begingroup\tikzset{#1}%
+  \foreach \umlmagic@c in {#3}{\xdef\umlmagic@lastchild{\umlmagic@c}\breakforeach}%
+  \node[circle,uml line,fill=white,inner sep=0pt,minimum size=3.6mm,anchor=north,
+    name=umlmagic@own] at (#2.south){};%
+  \draw[uml line] (umlmagic@own.west) -- (umlmagic@own.east)
+    (umlmagic@own.north) -- (umlmagic@own.south);
+  \path (umlmagic@own.south) -- (\umlmagic@lastchild.north) coordinate[midway](umlmagic@bus);
+  \foreach \umlmagic@c in {#3}{%
+    \draw[uml line] (\umlmagic@c.north) -- (\umlmagic@c.north |- umlmagic@bus)
+      -- (umlmagic@own.south |- umlmagic@bus);}%
+  \draw[uml line] (umlmagic@own.south) -- (umlmagic@own.south |- umlmagic@bus);
+  \endgroup}
 %    \end{umlcode}
 % \iffalse
 %</library>
@@ -1508,10 +1647,21 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \fi\fi}
 \def\umlmagic@opt#1#2#3{\umlmagic@isempty{#3}\else\path (#1) node[#2]{#3};\fi}
 \def\umlmagic@nameat@{}
+\newif\ifumlmagic@sidename
 \def\umlmagic@name#1#2#3{%
   \umlmagic@isempty{#3}\else
     \ifx\umlmagic@nameat\@empty
-      \path (#1) -- (#2) node[uml name]{#3};%
+      \ifumlmagic@sidename
+        \ifumlmagic@fh
+          \path (#1) -- (#2 |- #1) node[uml label,midway,above]{#3};%
+        \else\ifumlmagic@vert
+          \path (#1) -- (#2) node[uml label,midway,anchor=west,xshift=1.2mm]{#3};%
+        \else
+          \path (#1) -- (#2) node[uml name]{#3};%
+        \fi\fi
+      \else
+        \path (#1) -- (#2) node[uml name]{#3};%
+      \fi
     \else
       \path (\umlmagic@nameat) node[uml label,anchor=south]{#3};%
     \fi
@@ -1588,9 +1738,14 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \umlsetkeyword{include}{include}
 \umlsetkeyword{extend}{extend}
 \umlsetkeyword{use}{use}
+\umlsetkeyword{import}{import}
+\umlsetkeyword{access}{access}
+\umlsetkeyword{merge}{merge}
+\umlsetkeyword{apply}{apply}
+\umlsetkeyword{profile}{profile}
 \umlsetkeyword{extension points}{extension points}
 \def\umlmagic@usecaseext{}
-\usetikzlibrary{fit}
+\usetikzlibrary{fit,backgrounds}
 \tikzset{
   uml actor/.style={uml fillkind=actor,draw=none,fill=none,inner sep=0pt,outer sep=0pt,minimum width=10mm,
     align=center,font=\umlmagic@font,
@@ -1861,6 +2016,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   name/.store in=\umlmagic@dsl@name,
   class/.store in=\umlmagic@dsl@class,
   note/.store in=\umlmagic@dsl@note,
+  alias/.store in=\umlmagic@dsl@alias,
   color/.code={\edef\umlmagic@dsl@x{draw={#1}}\umlmagic@dsl@push\umlmagic@dsl@extra\umlmagic@dsl@x},
   .unknown/.code={%
     \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
@@ -1908,6 +2064,14 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \def\umlmagic@dsl@style@include{uml dependency}
 \def\umlmagic@dsl@style@extend{uml dependency}
 \def\umlmagic@dsl@style@link{uml link}
+\def\umlmagic@dsl@style@pimport{uml dependency,uml side name}
+\def\umlmagic@dsl@style@paccess{uml dependency,uml side name}
+\def\umlmagic@dsl@style@pmerge{uml dependency,uml side name}
+\def\umlmagic@dsl@style@papply{uml dependency,uml side name}
+\def\umlmagic@dsl@auto@pimport{\umlmagic@guil{\umlkw{import}}}
+\def\umlmagic@dsl@auto@paccess{\umlmagic@guil{\umlkw{access}}}
+\def\umlmagic@dsl@auto@pmerge{\umlmagic@guil{\umlkw{merge}}}
+\def\umlmagic@dsl@auto@papply{\umlmagic@guil{\umlkw{apply}}}
 \def\umlmagic@dsl@auto@usage{\umlkw{use}}
 \def\umlmagic@dsl@auto@include{\umlkw{include}}
 \def\umlmagic@dsl@auto@extend{\umlkw{extend}}
@@ -1984,6 +2148,10 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
         \csname umlmagic@dsl@auto@\umlmagic@dsl@kind\endcsname
     \fi
   \fi
+  \ifx\umlmagic@dsl@alias\@empty\else
+    \edef\umlmagic@dsl@lbl{\noexpand\begin{tabular}[b]{@{}c@{}}\unexpanded\expandafter{\umlmagic@dsl@lbl}%
+      \noexpand\\[-1pt]\unexpanded\expandafter{\umlmagic@dsl@alias}\noexpand\end{tabular}}%
+  \fi
   \ifx\umlmagic@dsl@s\umlmagic@dsl@e
     \edef\umlmagic@dsl@sa{[yshift=4.5mm]\umlmagic@dsl@s.east}%
     \edef\umlmagic@dsl@ea{[yshift=-4.5mm]\umlmagic@dsl@s.east}%
@@ -2037,6 +2205,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
     \def \umlmagic@dsl@rb {} \def \umlmagic@dsl@mb {}
     \def \umlmagic@dsl@name {} \def \umlmagic@dsl@class {} \def \umlmagic@dsl@note {}
     \def \umlmagic@dsl@extra {}
+    \def \umlmagic@dsl@alias {}
     \pgfqkeys { /umlmagic/dsl/rel } {#2}
     \tl_set:Nn \l__umlmagic_chain_tl { ~ #3 ~ }
     \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~<|.~ } { \__umlmagic_mark:nn {real}{1} }
@@ -2148,6 +2317,17 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \DeclareDocumentCommand\Include{O{} m}{\umlmagic@dsl@chain{include}{##1}{##2}}%
   \DeclareDocumentCommand\Extend{O{} m}{\umlmagic@dsl@chain{extend}{##1}{##2}}%
   \DeclareDocumentCommand\GeneralizationSet{O{} m m m}{\umlgenset[##1]{##2}{##3}{##4}}%
+  \DeclareDocumentCommand\PackageFit{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlpackagefit{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\Model{O{} m m}{\umlmagic@dsl@one\umlmodel{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Profile{O{} m m}{\umlmagic@dsl@one\umlprofile{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Ownership{O{} m m}{\umlowns[##1]{##2}{##3}}%
+  \DeclareDocumentCommand\PackageImport{O{} m}{\umlmagic@dsl@chain{pimport}{##1}{##2}}%
+  \DeclareDocumentCommand\ElementImport{O{} m}{\umlmagic@dsl@chain{pimport}{##1}{##2}}%
+  \DeclareDocumentCommand\PackageAccess{O{} m}{\umlmagic@dsl@chain{paccess}{##1}{##2}}%
+  \DeclareDocumentCommand\ElementAccess{O{} m}{\umlmagic@dsl@chain{paccess}{##1}{##2}}%
+  \DeclareDocumentCommand\PackageMerge{O{} m}{\umlmagic@dsl@chain{pmerge}{##1}{##2}}%
+  \DeclareDocumentCommand\ProfileApplication{O{} m}{\umlmagic@dsl@chain{papply}{##1}{##2}}%
 }
 \NewDocumentEnvironment{umldiagram}{O{}}
   {%
@@ -5042,12 +5222,12 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 # umlmagic - UML 2.5.1 diagrams with TikZ
 
 LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
-defined once, in a shared core, and every diagram type reuses it. Version 0.3.0 has the
+defined once, in a shared core, and every diagram type reuses it. Version 0.4.0 has the
 class diagram (with the examples of the OMG specification and the Jacobson stereotypes
 boundary, control and entity) and the use case diagram (actors, use cases, subject,
 include and extend, with the OMG examples), colour for every element and stereotypes defined
-by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments); every new diagram type is a new
-minor version, and the complete UML is 1.0.0. Next: sequence and state machine.
+by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), and the package diagram (nesting, imports, merges, models and profiles); every new diagram type is a new
+minor version, and the complete UML is 1.0.0. Next: state machine.
 
 Web site: https://xexeo.github.io/uml-magic/
 
@@ -5172,7 +5352,7 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 \newcommand\lnsym[1]{\tikz[baseline=-0.6ex,uml diagram]\draw[#1] (0,0) -- (1.9,0);}
 \newcommand\cs[1]{\texttt{\textbackslash#1}}
 \begin{document}
-{\Large\textbf{umlmagic} \hfill quick reference \quad (class diagram, phase 1)}\par\medskip
+{\Large\textbf{umlmagic} \hfill quick reference \quad (class, use case, sequence and package diagrams)}\par\medskip
 \begin{multicols}{2}\small\raggedright\sloppy
 \textbf{Classifiers} \texttt{[keys]\{name\}\{attributes\}\{operations\}}\par
 \cs{umlclass} \cs{umlabstractclass} \cs{umlactiveclass} \cs{umlinterface} \cs{umldatatype}
@@ -5188,7 +5368,16 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 \textbf{Settings} \cs{umlset}\texttt{\{colors, font, label font, line width\}}\par\smallskip
 \textbf{Models} \cs{includeuml}\texttt{[diagram, width, max width, scale]\{model.xmi\}}\par
 \texttt{texlua umlmagic.lua model.xmi -{}-cache}\par
-\texttt{python uml2tikz.py3 model.xmi -o out.tex}\par
+\texttt{python uml2tikz.py3 model.xmi -o out.tex}\par\smallskip
+\textbf{Package diagram} (in \texttt{umldiagram})\par
+\cs{Package}\texttt{\{id\}\{name\}} \cs{PackageFit}\texttt{\{id\}\{name\}\{members\}}
+\cs{Ownership}\texttt{\{package\}\{members\}} \cs{Model} \cs{Profile}\par
+\cs{PackageImport} \cs{PackageAccess} \cs{ElementImport} \cs{ElementAccess}
+\cs{PackageMerge} \cs{ProfileApplication}\texttt{\{A -> B\}}\par\smallskip
+\textbf{Sequence diagram} (\texttt{umlsequence})\par
+\cs{Lifeline} \cs{Message}\texttt{\{a -> b\}\{text\}} (\texttt{->}, \texttt{->>}, \texttt{-{}-{}>})
+\cs{CombinedFragment} \cs{InteractionOperand} \cs{EndCombinedFragment}
+\cs{InteractionUse} \cs{StateInvariant} \cs{Comment}\par
 \columnbreak
 \textbf{Symbols}\par\smallskip
 \begin{tabular}{@{}ll@{}}

@@ -74,6 +74,7 @@
   uml start shift/.code={\def\umlmagic@sshift{#1}},
   uml end shift/.code={\def\umlmagic@eshift{#1}},
   uml vertical/.is if=umlmagic@vert,
+  uml side name/.is if=umlmagic@sidename,
   first horizontal/.is if=umlmagic@fh,
   last horizontal/.is if=umlmagic@lh,
   uml top route/.is if=umlmagic@topr,
@@ -220,18 +221,64 @@
   \node[uml assoc diamond,name={#2},#1]{};}
 \NewDocumentCommand\umlqualifier{O{} m m}{%
   \node[uml qualifier,name={#2},#1]{\umlmagic@labelfont\umlmagic@lines{#3}};}
+\def\umlmagic@pkgkw{}
+\def\umlmagic@pkghead#1{\begin{tabular}{@{}c@{}}%
+  \ifx\umlmagic@pkgkw\@empty\else\umlmagic@guil{\umlmagic@pkgkw}\\[-1pt]\fi
+  \textbf{#1}\end{tabular}}
+\def\umlmagic@pkgscan#1#2{%
+  \def\umlmagic@pkgid{#2}\colorlet{umlfill-pk}{umlfill-package}%
+  \pgfkeys{/umlmagic/pkg/.cd,
+    name/.code={\def\umlmagic@pkgid{##1}},
+    uml fill/.code={\colorlet{umlfill-pk}{##1}},
+    fill/.code={\colorlet{umlfill-pk}{##1}},
+    .unknown/.code={},#1}}
 \NewDocumentCommand\umlpackage{O{} m m}{%
+  \begingroup\umlmagic@pkgscan{#1}{#2}%
   \umlmagic@isempty{#3}%
-    \node[uml box,fill=umlfill-package,name={#2},minimum width=20mm,minimum height=10mm,
-      align=center,#1]{\textbf{#2}};%
-    \node[uml box,fill=umlfill-package,anchor=south west,minimum width=11mm,
-      minimum height=4mm] at (#2.north west){};%
+    \node[uml box,fill=umlfill-pk,name={#2},minimum width=20mm,minimum height=10mm,
+      align=center,#1]{\umlmagic@pkghead{#2}};%
+    \node[uml box,fill=umlfill-pk,anchor=south west,minimum width=7mm,
+      minimum height=4mm] at (\umlmagic@pkgid.north west){};%
   \else
-    \node[uml box,fill=umlfill-package,name={#2},inner sep=4pt,minimum width=24mm,
+    \node[uml box,fill=umlfill-pk,name={#2},inner sep=4pt,minimum width=24mm,
       minimum height=12mm,#1]{\begin{tabular}[t]{@{}l@{}}#3\end{tabular}};%
-    \node[uml box,fill=umlfill-package,anchor=south west,inner xsep=4pt,
-      minimum height=4.6mm] at (#2.north west){\textbf{#2}};%
-  \fi}
+    \node[uml box,fill=umlfill-pk,anchor=south west,inner xsep=4pt,
+      minimum height=4.6mm] at (\umlmagic@pkgid.north west){\umlmagic@pkghead{#2}};%
+  \fi
+  \endgroup}
+\NewDocumentCommand\umlpackagefit{O{} m m}{%
+  \begingroup\umlmagic@pkgscan{#1}{#2}%
+  \def\umlmagic@fitlist{}%
+  \@for\umlmagic@fk:=#3\do{\edef\umlmagic@fitlist{\umlmagic@fitlist(\umlmagic@fk)}}%
+  \edef\umlmagic@tmp{\noexpand\node[uml box,fill=umlfill-pk,inner xsep=4mm,inner ysep=4mm,%
+    fit=\umlmagic@fitlist,name={#2},\unexpanded{#1}]{};}%
+  \begin{pgfonlayer}{background}%
+    \umlmagic@tmp
+    \node[uml box,fill=umlfill-pk,anchor=south west,inner xsep=4pt,
+      minimum height=4.6mm] at (\umlmagic@pkgid.north west){\umlmagic@pkghead{#2}};%
+  \end{pgfonlayer}%
+  \endgroup}
+\def\umlmagic@modelmark#1{%
+  \draw[uml line,fill=white] ([shift={(-4.4mm,-3.6mm)}]#1.north east) -- ++(2.8mm,0)
+    -- ++(-1.4mm,2.4mm) -- cycle;}
+\NewDocumentCommand\umlmodel{O{} m m}{%
+  \begingroup\umlmagic@pkgscan{#1}{#2}\umlpackage[#1]{#2}{#3}%
+  \umlmagic@modelmark{\umlmagic@pkgid}\endgroup}
+\NewDocumentCommand\umlprofile{O{} m m}{%
+  \begingroup\def\umlmagic@pkgkw{\umlkw{profile}}\umlpackage[#1]{#2}{#3}\endgroup}
+\NewDocumentCommand\umlowns{O{} m m}{%
+  \begingroup\tikzset{#1}%
+  \foreach \umlmagic@c in {#3}{\xdef\umlmagic@lastchild{\umlmagic@c}\breakforeach}%
+  \node[circle,uml line,fill=white,inner sep=0pt,minimum size=3.6mm,anchor=north,
+    name=umlmagic@own] at (#2.south){};%
+  \draw[uml line] (umlmagic@own.west) -- (umlmagic@own.east)
+    (umlmagic@own.north) -- (umlmagic@own.south);
+  \path (umlmagic@own.south) -- (\umlmagic@lastchild.north) coordinate[midway](umlmagic@bus);
+  \foreach \umlmagic@c in {#3}{%
+    \draw[uml line] (\umlmagic@c.north) -- (\umlmagic@c.north |- umlmagic@bus)
+      -- (umlmagic@own.south |- umlmagic@bus);}%
+  \draw[uml line] (umlmagic@own.south) -- (umlmagic@own.south |- umlmagic@bus);
+  \endgroup}
 \def\umlmagic@dir#1#2{%
   \path (#1) coordinate(umlmagic@c1) (#2) coordinate(umlmagic@c2);
   \path let \p1=(umlmagic@c1),\p2=(umlmagic@c2) in \pgfextra{%
@@ -269,10 +316,21 @@
   \fi\fi}
 \def\umlmagic@opt#1#2#3{\umlmagic@isempty{#3}\else\path (#1) node[#2]{#3};\fi}
 \def\umlmagic@nameat@{}
+\newif\ifumlmagic@sidename
 \def\umlmagic@name#1#2#3{%
   \umlmagic@isempty{#3}\else
     \ifx\umlmagic@nameat\@empty
-      \path (#1) -- (#2) node[uml name]{#3};%
+      \ifumlmagic@sidename
+        \ifumlmagic@fh
+          \path (#1) -- (#2 |- #1) node[uml label,midway,above]{#3};%
+        \else\ifumlmagic@vert
+          \path (#1) -- (#2) node[uml label,midway,anchor=west,xshift=1.2mm]{#3};%
+        \else
+          \path (#1) -- (#2) node[uml name]{#3};%
+        \fi\fi
+      \else
+        \path (#1) -- (#2) node[uml name]{#3};%
+      \fi
     \else
       \path (\umlmagic@nameat) node[uml label,anchor=south]{#3};%
     \fi
@@ -322,9 +380,14 @@
 \umlsetkeyword{include}{include}
 \umlsetkeyword{extend}{extend}
 \umlsetkeyword{use}{use}
+\umlsetkeyword{import}{import}
+\umlsetkeyword{access}{access}
+\umlsetkeyword{merge}{merge}
+\umlsetkeyword{apply}{apply}
+\umlsetkeyword{profile}{profile}
 \umlsetkeyword{extension points}{extension points}
 \def\umlmagic@usecaseext{}
-\usetikzlibrary{fit}
+\usetikzlibrary{fit,backgrounds}
 \tikzset{
   uml actor/.style={uml fillkind=actor,draw=none,fill=none,inner sep=0pt,outer sep=0pt,minimum width=10mm,
     align=center,font=\umlmagic@font,
@@ -559,6 +622,7 @@
   name/.store in=\umlmagic@dsl@name,
   class/.store in=\umlmagic@dsl@class,
   note/.store in=\umlmagic@dsl@note,
+  alias/.store in=\umlmagic@dsl@alias,
   color/.code={\edef\umlmagic@dsl@x{draw={#1}}\umlmagic@dsl@push\umlmagic@dsl@extra\umlmagic@dsl@x},
   .unknown/.code={%
     \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
@@ -606,6 +670,14 @@
 \def\umlmagic@dsl@style@include{uml dependency}
 \def\umlmagic@dsl@style@extend{uml dependency}
 \def\umlmagic@dsl@style@link{uml link}
+\def\umlmagic@dsl@style@pimport{uml dependency,uml side name}
+\def\umlmagic@dsl@style@paccess{uml dependency,uml side name}
+\def\umlmagic@dsl@style@pmerge{uml dependency,uml side name}
+\def\umlmagic@dsl@style@papply{uml dependency,uml side name}
+\def\umlmagic@dsl@auto@pimport{\umlmagic@guil{\umlkw{import}}}
+\def\umlmagic@dsl@auto@paccess{\umlmagic@guil{\umlkw{access}}}
+\def\umlmagic@dsl@auto@pmerge{\umlmagic@guil{\umlkw{merge}}}
+\def\umlmagic@dsl@auto@papply{\umlmagic@guil{\umlkw{apply}}}
 \def\umlmagic@dsl@auto@usage{\umlkw{use}}
 \def\umlmagic@dsl@auto@include{\umlkw{include}}
 \def\umlmagic@dsl@auto@extend{\umlkw{extend}}
@@ -682,6 +754,10 @@
         \csname umlmagic@dsl@auto@\umlmagic@dsl@kind\endcsname
     \fi
   \fi
+  \ifx\umlmagic@dsl@alias\@empty\else
+    \edef\umlmagic@dsl@lbl{\noexpand\begin{tabular}[b]{@{}c@{}}\unexpanded\expandafter{\umlmagic@dsl@lbl}%
+      \noexpand\\[-1pt]\unexpanded\expandafter{\umlmagic@dsl@alias}\noexpand\end{tabular}}%
+  \fi
   \ifx\umlmagic@dsl@s\umlmagic@dsl@e
     \edef\umlmagic@dsl@sa{[yshift=4.5mm]\umlmagic@dsl@s.east}%
     \edef\umlmagic@dsl@ea{[yshift=-4.5mm]\umlmagic@dsl@s.east}%
@@ -735,6 +811,7 @@
     \def \umlmagic@dsl@rb {} \def \umlmagic@dsl@mb {}
     \def \umlmagic@dsl@name {} \def \umlmagic@dsl@class {} \def \umlmagic@dsl@note {}
     \def \umlmagic@dsl@extra {}
+    \def \umlmagic@dsl@alias {}
     \pgfqkeys { /umlmagic/dsl/rel } {#2}
     \tl_set:Nn \l__umlmagic_chain_tl { ~ #3 ~ }
     \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~<|.~ } { \__umlmagic_mark:nn {real}{1} }
@@ -846,6 +923,17 @@
   \DeclareDocumentCommand\Include{O{} m}{\umlmagic@dsl@chain{include}{##1}{##2}}%
   \DeclareDocumentCommand\Extend{O{} m}{\umlmagic@dsl@chain{extend}{##1}{##2}}%
   \DeclareDocumentCommand\GeneralizationSet{O{} m m m}{\umlgenset[##1]{##2}{##3}{##4}}%
+  \DeclareDocumentCommand\PackageFit{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlpackagefit{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\Model{O{} m m}{\umlmagic@dsl@one\umlmodel{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Profile{O{} m m}{\umlmagic@dsl@one\umlprofile{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Ownership{O{} m m}{\umlowns[##1]{##2}{##3}}%
+  \DeclareDocumentCommand\PackageImport{O{} m}{\umlmagic@dsl@chain{pimport}{##1}{##2}}%
+  \DeclareDocumentCommand\ElementImport{O{} m}{\umlmagic@dsl@chain{pimport}{##1}{##2}}%
+  \DeclareDocumentCommand\PackageAccess{O{} m}{\umlmagic@dsl@chain{paccess}{##1}{##2}}%
+  \DeclareDocumentCommand\ElementAccess{O{} m}{\umlmagic@dsl@chain{paccess}{##1}{##2}}%
+  \DeclareDocumentCommand\PackageMerge{O{} m}{\umlmagic@dsl@chain{pmerge}{##1}{##2}}%
+  \DeclareDocumentCommand\ProfileApplication{O{} m}{\umlmagic@dsl@chain{papply}{##1}{##2}}%
 }
 \NewDocumentEnvironment{umldiagram}{O{}}
   {%

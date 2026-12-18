@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 - 2026-12-18
+- Package diagram: `Package`, `PackageFit` (nesting), `Ownership` (circle-plus), `Model`, `Profile`.
+- Package relationships: `PackageImport`, `PackageAccess`, `ElementImport`, `ElementAccess` (key `alias`), `PackageMerge`, `ProfileApplication`, with translatable keywords.
+- Four new examples from clauses 7.4 and 12.2 of the OMG specification.
+- Labels of package relationships sit beside vertical lines instead of on them.
+
 ## 0.2.2 - 2026-12-18
 - Mode `straight`: lines leave and arrive at the border point facing the other node (anchors by angle), so lines of one node no longer share a point.
 - ATM example redrawn without multiplicities; site images re-rendered at higher resolution.

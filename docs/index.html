@@ -36,7 +36,7 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 </header>
 <main>
 <h2>What it is</h2>
-<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>0.3.0</b> covers class, use case and sequence diagrams, with the examples of the OMG specification, plus the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
+<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>0.4.0</b> covers class, use case, sequence and package diagrams, with the examples of the OMG specification, plus the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
 
 <h2>A short syntax, a safe one</h2>
 <p>Nodes chain automatically with an implicit cursor, relations are written as chains, and raw TikZ still works inside. The short commands exist only inside the <code>umldiagram</code> environment, so they never clash with beamer, amsmath or todonotes.</p>
@@ -67,6 +67,18 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
   \EndCombinedFragment
 \end{umlsequence}</code></pre>
 <div class="fig"><img src="ex-sequence.png" alt="Sequence diagram with an alt fragment"></div>
+<h2>Package diagrams</h2>
+<p>Packages nest around their members, own them with the circle-plus notation, and relate by <code>import</code>, <code>access</code> and <code>merge</code>, with models and profiles (OMG clauses 7.4 and 12.2).</p>
+<pre><code>\begin{umldiagram}[colors,straight]
+  \Class[at={(0,0)}]{PA}{A}   \Class[at={(0,-1.9)}]{PB}{B}
+  \Class[at={(4.4,0)}]{QA}{A} \Class[at={(6.6,0)}]{QC}{C}
+  \Generalization{PB -|&gt; PA}  \Association{QA -- QC}
+  \PackageFit{P}{P}{PA,PB}    \PackageFit{Q}{Q}{QA,QC}
+  \Package[at={(0,-5.4)}]{R}{R}
+  \PackageMerge{R -&gt; P}      \PackageMerge{R -&gt; Q}
+\end{umldiagram}</code></pre>
+<div class="fig"><img src="ex-package-merge.png" alt="Package merge"></div>
+<div class="fig"><img src="ex-package-import.png" alt="Public and private package imports"></div>
 <h2>Jacobson stereotypes</h2>
 <pre><code>\begin{umldiagram}[LR,gap=2.4cm]
   \Actor{u}{User}  \Boundary{b}{LoginForm}
