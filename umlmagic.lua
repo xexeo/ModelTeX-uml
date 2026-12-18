@@ -8,7 +8,10 @@ local ESC = {["\\"] = "\\textbackslash{}", ["&"] = "\\&", ["%"] = "\\%", ["$"] =
              ["["] = "{[}", ["]"] = "{]}"}
 local KINDS = {Class = "class", AssociationClass = "class", Interface = "interface",
                DataType = "datatype", PrimitiveType = "primitive",
-               Enumeration = "enumeration"}
+               Enumeration = "enumeration",
+               Actor = "actor", UseCase = "usecase", Component = "component",
+               Node = "node", Device = "node", ExecutionEnvironment = "node",
+               Artifact = "artifact", Package = "package"}
 local SHIFT = {["uml open"] = 3.5, ["uml diamond"] = 6.0, ["uml filled diamond"] = 6.0}
 local GAP, VGAP, MAXW = 24.0, 28.0, 170.0
 
@@ -105,19 +108,21 @@ local function kid(n, tag)
   for _, c in ipairs(n.children) do if c.tag == tag then return c end end
 end
 
+-- Position of the ">" that closes the tag that starts at s. A ">" inside a quoted value
+-- (a name such as "a > b") does not close it. Instead of looking at one character at a time
+-- (one string allocated per character), the search jumps with string.find to the next
+-- quote or ">", so the cost is proportional to the number of attributes, not of characters.
 local function tag_end(src, s)
-  local quote = nil
-  for k = s + 1, #src do
-    local c = src:sub(k, k)
-    if quote then
-      if c == quote then quote = nil end
-    elseif c == '"' or c == "'" then
-      quote = c
-    elseif c == ">" then
-      return k
-    end
+  local k = s + 1
+  while true do
+    local p = src:find("[\"'>]", k)
+    if not p then return #src end
+    local c = src:sub(p, p)
+    if c == ">" then return p end
+    local q = src:find(c, p + 1, true)
+    if not q then return #src end
+    k = q + 1
   end
-  return #src
 end
 
 function M.parse(src)
@@ -316,15 +321,47 @@ function M.build(root, which)
     collect(scope)
   end
   m.boxes, m.order, m.rels, m.notes = {}, {}, {}, {}
+  -- A package is drawn as a box only when a relation of the package diagram
+  -- (import, merge, dependency) mentions it; otherwise it is just a container.
+  local refd = {}
   for _, e in ipairs(elems) do
-    if KINDS[get(e, "xtype", "")] then
+    local t = get(e, "xtype", "")
+    for _, k in ipairs(kids(e, "packageImport")) do
+      refd[get(e, "id", "")] = true; refd[get(k, "importedPackage", "")] = true
+    end
+    for _, k in ipairs(kids(e, "packageMerge")) do
+      refd[get(e, "id", "")] = true; refd[get(k, "mergedPackage", "")] = true
+    end
+    if t == "Dependency" or t == "Usage" or t == "Abstraction" then
+      refd[get(e, "client", "")] = true; refd[get(e, "supplier", "")] = true
+    end
+  end
+  local function boxed(e)
+    local t = get(e, "xtype", "")
+    return KINDS[t] ~= nil and (t ~= "Package" or refd[get(e, "id", "")] == true)
+  end
+  for _, e in ipairs(elems) do
+    if boxed(e) then
       local b = make_box(m, e)
       m.boxes[b.id] = b
       m.order[#m.order + 1] = b.id
     end
   end
   for _, e in ipairs(elems) do
-    if KINDS[get(e, "xtype", "")] then
+    if boxed(e) then
+      local id = get(e, "id")
+      local function link(kind, a, b, label)
+        if m.boxes[a or ""] and m.boxes[b or ""] then
+          m.rels[#m.rels + 1] = {kind, a, b, label}
+        end
+      end
+      for _, k in ipairs(kids(e, "include")) do link("dep", id, get(k, "addition"), "include") end
+      for _, k in ipairs(kids(e, "extend")) do link("dep", id, get(k, "extendedCase"), "extend") end
+      for _, k in ipairs(kids(e, "packageImport")) do link("dep", id, get(k, "importedPackage"), "import") end
+      for _, k in ipairs(kids(e, "packageMerge")) do link("dep", id, get(k, "mergedPackage"), "merge") end
+      for _, k in ipairs(kids(e, "deployment")) do link("dep", get(k, "deployedArtifact"), id, "deploy") end
+      for _, k in ipairs(kids(e, "manifestation")) do link("dep", id, get(k, "utilizedElement"), "manifest") end
+      for _, k in ipairs(kids(e, "realization")) do link("real", get(k, "realizingClassifier"), id, "") end
       for _, g in ipairs(kids(e, "generalization")) do
         if m.boxes[get(g, "general", "")] then
           m.rels[#m.rels + 1] = {"gen", get(e, "id"), get(g, "general"), ""}
@@ -385,6 +422,7 @@ local function vis_len(s)
 end
 
 local function box_size(b)
+  if b.kind == "actor" then return 18.0, 26.0 end
   local ln = 6
   local rows = {b.name}
   for _, r in ipairs(b.attrs) do rows[#rows + 1] = r end
@@ -395,6 +433,11 @@ local function box_size(b)
             2.5 * ((#b.attrs > 0 and 1 or 0) + (#b.ops > 0 and 1 or 0))
   if b.kind == "interface" or b.kind == "enumeration" or b.kind == "datatype" or
      b.kind == "primitive" then h = h + 3.5 end
+  if b.kind == "usecase" then return math.max(30.0, ln * 1.6 + 12.0), 16.0 end
+  if b.kind == "component" or b.kind == "node" or b.kind == "artifact" then
+    return math.max(26.0, ln * 1.7 + 8.0), 16.0
+  end
+  if b.kind == "package" then return math.max(24.0, ln * 1.6 + 6.0), 14.0 end
   return w, h
 end
 
@@ -581,46 +624,28 @@ local function layout(m)
   end
   return pos, rows, n
 end
-local function perms(n)
-  local out = {}
-  local function go(cur, left)
-    if #left == 0 then out[#out + 1] = cur; return end
-    for k = 1, #left do
-      local c, l = {table.unpack(cur)}, {}
-      c[#c + 1] = left[k]
-      for j = 1, #left do if j ~= k then l[#l + 1] = left[j] end end
-      go(c, l)
-    end
+-- Visits the permutations of 1..n in lexicographic order, one array reused
+-- for all of them (the next permutation is computed in place), so the memory
+-- is O(n) instead of the O(n * n!) of a list of all permutations. The visitor
+-- returns true to stop early. The order is the lexicographic one, so that the
+-- first permutation with the fewest crossings is the same as before.
+local function each_perm(n, visit)
+  local a = {}
+  for k = 1, n do a[k] = k end
+  while true do
+    if visit(a) then return end
+    local i = n - 1
+    while i >= 1 and a[i] > a[i + 1] do i = i - 1 end
+    if i < 1 then return end
+    local j = n
+    while a[j] < a[i] do j = j - 1 end
+    a[i], a[j] = a[j], a[i]
+    local l, r = i + 1, n
+    while l < r do a[l], a[r] = a[r], a[l]; l = l + 1; r = r - 1 end
   end
-  local init = {}
-  for k = 1, n do init[k] = k end
-  go({}, init)
-  return out
 end
 
-local function labw(e)
-  local n = math.max(ulen(e.name), ulen(e.mult))
-  if n > 0 then return 1.5 * n + 2.0 end
-  return 0.0
-end
-
-local function perms(n)
-  local out = {}
-  local function go(cur, left)
-    if #left == 0 then out[#out + 1] = cur; return end
-    for k = 1, #left do
-      local c, l = {table.unpack(cur)}, {}
-      c[#c + 1] = left[k]
-      for j = 1, #left do if j ~= k then l[#l + 1] = left[j] end end
-      go(c, l)
-    end
-  end
-  local init = {}
-  for k = 1, n do init[k] = k end
-  go({}, init)
-  return out
-end
-
+-- Width reserved for the name and the multiplicity written at an end of an association.
 local function labw(e)
   local n = math.max(ulen(e.name), ulen(e.mult))
   if n > 0 then return 1.5 * n + 2.0 end
@@ -941,10 +966,11 @@ function Router:finish()
     for k = 1, n do best[k] = k end
     if n > 1 and n <= 6 then
       local bc
-      for _, pm in ipairs(perms(n)) do
+      each_perm(n, function(pm)
         local c = self:crossings(lst, pm)
-        if bc == nil or c < bc then bc, best = c, pm end
-      end
+        if bc == nil or c < bc then bc, best = c, {table.unpack(pm)} end
+        return c == 0   -- nothing can be better than no crossing
+      end)
     end
     for rank, idx in ipairs(best) do
       local p = lst[idx][1]
@@ -1186,7 +1212,19 @@ function M.write(m)
     local opt = string.format("at={(%smm,%smm)},name=%s", num(pos[i][1]), num(pos[i][2]), names[i])
     local att, ops = table.concat(b.attrs, "\\\\ "), table.concat(b.ops, "\\\\ ")
     local nm = esc(b.name)
-    if b.kind == "class" then
+    if b.kind == "actor" then
+      L[#L + 1] = string.format("\\umlactor[%s]{x}{%s}", opt, nm)
+    elseif b.kind == "usecase" then
+      L[#L + 1] = string.format("\\umlusecase[%s]{x}{%s}", opt, nm)
+    elseif b.kind == "component" then
+      L[#L + 1] = string.format("\\umlcomponent[%s]{%s}", opt, nm)
+    elseif b.kind == "node" then
+      L[#L + 1] = string.format("\\umlnode[%s]{%s}{}", opt, nm)
+    elseif b.kind == "artifact" then
+      L[#L + 1] = string.format("\\umlartifact[%s]{%s}{}", opt, nm)
+    elseif b.kind == "package" then
+      L[#L + 1] = string.format("\\umlpackage[%s]{%s}{}", opt, nm)
+    elseif b.kind == "class" then
       local cmd = b.abstract and "umlabstractclass" or (b.active and "umlactiveclass" or "umlclass")
       L[#L + 1] = string.format("\\%s[%s]{%s}{%s}{%s}", cmd, opt, nm, att, ops)
     elseif b.kind == "interface" then

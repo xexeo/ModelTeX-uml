@@ -36,7 +36,7 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 </header>
 <main>
 <h2>What it is</h2>
-<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>0.12.1</b> covers class, use case, sequence, package, state machine, activity, component, composite structure, deployment, communication, timing, interaction overview, object and profile diagrams, with the examples of the OMG specification, plus the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
+<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>1.0.0</b> covers all the fourteen diagrams:  class, use case, sequence, package, state machine, activity, component, composite structure, deployment, communication, timing, interaction overview, object and profile diagrams, with the examples of the OMG specification, plus the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
 
 <h2>A short syntax, a safe one</h2>
 <p>Nodes chain automatically with an implicit cursor, relations are written as chains, and raw TikZ still works inside. The short commands exist only inside the <code>umldiagram</code> environment, so they never clash with beamer, amsmath or todonotes.</p>
@@ -169,6 +169,16 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 <div class="fig"><img src="ex-obj-values.png" alt="Instances with values and slots"></div>
 <div class="fig"><img src="ex-obj-links.png" alt="Links"></div>
 <div class="fig"><img src="ex-obj-struct.png" alt="Nested roles"></div>
+<h2>Completions of 1.0.0</h2>
+<p>The standalone pin as a rectangle, a partition of two dimensions, the behavior port, instances of artifacts and nodes, a general ordering and a continuous value in the timing diagram, and the alternative notation of the use case (the name below a fixed ellipse, key <code>uml name below</code>).</p>
+<div class="fig"><img src="ex-act-bigpin.png" alt="Standalone pins"></div>
+<div class="fig"><img src="ex-act-grid.png" alt="Grid of swimlanes"></div>
+<div class="fig"><img src="ex-cmp-behavior.png" alt="Behavior port"></div>
+<div class="fig"><img src="ex-dep-instances.png" alt="Instances"></div>
+<div class="fig"><img src="ex-tm-general.png" alt="Timing: ordering and curve"></div>
+<div class="fig"><img src="ex-uc-below.png" alt="Use case with the name below"></div>
+<h2>Models from XMI</h2>
+<p>The Lua and Python readers draw classes, use cases, components, deployments and packages from an XMI model, with automatic layout.</p>
 <h2>Profiles</h2>
 <p>Metaclasses, stereotypes, extensions, profile application and references, applied stereotypes and icons (OMG clause 12.3).</p>
 <pre><code>\begin{umldiagram}[colors,straight]

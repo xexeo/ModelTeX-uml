@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import itertools
 import sys
 import xml.etree.ElementTree as ET
 
@@ -8,7 +9,10 @@ ESC = {"\\": "\\textbackslash{}", "&": "\\&", "%": "\\%", "$": "\\$", "#": "\\#"
        "_": "\\_", "{": "\\{", "}": "\\}", "~": "\\textasciitilde{}",
        "^": "\\textasciicircum{}", "[": "{[}", "]": "{]}"}
 KINDS = {"Class": "class", "AssociationClass": "class", "Interface": "interface",
-         "DataType": "datatype", "PrimitiveType": "primitive", "Enumeration": "enumeration"}
+         "DataType": "datatype", "PrimitiveType": "primitive", "Enumeration": "enumeration",
+         "Actor": "actor", "UseCase": "usecase", "Component": "component", "Node": "node",
+         "Device": "node", "ExecutionEnvironment": "node", "Artifact": "artifact",
+         "Package": "package"}
 SHIFT = {"uml open": 3.5, "uml diamond": 6.0, "uml filled diamond": 6.0}
 GAP, VGAP, MAXW = 24.0, 28.0, 170.0
 
@@ -205,14 +209,47 @@ def build(root, which=None):
     else:
         collect(scope)
     m.boxes, m.order, m.rels, m.notes = {}, [], [], []
+    # A package is drawn as a box only when a relation of the package diagram
+    # (import, merge, dependency) mentions it; otherwise it is just a container.
+    refd = set()
     for e in elems:
-        if e.get("xtype") in KINDS:
+        for k in e.kids("packageImport"):
+            refd.update([e.get("id"), k.get("importedPackage")])
+        for k in e.kids("packageMerge"):
+            refd.update([e.get("id"), k.get("mergedPackage")])
+        if e.get("xtype") in ("Dependency", "Usage", "Abstraction"):
+            refd.update([e.get("client"), e.get("supplier")])
+
+    def boxed(e):
+        t = e.get("xtype")
+        return t in KINDS and (t != "Package" or e.get("id") in refd)
+    for e in elems:
+        if boxed(e):
             b = make_box(m, e)
             m.boxes[b.id] = b
             m.order.append(b.id)
     for e in elems:
         t = e.get("xtype", "")
-        if t in KINDS:
+        if boxed(e):
+            i = e.get("id")
+
+            def link(kind, a, b, label):
+                if a in m.boxes and b in m.boxes:
+                    m.rels.append((kind, a, b, label))
+            for k in e.kids("include"):
+                link("dep", i, k.get("addition"), "include")
+            for k in e.kids("extend"):
+                link("dep", i, k.get("extendedCase"), "extend")
+            for k in e.kids("packageImport"):
+                link("dep", i, k.get("importedPackage"), "import")
+            for k in e.kids("packageMerge"):
+                link("dep", i, k.get("mergedPackage"), "merge")
+            for k in e.kids("deployment"):
+                link("dep", k.get("deployedArtifact"), i, "deploy")
+            for k in e.kids("manifestation"):
+                link("dep", i, k.get("utilizedElement"), "manifest")
+            for k in e.kids("realization"):
+                link("real", k.get("realizingClassifier"), i, "")
             for g in e.kids("generalization"):
                 if g.get("general") in m.boxes:
                     m.rels.append(("gen", e.get("id"), g.get("general"), ""))
@@ -261,11 +298,19 @@ def vis_len(s):
     return n
 
 def box_size(b):
+    if b.kind == "actor":
+        return 18.0, 26.0
     ln = max([vis_len(r) for r in [b.name] + b.attrs + b.ops] + [6])
     w = max(16.0, ln * 1.55 + 4.0)
     h = 7.0 + 3.9 * (len(b.attrs) + len(b.ops)) + 2.5 * ((1 if b.attrs else 0) + (1 if b.ops else 0))
     if b.kind in ("interface", "enumeration", "datatype", "primitive"):
         h += 3.5
+    if b.kind == "usecase":
+        return max(30.0, ln * 1.6 + 12.0), 16.0
+    if b.kind in ("component", "node", "artifact"):
+        return max(26.0, ln * 1.7 + 8.0), 16.0
+    if b.kind == "package":
+        return max(24.0, ln * 1.6 + 6.0), 14.0
     return w, h
 
 def tip_at(near, far):
@@ -383,35 +428,8 @@ def layout(m):
         if m.boxes[i].hx is not None:
             pos[i] = (m.boxes[i].hx, m.boxes[i].hy, pos[i][2], pos[i][3])
     return pos, rows
-def perms(n):
-    out = []
-
-    def go(cur, left):
-        if not left:
-            out.append(cur)
-            return
-        for k in range(len(left)):
-            go(cur + [left[k]], left[:k] + left[k + 1:])
-    go([], list(range(n)))
-    return out
-
 def labw(e):
-    n = max(len(e["name"]), len(e["mult"]))
-    return 1.5 * n + 2.0 if n > 0 else 0.0
-
-def perms(n):
-    out = []
-
-    def go(cur, left):
-        if not left:
-            out.append(cur)
-            return
-        for k in range(len(left)):
-            go(cur + [left[k]], left[:k] + left[k + 1:])
-    go([], list(range(n)))
-    return out
-
-def labw(e):
+    """Width reserved for the name and the multiplicity written at an end of an association."""
     n = max(len(e["name"]), len(e["mult"]))
     return 1.5 * n + 2.0 if n > 0 else 0.0
 
@@ -664,10 +682,14 @@ class Router:
             best = list(range(n))
             if 1 < n <= 6:
                 bc = None
-                for pm in perms(n):
+                # itertools.permutations is a generator in lexicographic order:
+                # O(n) memory, and the same first minimum as the list of all of them.
+                for pm in itertools.permutations(range(n)):
                     c = self.crossings(lst, pm)
                     if bc is None or c < bc:
-                        bc, best = c, pm
+                        bc, best = c, list(pm)
+                    if c == 0:
+                        break  # nothing can be better than no crossing
             for rank, idx in enumerate(best):
                 lst[idx][0].setdefault("rank", {})[key] = (rank, n)
 
@@ -870,7 +892,19 @@ def write(m):
         opt = "at={(%smm,%smm)},name=%s" % (num(pos[i][0]), num(pos[i][1]), names[i])
         att, ops = "\\\\ ".join(b.attrs), "\\\\ ".join(b.ops)
         nm = esc(b.name)
-        if b.kind == "class":
+        if b.kind == "actor":
+            L.append("\\umlactor[%s]{x}{%s}" % (opt, nm))
+        elif b.kind == "usecase":
+            L.append("\\umlusecase[%s]{x}{%s}" % (opt, nm))
+        elif b.kind == "component":
+            L.append("\\umlcomponent[%s]{%s}" % (opt, nm))
+        elif b.kind == "node":
+            L.append("\\umlnode[%s]{%s}{}" % (opt, nm))
+        elif b.kind == "artifact":
+            L.append("\\umlartifact[%s]{%s}{}" % (opt, nm))
+        elif b.kind == "package":
+            L.append("\\umlpackage[%s]{%s}{}" % (opt, nm))
+        elif b.kind == "class":
             cmd = "umlabstractclass" if b.abstract else ("umlactiveclass" if b.active else "umlclass")
             L.append("\\%s[%s]{%s}{%s}{%s}" % (cmd, opt, nm, att, ops))
         elif b.kind == "interface":

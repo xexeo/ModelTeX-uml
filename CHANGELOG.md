@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0 - 2026-12-18
+The first complete version: the fourteen diagrams of UML 2.5.1.
+- New notations: `StandalonePin` (the pin as a rectangle, OMG 16.6), `SwimlaneGrid` (a partition of two dimensions), `BehaviorPort` and the dependency between a socket and a lollipop (OMG 11.3.4, 11.3.5), `NodeInstance` and `ArtifactInstance` (OMG 19.14), `TOrder` (general ordering) and `TCurve` (continuous value) in the timing diagram.
+- The XMI readers (Lua and Python, identical output) now also draw use cases (actors, use cases, include, extend), components (realizations, manifestations), deployments (nodes, devices, execution environments, artifacts, deploy) and packages with imports, merges and dependencies.
+- Code review: a new section of the manual, "Design of the package", with the conceptual model, the data structures, the LaTeX techniques and the cost model; explanations added to the sections of the surface syntax, the state machine, the activity, the sequence, the timing diagrams and the readers.
+- Reuse: one macro for the unknown keys of the surface syntax (it was written seven times); the duplicate definitions of `perms` and `labw` in both readers were removed.
+- Speed and memory: the readers try the orders of the lines of a side one at a time and stop at the first without crossings (O(n) memory instead of O(n n!)); the Lua parser jumps to the next quote with `string.find`. The output of the readers is identical to that of 0.12.1.
+
 ## 0.12.1 - 2026-12-18
 - Fix: the tab of `InteractionUse` and `InlineInteraction` was painted white over the fill of the node; the cut corner now shows the fill.
 - New: the key `uml name below` of `UseCase`, the alternative notation of the specification (an ellipse of fixed size with the name below); example added.

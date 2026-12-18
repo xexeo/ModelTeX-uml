@@ -595,6 +595,14 @@
 \def\umlmagic@dsl@extra{}
 \def\umlmagic@dsl@kdefault{default}
 \def\umlmagic@dsl@defkind{dassoc}
+\def\umlmagic@dsl@unknown#1#2{%
+  \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
+  \ifx\pgfkeysnovalue#2%
+    \let\umlmagic@dsl@x\umlmagic@dsl@ukey
+  \else
+    \edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#2}}%
+  \fi
+  \umlmagic@dsl@push#1\umlmagic@dsl@x}
 \def\umlmagic@dsl@push#1#2{%
   \ifx#1\@empty\let#1#2\else
     \edef#1{\unexpanded\expandafter{#1},\unexpanded\expandafter{#2}}\fi}
@@ -614,14 +622,7 @@
     \if\relax\detokenize{#1}\relax\else\def\umlmagic@dsl@fitwidth{#1}\fi},
   fit/.default={},
   max width/.code={\umlmagic@dsl@fittrue\def\umlmagic@dsl@fitwidth{#1}},
-  .unknown/.code={%
-    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
-    \ifx\pgfkeysnovalue#1%
-      \let\umlmagic@dsl@x\umlmagic@dsl@ukey
-    \else
-      \edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}%
-    \fi
-    \umlmagic@dsl@push\umlmagic@dsl@tikzopts\umlmagic@dsl@x},
+  .unknown/.code={\umlmagic@dsl@unknown\umlmagic@dsl@tikzopts{#1}},
 }
 \def\umlmagic@dsl@place#1#2{%
   \umlmagic@dsl@placedtrue
@@ -648,14 +649,7 @@
   abstract/.code={\umlmagic@dsl@abstracttrue},
   color/.code={\edef\umlmagic@dsl@x{uml fill={#1}}\umlmagic@dsl@push\umlmagic@dsl@nodeextra\umlmagic@dsl@x},
   for/.store in=\umlmagic@dsl@notefor,
-  .unknown/.code={%
-    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
-    \ifx\pgfkeysnovalue#1%
-      \let\umlmagic@dsl@x\umlmagic@dsl@ukey
-    \else
-      \edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}%
-    \fi
-    \umlmagic@dsl@push\umlmagic@dsl@nodeextra\umlmagic@dsl@x},
+  .unknown/.code={\umlmagic@dsl@unknown\umlmagic@dsl@nodeextra{#1}},
 }
 \pgfqkeys{/umlmagic/dsl/rel}{
   role 1/.store in=\umlmagic@dsl@ra,
@@ -669,14 +663,7 @@
   loop/.store in=\umlmagic@dsl@loop,
   offset/.store in=\umlmagic@dsl@offset,
   color/.code={\edef\umlmagic@dsl@x{draw={#1}}\umlmagic@dsl@push\umlmagic@dsl@extra\umlmagic@dsl@x},
-  .unknown/.code={%
-    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
-    \ifx\pgfkeysnovalue#1%
-      \let\umlmagic@dsl@x\umlmagic@dsl@ukey
-    \else
-      \edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}%
-    \fi
-    \umlmagic@dsl@push\umlmagic@dsl@extra\umlmagic@dsl@x},
+  .unknown/.code={\umlmagic@dsl@unknown\umlmagic@dsl@extra{#1}},
 }
 \def\umlmagic@dsl@call#1#2{#1[#2]}
 \def\umlmagic@dsl@emit#1#2#3#4{%
@@ -1075,6 +1062,12 @@
     \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlstructure{uml fillkind=instance,uml heading={\ },##1}{##2}{{\umlmagic@fmtinstance{##3}}{##4}}}%
   \DeclareDocumentCommand\Link{O{} m}{\umlmagic@dsl@chain{assoc}{##1}{##2}}%
   \DeclareDocumentCommand\SlotLink{O{} m}{\umlmagic@dsl@chain{dassoc}{##1}{##2}}%
+  \DeclareDocumentCommand\StandalonePin{O{} m m}{\umlmagic@dsl@emit\umlstandalonepin{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\SwimlaneGrid{O{} m m m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlswimgrid{##1}{##2}{{##2}{##3}{##4}{##5}{##6}}}%
+  \DeclareDocumentCommand\BehaviorPort{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlbehaviorport{##1}{##2}}%
+  \DeclareDocumentCommand\NodeInstance{O{} m m O{}}{\umlmagic@dsl@emit\umlnodeinstance{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\ArtifactInstance{O{} m m O{}}{\umlmagic@dsl@emit\umlartifactinstance{##1}{##2}{{##3}{##4}}}%
   \DeclareDocumentCommand\Metaclass{O{} m m}{\umlmagic@dsl@emit\umlstereoclass{##1}{##2}{{metaclass}{##3}{}{}}}%
   \DeclareDocumentCommand\Stereotype{O{} m m m}{\umlmagic@dsl@emit\umlstereoclass{##1}{##2}{{stereotype}{##3}{##4}{}}}%
   \DeclareDocumentCommand\StereotypedClass{O{} m m m m}{\umlmagic@dsl@emit\umlstereoclass{##1}{##2}{{##3}{##4}{##5}{}}}%
@@ -1858,6 +1851,96 @@
     \unexpanded{#3}\noexpand\end{tabular}};}%
   \umlmagic@tmp
   \endgroup}
+\tikzset{
+  uml bstate/.style={draw=black,line width=\umlmagic@lw,rounded corners=1mm,minimum width=5mm,
+    minimum height=3.4mm,inner sep=0pt,fill=white}}
+\NewDocumentCommand\umlstandalonepin{O{} m m}{%
+  \begingroup\umlmagic@obscan{#1}{#2}%
+  \edef\umlmagic@tmp{\noexpand\node[uml box,fill=white,align=center,minimum width=14mm,minimum height=8mm,%
+    name={\umlmagic@obid},\unexpanded{#1}]{\noexpand\umlmagic@font\unexpanded{#3}};}%
+  \umlmagic@tmp
+  \endgroup}
+\def\umlmagic@cgnodes#1{%
+  \edef\umlmagic@cmrg{\the\numexpr\umlmagic@cmrg+1\relax}%
+  \def\umlmagic@gl{}\@for\umlmagic@fk:=#1\do{\edef\umlmagic@gl{\umlmagic@gl(\umlmagic@fk)}}%
+  \edef\umlmagic@fitlist{\umlmagic@fitlist\umlmagic@gl}%
+  \edef\umlmagic@tmp{\noexpand\path node[inner sep=0pt,fit=\umlmagic@gl,name=umlmagic@cg\umlmagic@cmrg]{};}%
+  \umlmagic@tmp}
+\def\umlmagic@cgstep#1|#2\umlmagic@qend|{%
+  \umlmagic@cgnodes{#1}%
+  \def\umlmagic@rest{#2}\ifx\umlmagic@rest\@empty\else\umlmagic@cgstep#2\umlmagic@qend|\fi}
+\NewDocumentCommand\umlswimgrid{O{} m m m m m}{%
+  \begingroup
+  \def\umlmagic@fitlist{}\def\umlmagic@cmrg{0}%
+  \umlmagic@rgstep#5|\umlmagic@qend|%
+  \let\umlmagic@nrows\umlmagic@cmrg
+  \def\umlmagic@cmrg{0}%
+  \umlmagic@cgstep#6|\umlmagic@qend|%
+  \let\umlmagic@ncols\umlmagic@cmrg
+  \edef\umlmagic@tmp{\noexpand\path node[inner sep=0pt,fit=\umlmagic@fitlist,name=umlmagic@all]{};}%
+  \umlmagic@tmp
+  \path ([yshift=5mm]umlmagic@all.north) coordinate(umlmagic@rb0);
+  \path ([yshift=-5mm]umlmagic@all.south) coordinate(umlmagic@rb\umlmagic@nrows);
+  \path ([xshift=-6mm]umlmagic@all.west) coordinate(umlmagic@cb0);
+  \path ([xshift=6mm]umlmagic@all.east) coordinate(umlmagic@cb\umlmagic@ncols);
+  \ifnum\umlmagic@nrows>1
+    \pgfmathtruncatemacro\umlmagic@last{\umlmagic@nrows-1}%
+    \foreach \umlmagic@i in {1,...,\umlmagic@last}{%
+      \pgfmathtruncatemacro\umlmagic@j{\umlmagic@i+1}%
+      \path ($(umlmagic@rg\umlmagic@i.south)!0.5!(umlmagic@rg\umlmagic@j.north)$) coordinate(umlmagic@rb\umlmagic@i);}%
+  \fi
+  \ifnum\umlmagic@ncols>1
+    \pgfmathtruncatemacro\umlmagic@last{\umlmagic@ncols-1}%
+    \foreach \umlmagic@i in {1,...,\umlmagic@last}{%
+      \pgfmathtruncatemacro\umlmagic@j{\umlmagic@i+1}%
+      \path ($(umlmagic@cg\umlmagic@i.east)!0.5!(umlmagic@cg\umlmagic@j.west)$) coordinate(umlmagic@cb\umlmagic@i);}%
+  \fi
+  \path ([yshift=7mm]umlmagic@rb0) coordinate(umlmagic@yh);
+  \path ([xshift=-7mm]umlmagic@cb0) coordinate(umlmagic@xl);
+  \draw[uml line] (umlmagic@xl |- umlmagic@rb\umlmagic@nrows) rectangle (umlmagic@cb\umlmagic@ncols |- umlmagic@yh);
+  \draw[uml line] (umlmagic@cb0 |- umlmagic@rb\umlmagic@nrows) rectangle (umlmagic@cb\umlmagic@ncols |- umlmagic@rb0);
+  \def\umlmagic@rnk{0}%
+  \@for\umlmagic@rn:=#3\do{%
+    \edef\umlmagic@rnk{\the\numexpr\umlmagic@rnk+1\relax}%
+    \edef\umlmagic@rp{\the\numexpr\umlmagic@rnk-1\relax}%
+    \draw[uml line] (umlmagic@xl |- umlmagic@rb\umlmagic@rp) rectangle (umlmagic@cb0 |- umlmagic@rb\umlmagic@rnk);
+    \edef\umlmagic@tmp{\noexpand\node[rotate=90,font=\noexpand\umlmagic@font]
+      at ($(umlmagic@xl |- umlmagic@rb\umlmagic@rp)!0.5!(umlmagic@cb0 |- umlmagic@rb\umlmagic@rnk)$)
+      {\noexpand\bfseries\unexpanded\expandafter{\umlmagic@rn}};}%
+    \umlmagic@tmp}%
+  \def\umlmagic@rnk{0}%
+  \@for\umlmagic@rn:=#4\do{%
+    \edef\umlmagic@rnk{\the\numexpr\umlmagic@rnk+1\relax}%
+    \edef\umlmagic@rp{\the\numexpr\umlmagic@rnk-1\relax}%
+    \draw[uml line] (umlmagic@cb\umlmagic@rp |- umlmagic@rb0) rectangle (umlmagic@cb\umlmagic@rnk |- umlmagic@yh);
+    \edef\umlmagic@tmp{\noexpand\node[font=\noexpand\umlmagic@font]
+      at ($(umlmagic@cb\umlmagic@rp |- umlmagic@rb0)!0.5!(umlmagic@cb\umlmagic@rnk |- umlmagic@yh)$)
+      {\noexpand\bfseries\unexpanded\expandafter{\umlmagic@rn}};}%
+    \umlmagic@tmp}%
+  \ifnum\umlmagic@nrows>1
+    \pgfmathtruncatemacro\umlmagic@last{\umlmagic@nrows-1}%
+    \foreach \umlmagic@i in {1,...,\umlmagic@last}{%
+      \draw[uml line,dashed] (umlmagic@cb0 |- umlmagic@rb\umlmagic@i) -- (umlmagic@cb\umlmagic@ncols |- umlmagic@rb\umlmagic@i);}%
+  \fi
+  \ifnum\umlmagic@ncols>1
+    \pgfmathtruncatemacro\umlmagic@last{\umlmagic@ncols-1}%
+    \foreach \umlmagic@i in {1,...,\umlmagic@last}{%
+      \draw[uml line,dashed] (umlmagic@cb\umlmagic@i |- umlmagic@rb\umlmagic@nrows) -- (umlmagic@cb\umlmagic@i |- umlmagic@rb0);}%
+  \fi
+  \endgroup}
+\def\umlmagic@bo@right{east}\def\umlmagic@bo@left{west}\def\umlmagic@bo@up{north}\def\umlmagic@bo@down{south}
+\def\umlmagic@bv@right{(4.5mm,0)}\def\umlmagic@bv@left{(-4.5mm,0)}
+\def\umlmagic@bv@up{(0,4.5mm)}\def\umlmagic@bv@down{(0,-4.5mm)}
+\NewDocumentCommand\umlbehaviorport{O{} m}{%
+  \begingroup\def\umlmagic@ifdir{right}%
+  \pgfkeys{/umlmagic/if/.cd,uml dir/.code={\def\umlmagic@ifdir{##1}},.unknown/.code={},#1}%
+  \edef\umlmagic@tmp{\noexpand\draw[uml line] (#2.\csname umlmagic@bo@\umlmagic@ifdir\endcsname)
+    -- ++\csname umlmagic@bv@\umlmagic@ifdir\endcsname
+    node[uml bstate,anchor=\csname umlmagic@ifo@\umlmagic@ifdir\endcsname]{};}%
+  \umlmagic@tmp
+  \endgroup}
+\NewDocumentCommand\umlnodeinstance{O{} m m}{\umlnode[#1]{\umlmagic@fmtinstance{#2}}{#3}}
+\NewDocumentCommand\umlartifactinstance{O{} m m}{\umlartifact[#1]{\umlmagic@fmtinstance{#2}}{#3}}
 \NewDocumentCommand\umlprofilefit{O{} m m}{%
   \begingroup\def\umlmagic@pkgkw{\umlkw{profile}}\umlpackagefit[#1]{#2}{#3}\endgroup}
 \NewDocumentCommand\umlstereoicon{O{} m m}{%
@@ -1887,11 +1970,7 @@
     \if\relax\detokenize{#1}\relax\else\def\umlmagic@dsl@fitwidth{#1}\fi},
   fit/.default={},
   max width/.code={\umlmagic@dsl@fittrue\def\umlmagic@dsl@fitwidth{#1}},
-  .unknown/.code={%
-    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
-    \ifx\pgfkeysnovalue#1\let\umlmagic@dsl@x\umlmagic@dsl@ukey
-    \else\edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}\fi
-    \umlmagic@dsl@push\umlmagic@dsl@tikzopts\umlmagic@dsl@x},
+  .unknown/.code={\umlmagic@dsl@unknown\umlmagic@dsl@tikzopts{#1}},
 }
 \pgfqkeys{/umlmagic/sq/node}{
   actor/.code={\def\umlmagic@sq@shape{actor}\def\umlmagic@sq@h{1.9}},
@@ -1901,11 +1980,7 @@
   created/.code={\umlmagic@sq@createdtrue},
   gap/.store in=\umlmagic@sq@lgap,
   color/.code={\edef\umlmagic@dsl@x{uml fill={#1}}\umlmagic@dsl@push\umlmagic@sq@nx\umlmagic@dsl@x},
-  .unknown/.code={%
-    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
-    \ifx\pgfkeysnovalue#1\let\umlmagic@dsl@x\umlmagic@dsl@ukey
-    \else\edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}\fi
-    \umlmagic@dsl@push\umlmagic@sq@nx\umlmagic@dsl@x},
+  .unknown/.code={\umlmagic@dsl@unknown\umlmagic@sq@nx{#1}},
 }
 \pgfqkeys{/umlmagic/sq/msg}{
   activate/.code={\umlmagic@sq@acttrue},
@@ -1913,11 +1988,7 @@
   create/.code={\umlmagic@sq@createtrue},
   destroy/.code={\umlmagic@sq@destroytrue},
   color/.code={\edef\umlmagic@dsl@x{draw={#1}}\umlmagic@dsl@push\umlmagic@sq@extra\umlmagic@dsl@x},
-  .unknown/.code={%
-    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
-    \ifx\pgfkeysnovalue#1\let\umlmagic@dsl@x\umlmagic@dsl@ukey
-    \else\edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}\fi
-    \umlmagic@dsl@push\umlmagic@sq@extra\umlmagic@dsl@x},
+  .unknown/.code={\umlmagic@dsl@unknown\umlmagic@sq@extra{#1}},
 }
 \def\umlmagic@sq@head@box#1#2#3#4{%
   \node[uml box,uml fillkind=class,fill=umlfill-class,minimum height=7mm,inner xsep=3mm,
@@ -2179,11 +2250,7 @@
     \if\relax\detokenize{#1}\relax\else\def\umlmagic@dsl@fitwidth{#1}\fi},
   fit/.default={},
   max width/.code={\umlmagic@dsl@fittrue\def\umlmagic@dsl@fitwidth{#1}},
-  .unknown/.code={%
-    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
-    \ifx\pgfkeysnovalue#1\let\umlmagic@dsl@x\umlmagic@dsl@ukey
-    \else\edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}\fi
-    \umlmagic@dsl@push\umlmagic@dsl@tikzopts\umlmagic@dsl@x},
+  .unknown/.code={\umlmagic@dsl@unknown\umlmagic@dsl@tikzopts{#1}},
 }
 \def\umlmagic@tm@pair#1/#2/#3\@nil{\def\umlmagic@tm@pa{#1}\def\umlmagic@tm@pb{#2}}
 \def\umlmagic@tm@gety#1#2{\csname umlmagic@tm@y@#1@#2\endcsname}
@@ -2242,7 +2309,35 @@
     \fi
     \let\umlmagic@tm@xp\umlmagic@tm@x\let\umlmagic@tm@pstate\umlmagic@tm@pb}%
   \pgfmathsetmacro\umlmagic@tm@y{\umlmagic@tm@yb-0.5}}
+\def\umlmagic@tm@curve#1#2#3#4{%
+  \umlmagic@tm@pair#3//\@nil
+  \let\umlmagic@tm@vmin\umlmagic@tm@pa\let\umlmagic@tm@vmax\umlmagic@tm@pb
+  \pgfmathsetmacro\umlmagic@tm@yb{\umlmagic@tm@y-1.6}%
+  \pgfmathsetmacro\umlmagic@tm@ym{(\umlmagic@tm@y+\umlmagic@tm@yb)/2}%
+  \draw[uml line] (0,\umlmagic@tm@y) -- (0,\umlmagic@tm@yb) -- (0.1,\umlmagic@tm@yb) (0,\umlmagic@tm@y) -- (0.1,\umlmagic@tm@y);
+  \node[anchor=east,inner sep=1mm,uml label] at (0,\umlmagic@tm@y){\umlmagic@tm@vmax};
+  \node[anchor=east,inner sep=1mm,uml label] at (0,\umlmagic@tm@yb){\umlmagic@tm@vmin};
+  \node[rotate=90,inner sep=1mm] at (-1.4,\umlmagic@tm@ym){\umlmagic@font\bfseries #2};
+  \def\umlmagic@tm@cl{}%
+  \@for\umlmagic@tm@it:=#4\do{%
+    \expandafter\umlmagic@tm@pair\umlmagic@tm@it//\@nil
+    \umlmagic@tm@xof{\umlmagic@tm@pa}%
+    \pgfmathsetmacro\umlmagic@tm@yy{\umlmagic@tm@yb+(\umlmagic@tm@pb-\umlmagic@tm@vmin)/(\umlmagic@tm@vmax-\umlmagic@tm@vmin)*1.6}%
+    \edef\umlmagic@tm@cl{\umlmagic@tm@cl(\umlmagic@tm@x,\umlmagic@tm@yy)}}%
+  \edef\umlmagic@tm@tmp{\noexpand\draw[uml line,line width=0.8pt] plot[smooth] coordinates {\umlmagic@tm@cl};}%
+  \umlmagic@tm@tmp
+  \pgfmathsetmacro\umlmagic@tm@y{\umlmagic@tm@yb-0.5}}
+\def\umlmagic@tm@order#1#2#3#4#5#6{%
+  \umlmagic@tm@xof{#2}\let\umlmagic@tm@xa\umlmagic@tm@x
+  \edef\umlmagic@tm@ya{\umlmagic@tm@gety{#1}{#3}}%
+  \umlmagic@tm@xof{#5}\edef\umlmagic@tm@yb{\umlmagic@tm@gety{#4}{#6}}%
+  \draw[uml line,dashed] (\umlmagic@tm@xa,\umlmagic@tm@ya) -- (\umlmagic@tm@x,\umlmagic@tm@yb);
+  \path (\umlmagic@tm@xa,\umlmagic@tm@ya) -- (\umlmagic@tm@x,\umlmagic@tm@yb) coordinate[midway](umlmagic@tm@om);
+  \draw[uml line,-{Triangle[length=2.2mm,width=1.8mm]}]
+    ($(umlmagic@tm@om)!-1.1mm!(\umlmagic@tm@x,\umlmagic@tm@yb)$) -- ($(umlmagic@tm@om)!1.1mm!(\umlmagic@tm@x,\umlmagic@tm@yb)$);}
 \def\umlmagic@tm@activate{%
+  \DeclareDocumentCommand\TCurve{m m m m}{\umlmagic@tm@curve{##1}{##2}{##3}{##4}}%
+  \DeclareDocumentCommand\TOrder{m m m m m m}{\umlmagic@tm@order{##1}{##2}{##3}{##4}{##5}{##6}}%
   \DeclareDocumentCommand\TLifeline{m m m}{\umlmagic@tm@life{##1}{##2}{##3}}%
   \DeclareDocumentCommand\Timing{m m}{\umlmagic@tm@line{##1}{##2}}%
   \DeclareDocumentCommand\TValue{m m m}{\umlmagic@tm@value{##1}{##2}{##3}}%

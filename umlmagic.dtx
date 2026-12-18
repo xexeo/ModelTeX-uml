@@ -103,6 +103,11 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
           \file{umlmagic-ex-prof-ejb.tex}{\from{umlmagic.dtx}{ex-prof-ejb}}
           \file{umlmagic-ex-prof-apply.tex}{\from{umlmagic.dtx}{ex-prof-apply}}
           \file{umlmagic-ex-uc-below.tex}{\from{umlmagic.dtx}{ex-uc-below}}
+          \file{umlmagic-ex-act-bigpin.tex}{\from{umlmagic.dtx}{ex-act-bigpin}}
+          \file{umlmagic-ex-act-grid.tex}{\from{umlmagic.dtx}{ex-act-grid}}
+          \file{umlmagic-ex-cmp-behavior.tex}{\from{umlmagic.dtx}{ex-cmp-behavior}}
+          \file{umlmagic-ex-dep-instances.tex}{\from{umlmagic.dtx}{ex-dep-instances}}
+          \file{umlmagic-ex-tm-general.tex}{\from{umlmagic.dtx}{ex-tm-general}}
           \file{umlmagic-ex-composite.tex}{\from{umlmagic.dtx}{ex-composite}}
           \file{umlmagic-ex-assocclass.tex}{\from{umlmagic.dtx}{ex-assocclass}}
           \file{umlmagic-ex-qualified.tex}{\from{umlmagic.dtx}{ex-qualified}}
@@ -129,7 +134,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \usepackage[hidelinks]{hyperref}
 \AtBeginDocument{\hypersetup{hidelinks}}
 \newcommand\TikZ{Ti\emph{k}Z}
-\def\umlmagicversion{0.12.1}
+\def\umlmagicversion{1.0.0}
 \def\umlmagicdate{2026/12/18}
 \DisableCrossrefs
 \setlength{\parindent}{0pt}
@@ -198,6 +203,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % 10 & Timing and interaction overview & 0.10.0 & states along a time axis, value lifelines, interaction uses in a flow\\
 % 11 & Object & 0.11.0, 0.11.1 & instances with slots and values, links, slots as links, nested roles\\
 % 12 & Profile & 0.12.0 & metaclasses, stereotypes, extensions, profile application, icons\\
+% 13 & Completion & \textbf{1.0.0} & standalone pin, grid of swimlanes, behavior port, instances of nodes and artifacts, timing orderings and curves, XMI of the structural diagrams, review of the code\\
 % \bottomrule
 % \end{tabular}
 % \caption{Phases of the package.}
@@ -1353,6 +1359,36 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \end{umldiagram}
 %</ex-act-pins>
 % \fi
+% The standalone pin has two notations (OMG, figure 16.6). \cs{StandalonePin}\oarg{keys}\marg{id}\marg{name} draws it as a rectangle with the name inside, and \cs{Pin} draws it as a small square with the name above it (\texttt{uml pos=above}). \cs{SwimlaneGrid}\oarg{keys}\marg{id}\marg{row names}\marg{column names}\marg{row members}\marg{column members} draws a partition of two dimensions (clause 15.6): the lane of a row and the lane of a column cross, each with its own heading, one on the left and one on top; the members of each lane are the actions it contains, with the lanes separated by \texttt{\textbar}.
+% \umlexample{act-bigpin}{The two notations of a standalone pin (OMG, figure 16.6)}
+% \iffalse
+%<*ex-act-bigpin>
+\begin{umldiagram}[colors,straight]
+  \ActionNode[at={(0,0)}]{a1}{Fill Order}
+  \StandalonePin[at={(4.6,0)}]{p1}{Order}
+  \ActionNode[at={(9.2,0)}]{a2}{Ship Order}
+  \ObjectFlow{a1 -> p1 -> a2}
+  \ActionNode[at={(0,-3)}]{b1}{Pack}
+  \Pin[at={(3.4,-3)},uml pos=above]{p2}{Parcel}
+  \ActionNode[at={(6.8,-3)}]{b2}{Label}
+  \ObjectFlow{b1 -> p2 -> b2}
+\end{umldiagram}
+%</ex-act-bigpin>
+% \fi
+% \umlexample{act-grid}{A partition of two dimensions, customers and warehouse by order and delivery (OMG, clause 15.6)}
+% \iffalse
+%<*ex-act-grid>
+\begin{umldiagram}[colors,straight]
+  \ActionNode[at={(0,0)}]{a}{Place Order}
+  \ActionNode[at={(5,0)}]{b}{Pay}
+  \ActionNode[at={(0,-3)}]{c}{Pick Items}
+  \ActionNode[at={(5,-3)}]{d}{Ship}
+  \ControlFlow{a -> b}
+  \ControlFlow{c -> d}
+  \SwimlaneGrid{g}{Customer, Warehouse}{Order, Delivery}{a,b|c,d}{a,c|b,d}
+\end{umldiagram}
+%</ex-act-grid>
+% \fi
 % \umlexample{act-params}{An activity with its border, parameter nodes, pre- and postconditions, and the class notation (OMG, figures 15.2 and 15.3)}
 % \iffalse
 %<*ex-act-params>
@@ -1402,6 +1438,23 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \AssemblyConnector{pc.west}{pe.east}{Payment}
 \end{umldiagram}
 %</ex-cmp-ports>
+% \fi
+% A behavior port (OMG, figure 11.12) is a port joined by a line to a small state symbol inside the classifier: \cs{BehaviorPort}\oarg{keys}\marg{port}, where \texttt{uml dir} tells on which side of the port the symbol is drawn (\texttt{right} for a port on the left edge). A socket and a lollipop of two ports may also be joined by a dependency arrow, the notational option of clause 11.3.5: give the two interfaces a name and draw \cs{Dependency}\marg{socket ..> ball}.
+% \umlexample{cmp-behavior}{A behavior port, and a dependency between a socket and a lollipop (OMG, figure 11.12 and clause 11.3.5)}
+% \iffalse
+%<*ex-cmp-behavior>
+\begin{umldiagram}[colors,frame={cmp Wiring}]
+  \Component[at={(0,0)},minimum width=46mm,minimum height=18mm]{eng}{Engine}
+  \Port[at={(eng.west)},uml pos=above]{p}{p : PowerTrain}
+  \BehaviorPort[uml dir=right]{p}
+  \Port[at={(eng.east)}]{pe}{}
+  \RequiredInterface[at={(pe.east)},uml dir=right,uml pos=above]{sk}{IFeedback}
+  \Component[at={(15,0)},minimum width=30mm,minimum height=18mm]{whl}{Wheel}
+  \Port[at={(whl.west)}]{pw}{}
+  \ProvidedInterface[at={(pw.west)},uml dir=left,uml pos=above]{bl}{IFeedback}
+  \Dependency{sk ..> bl}
+\end{umldiagram}
+%</ex-cmp-behavior>
 % \fi
 % \umlexample{cmp-component}{Notations of a component: black box and white box with compartments, and interfaces as classifiers (OMG, figures 11.41 to 11.44)}
 % \iffalse
@@ -1501,6 +1554,17 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \CommunicationPath{srv -- |HTTP| cli}
 \end{umldiagram}
 %</ex-dep-nodes>
+% \fi
+% The instances of nodes and artifacts (OMG, figure 19.14) are the node and the artifact with the name underlined: \cs{NodeInstance}\oarg{keys}\marg{id}\marg{name : Type}\oarg{details} and \cs{ArtifactInstance} take the same keys as \cs{Node} and \cs{Artifact}.
+% \umlexample{dep-instances}{Instances of an artifact and of a node (OMG, figure 19.14)}
+% \iffalse
+%<*ex-dep-instances>
+\begin{umldiagram}[colors,straight,frame={dep Instances}]
+  \ArtifactInstance[at={(0.4,0)}]{ws}{web : webapp.war}
+  \NodeInstance[at={(10,0)},minimum width=34mm]{srv}{srv1 : AppServer}{}
+  \Deploy{ws -> srv}
+\end{umldiagram}
+%</ex-dep-instances>
 % \fi
 % \umlexample{dep-artifacts}{Artifacts deployed on nodes, drawn outside with the deploy dependency and as a textual list (OMG, figures 19.3, 19.4 and 19.10)}
 % \iffalse
@@ -1628,6 +1692,22 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \TTicks{0/0, 1/1, 2/2, 5/t, 9/t+3}
 \end{umltiming}
 %</ex-tm-user>
+% \fi
+% Two further notations. \cs{TCurve}\marg{id}\marg{name}\marg{min/max}\marg{time/value, \dots} draws a lifeline whose value is continuous, a band with a numeric axis and a smooth curve through the points. \cs{TOrder}\marg{life}\marg{time}\marg{state}\marg{life}\marg{time}\marg{state} draws a general ordering, the dashed line with an arrowhead in the middle that tells that the first occurrence comes before the second.
+%
+% \umlexample{tm-general}{A general ordering between two events, and a lifeline with a continuous value (OMG, clause 17.8)}
+% \iffalse
+%<*ex-tm-general>
+\begin{umltiming}[unit=0.8,frame={sd Ordering}]
+  \TLifeline{u}{:User}{Idle,Busy}
+  \Timing{u}{0/Idle, 2/Busy, 7/Idle, 12}
+  \TLifeline{a}{:Sensor}{Off,On}
+  \Timing{a}{0/Off, 4/On, 9/Off, 12}
+  \TOrder{u}{2}{Busy}{a}{4}{On}
+  \TCurve{c}{Load}{0/10}{0/1, 2/3, 4/8, 6/6, 8/2, 10/4, 12/1}
+  \TTicks{0/0, 4/t, 8/t+4}
+\end{umltiming}
+%</ex-tm-general>
 % \fi
 % \umlexample{tm-compact}{The compact form of a lifeline, with the values in the band (OMG, figure 17.29)}
 % \iffalse
@@ -1792,8 +1872,15 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % \section{Models from other tools}\label{sec:xmi}
 %
 % UML tools export models as XMI (XML Metadata Interchange), the OMG interchange format of
-% UML models. \textsf{umlmagic} reads the XMI of UML 2.5 and writes the \TikZ\ code of the class
-% diagram, with automatic layout, in two equivalent ways:
+% UML models. \textsf{umlmagic} reads the XMI of UML 2.5 and writes the \TikZ\ code of the
+% structural diagrams, with automatic layout, in two equivalent ways. The elements it draws are
+% classes, interfaces, data types and enumerations with their generalizations, realizations,
+% dependencies and associations (the class diagram); actors and use cases with \texttt{include} and
+% \texttt{extend}; components, with the realizations and the manifestations of artifacts; nodes,
+% devices and execution environments with the artifacts deployed on them; and the packages that a
+% package import, a package merge or a dependency mentions. The behavioral diagrams (state machine,
+% activity, interaction) are not read: they are written with the commands of this package. The two
+% readers produce identical code:
 %
 % \begin{itemize}
 % \item with Lua\TeX, \cs{includeuml} reads the file during the compilation (no shell escape);
@@ -2057,6 +2144,83 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % The rest of this document is the complete source code, written as a literate program:
 % each piece of code comes after the text that explains it, in the order in which it appears in
 % the generated file.
+%
+% \subsection{Design of the package}\label{sec:design}
+%
+% Before the code, this section explains how the whole package is built: the conceptual model that all the drawings share, the data structures, the \LaTeX{} techniques that the code uses over and over, and the choices made for speed and memory. Each later section refers back to it, so that the code of one diagram can be read by knowing only what is said here.
+%
+% \subsubsection*{One conceptual model for fourteen diagrams}
+%
+% The fourteen diagrams of UML look different, but a drawing of any of them is made of the same five kinds of things. The package has one mechanism for each kind, and each diagram type only chooses and combines them. This is why a new diagram needed few new lines: most of its code is the mapping from the notation of the specification to these five kinds.
+%
+% \begin{description}
+% \item[Box node.] A node whose text is made of compartments: a keyword in guillemets, a name, and lists of details separated by lines. It is a class, an interface, an actor drawn as a box, an activity, a component, a node, an artifact, a metaclass or a stereotype. The root of the family is \cs{umlstereoclass} (a box with a keyword), built over \cs{umlmagic@node} (the box measured from its compartments); the others only fix the keyword, the colour and the extra symbol in the corner. The dimensions are measured, not guessed, so a box always fits its text.
+% \item[Pseudo node.] A small node of fixed shape without text inside: the dots and bars of the activity and the state machine, the diamonds, the pins, the ports, the history marker. All are produced by one definition, \cs{umlmagic@defpseudo}, that takes the name of the command and the \TikZ{} style, and gives a command with an optional label placed around the node (\texttt{uml pos}). The shape lives in the style, so a new pseudo node is one line.
+% \item[Container.] A box fitted around nodes that already exist: the frame of a diagram, a package, a composite state with its regions, a swimlane, a node with its artifacts, a profile. The members are given by name; the container is a node with the \texttt{fit} library around them, drawn on a lower layer so that nested containers do not hide each other. The shared helpers are \cs{umlmagic@grfit} (turns a list of names into the argument of \texttt{fit}), \cs{umlmagic@frame} and \cs{umlmagic@fitlayer}.
+% \item[Relation.] A path between two anchors with a tip at each end, a dash pattern, a label and, for an association, a name and a multiplicity at each end. Every relation of every diagram is a \cs{umlrel} or \cs{umlassoc} with a style: generalization, dependency, transition, object flow, message, extension, deployment, and so on, are only different values of \texttt{uml tips}, \texttt{dashed} and the label. The table of the kinds is described below.
+% \item[Annotation.] A note, a label, a constraint in braces, a keyword. They are plain nodes in the style \texttt{uml label} or \texttt{uml note}, connected with the relation \texttt{uml link}.
+% \end{description}
+%
+% What the diagrams combine: the class diagram uses box nodes and relations; the use case diagram, box nodes (the ellipse and the actor are boxes with another outline) inside a container, and relations; the state machine, box nodes, pseudo nodes, containers (composite states, regions) and relations (transitions); the activity diagram the same with pins as pseudo nodes and swimlanes as containers; the component, deployment and object diagrams, box nodes, containers and relations; the sequence, communication and timing diagrams have their own geometry (lifelines are lines, time is an axis) but still end in nodes, relations and a frame container; the profile diagram uses box nodes, one container (the profile) and one new tip.
+%
+% \subsubsection*{Three layers}
+%
+% The first layer is the \emph{core}: the commands \cs{umlclass}, \cs{umlstate}, \cs{umlrel} and the others, each of which draws exactly what its name says with \TikZ{} nodes and paths and nothing more. The second is the \emph{surface syntax}, the environment \texttt{umldiagram} (section~\ref{sec:impl-dsl}), whose commands only collect keys, choose a position and call a command of the core with one more key, \texttt{name}; the rule is that a surface command expands to exactly one core command, so a diagram written in the surface syntax can be copied to the core without loss. The third layer is the \emph{readers} (sections~\ref{sec:impl-lua} and~\ref{sec:impl-py}), programs outside \TeX{} that read an XMI model, compute a layout and write core commands. The layers depend only downwards, which is why the readers can be replaced by a tool written in any language: their only contract is the text of the core commands.
+%
+% \subsubsection*{Data structures in \TeX}
+%
+% \TeX{} has no arrays or records, so the package uses four conventions that are worth recognising when reading the code.
+%
+% \begin{description}
+% \item[The record filled by a scanner.] A command that accepts keys first resets a few macros to their defaults, then runs \cs{pgfkeys} over the keys with a handler for the keys it knows and \texttt{.unknown/.code=\{\}} for the others, which are left to \TikZ. The macros are the fields of a record and the command reads them afterwards. There is one scanner for each family of nodes: \cs{umlmagic@obscan} (name, keyword, heading, multiplicity, fill kind), \cs{umlmagic@stscan} (states), \cs{umlmagic@psscan} (pseudo nodes), \cs{umlmagic@ifscan} (interfaces), \cs{umlmagic@pnscan} (pins) and \cs{umlmagic@pkgscan} (packages). They are alike on purpose: the code of a new command begins with the scanner of the family it belongs to.
+% \item[The table in control sequence names.] A table with string keys is a family of macros, \cs{csname}\,\texttt{prefix}\,\meta{key}\,\cs{endcsname}, read in constant time: the keywords (\cs{umlkw}), the relation kinds of the surface syntax (\texttt{\textbackslash umlmagic@dsl@style@}\meta{kind}, \texttt{auto@}\meta{kind}, \texttt{guil@}\meta{kind}), the placement of a label (\texttt{pa@}\meta{pos}, \texttt{pb@}\meta{pos}), the colours of the kinds, and the vertical position of each state of a timing lifeline (\texttt{umlmagic@tm@y@}\meta{life}\texttt{@}\meta{state}). Adding a row is one \cs{def}, and a missing row is detected with \cs{ifx}\cs{relax}.
+% \item[The list.] A list of names is either a comma list, walked with \cs{@for}, or a string split by a delimiter. The members of a container are a comma list that \cs{umlmagic@grfit} turns into \texttt{(a)(b)(c)}, the form that \texttt{fit} wants; the lanes of a swimlane are separated by \texttt{\textbar}, split by a macro with delimited parameters (\cs{umlmagic@rgstep}\texttt{\#1\textbar\#2\textbackslash umlmagic@qend\textbar}). A group in braces protects its commas.
+% \item[The geometry as named coordinates.] Positions that are computed once and used later are not stored in macros: they are \TikZ{} nodes or coordinates with a name (\texttt{umlmagic@rg1}, \texttt{umlmagic@cb0}, \texttt{umlmagic@all}), and later code takes their anchors with \texttt{(a.south)}, \texttt{(a \textbar- b)} and \texttt{\$(a)!0.5!(b)\$}. \TikZ{} does the arithmetic, and the same name works in every place of the picture.
+% \end{description}
+%
+% The surface syntax adds one structure, the \emph{cursor}: the name of the last node (\cs{umlmagic@dsl@last}), a flag that says whether there is one, and the direction of the flow (\texttt{LR}, \texttt{TD}). A node without a position is placed next to the last one in the direction of the flow, so the cursor is the only state that a diagram carries from one command to the next.
+%
+% \subsubsection*{Data structures in the readers}
+%
+% The two readers (written twice, in Lua and in Python, with the same functions in the same order) work in four steps, and each step has its own structure.
+%
+% \begin{enumerate}
+% \item \emph{Parsing} turns the XML into a tree of nodes, each with a tag, a table of attributes, a list of children and a text. The prefix of the names is dropped (\texttt{xmi:type} becomes \texttt{xtype}), and the tree is indexed by \texttt{xmi:id} in a table \texttt{byid}, so that a reference is followed in constant time.
+% \item \emph{Building} reads the tree into the model \texttt{m}: \texttt{m.boxes} (a table from id to box, where a box has a kind, a name and the lists of attributes and operations already formatted), \texttt{m.order} (the ids in the order of the file, which fixes the names \texttt{N1}, \texttt{N2}, \dots of the nodes), \texttt{m.rels} (a list of relations, each a tuple of kind, source, target and label; for an association the target is the list of its ends) and \texttt{m.notes}.
+% \item \emph{Layout} gives each box a position: \texttt{pos[id]} is the centre and the size, and \texttt{rows} the list of the boxes of each row. The boxes are layered by generalization (parents above), ordered inside a row to bring neighbours together, and a row longer than the maximum width is split.
+% \item \emph{Routing} chooses the path of each relation. A \emph{plan} is a table that says which side of each box a relation leaves and enters, which gap between rows it crosses, and its rank among the relations that share a side; the \texttt{Router} object owns the plans, the corridors already used, and the buses where several generalizations to one parent join. Writing the text is then a walk over the plans.
+% \end{enumerate}
+%
+% \subsubsection*{\LaTeX{} techniques used in the code}
+%
+% The code is full of a small number of idioms. They are listed here once, with the reason, so that the code can be read without stopping at each of them.
+%
+% \begin{description}
+% \item[Names with a prefix.] Every internal name begins with \texttt{umlmagic@}; the \texttt{@} is a letter only while the package is read, so users cannot clash with or call them by accident. A short name such as \cs{Class} exists only inside the environment, and is defined at its beginning by \cs{umlmagic@dsl@activate}, so that it is local to the diagram and does not exist in the rest of the document.
+% \item[\cs{edef} with \cs{noexpand} and \cs{unexpanded}.] A node is often built from text that has to be expanded (the name of the node, kept in a macro) and text that must not be (the keys and contents the user wrote, which may contain macros of their own):
+% \begin{verbatim}
+% \edef\umlmagic@tmp{\noexpand\node[name={\umlmagic@obid},\unexpanded{#1}]
+%     {\noexpand\umlmagic@font\unexpanded{#2}};}%
+% \umlmagic@tmp
+% \end{verbatim}
+% The first line fixes the values that are known now and freezes the rest; the second runs the result. The alternative, expanding \texttt{\#1}, would run user macros too early and break any command with a fragile argument.
+% \item[\cs{begingroup} and a scratch macro.] A command works inside a group, stores intermediate values in macros of its own name (\cs{umlmagic@tmp}, \cs{umlmagic@gl}) and ends the group, so nothing leaks to the next command and the macros need no unique names.
+% \item[\cs{csname} dispatch.] \cs{csname umlmagic@pa@\textbackslash umlmagic@pspos\textbackslash endcsname} chooses a definition by the value of a macro: it is a \texttt{switch} without a chain of \cs{ifx}. With \cs{expandafter}\cs{let} the chosen meaning is copied to a fixed name.
+% \item[Keys that are scanned and not stored.] \cs{pgfkeys}\texttt{\{/path/.cd, key/.code=\{\dots\}, .unknown/.code=\{\}, \#1\}} reads the keys of the user in the context of a private path: the known ones set fields, the unknown ones are ignored, and the same \texttt{\#1} is later passed to \TikZ. Two readings of one list of keys, by two different handlers, is the way to let one command accept the keys of both.
+% \item[Coordinates with \texttt{\textbar-}.] \texttt{(a \textbar- b)} is the point with the abscissa of \texttt{a} and the ordinate of \texttt{b}; with the names of nodes it gives the alignments that diagrams need (a message at the height of an event, a lane boundary at the position of its members) without any arithmetic.
+% \item[Layers.] A container is drawn on the layer \texttt{background} (or \texttt{umlmagic@mid} for a nested one) so that it is under the nodes that were drawn before it, although it is declared after them, as it must be to know its members.
+% \item[Boxes to measure.] \cs{setbox} or \texttt{lrbox} typesets a text to know its width before drawing: the box of a class takes the widest compartment, and the environments with the key \texttt{fit} typeset the picture in a box and scale it with \cs{resizebox} only if it is wider than the line.
+% \item[Delimited parameters.] \cs{def}\cs{x}\texttt{\#1\textbar\#2\textbackslash qend\textbar\{\dots\}} cuts a string at a delimiter without a loop, and the macro calls itself on the rest while there is a rest.
+% \item[Optional arguments with \cs{NewDocumentCommand}.] The signature \texttt{O\{\} m m} gives the arguments in the order of \TikZ{} (options first), the same for every command, which is what lets the surface syntax call all of them in the same way.
+% \item[Tests that do not expand.] \cs{ifx}\cs{macro}\cs{@empty} compares without expanding; \cs{if}\cs{relax}\cs{detokenize}\texttt{\{\#1\}}\cs{relax} tests that an argument is empty even when it contains unbalanced or active characters (\cs{umlmagic@isempty}).
+% \item[In the \texttt{dtx} file.] A line that begins with \texttt{\%} is documentation; the rest is code. The guards \texttt{\%<*library>} select the file in which the code goes, and the examples are code in guards that are never typeset as code but saved in files and shown with \cs{umlexample}, which reads them back so that the example in the manual is the file that was tested. \texttt{ltxdoc} makes \texttt{\textbar} a short verbatim character, hence the \texttt{\textbackslash catcode} change in \cs{umlexample} and the \cs{textbar} in the prose.
+% \end{description}
+%
+% \subsubsection*{Cost: time and memory}
+%
+% \TikZ{} is slow because every node is a box typeset and every path is a list of operations, so the package avoids work in four ways. First, a diagram is drawn in \emph{one} pass: nothing uses \texttt{remember picture} or \texttt{overlay} (that would need two runs and an auxiliary file), because every position is computed from names that exist when they are used. Second, a position that is needed more than once is computed once and kept as a named coordinate, instead of being recomputed with \texttt{calc} in each use. Third, loops over integers use \cs{numexpr} and \cs{pgfmathtruncatemacro}, and the arithmetic of \texttt{pgfmath} is used only where real numbers are needed (the timing diagram). Fourth, a lookup is a macro name (constant time), never a search in a list.
+%
+% The expensive part of a model drawn from XMI is the layout, and it is moved out of \TeX{}: the reader computes it in a language that is a hundred times faster, writes the result as a file, and \cs{includeuml} only reads the file (the key \texttt{--cache} keeps it, so the layout is computed once and not on every compilation). Inside the readers the choices are the ones of any program: the parser jumps to the next quote or \texttt{>} with \texttt{string.find} instead of looking at each character; the text is accumulated in a table and joined once, so that it is linear and not quadratic; the orders of the boxes of a row that are tried to minimise the crossings are generated one at a time, in place, with a memory of $O(n)$ instead of $O(n\cdot n!)$ for the list of all of them, and the search stops at the first order without crossings, which no other can beat; and the references are followed through a table indexed by identifier. None of these changes the result: the reader produces the same text before and after them, which was checked on the examples.
 %
 % \subsection{The package \texttt{umlmagic.sty}}
 %
@@ -2659,6 +2823,16 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % so they cannot clash with other packages. The package \texttt{babel} is not touched: labels are user text, and the library \texttt{babel} of TikZ is not loaded.
 % Use \cs{shorthandoff} on these characters, or the option \texttt{es-noquoting}, with languages that make these characters active.
 % Use case notation (actor, use case, subject) and the keywords, which the user may translate with \cs{umlsetkeyword}.
+%
+% \subsubsection*{How a command of the surface syntax works}
+%
+% Every node command ends in \cs{umlmagic@dsl@emit}\meta{core command}\marg{keys}\marg{id}\marg{groups}. It works in seven steps. (1) It clears the flags of the command (placed, abstract, the extra keys). (2) It reads the keys with the family \texttt{/umlmagic/dsl/node}: the keys of position (\texttt{at}, \texttt{right}, \texttt{below}, \dots) are turned into a \TikZ{} placement and kept in the list \cs{umlmagic@dsl@nodeextra}, the keys that belong to the surface syntax (\texttt{abstract}, \texttt{color}, \texttt{for}) set flags, and every other key is appended to the same list by \cs{umlmagic@dsl@unknown}, so it reaches \TikZ{} untouched. (3) If the node has no position, one is made: next to the last node, in the direction of the flow. (4) The key \texttt{name} is added, with the identifier. (5) The core command is called with the list as its optional argument and the groups as its arguments. (6) A note attached with \texttt{for} is joined to the node by a link. (7) The cursor moves to this node, unless the command is of a kind that does not take a place (a container, a pin, a port), which sets \cs{umlmagic@dsl@noadvtrue} and \cs{umlmagic@dsl@noautotrue} before it.
+%
+% The commands differ only in how many text groups they take after the identifier. The wrappers \cs{umlmagic@dsl@one}, \cs{umlmagic@dsl@two} and \cs{umlmagic@dsl@psd} read the groups that are present with \cs{@ifnextchar}\cs{bgroup} (\cs{umlmagic@dsl@g}) and give an empty group for each one that the user left out, so that \cs{Class}\texttt{\{A\}\{Name\}} and \cs{Class}\texttt{\{A\}\{Name\}\{attributes\}\{operations\}} are the same command. A command is therefore one line: its name, the core command, and the number of groups.
+%
+% The relations have their own path, the \emph{chain}. \cs{umlmagic@dsl@chain}\marg{kind}\marg{keys}\marg{chain} receives text such as \texttt{A -> \textbar label\textbar\ B ..> C} and splits it into hops with the token-list functions of expl3 (the module is switched on only for this piece, because testing the first token of a list and trimming spaces take many lines in plain \TeX). The first element is the source; then each operator, optionally followed by a label between bars, and the next target. An operator fixes the kind of the hop (\texttt{->} is the default kind of the command, \texttt{..>} a dependency, \texttt{-\textbar>} a generalization, and so on) and whether the ends must be exchanged (\texttt{<-}, \texttt{<\textbar-}), so that the arrow always points in the direction of the symbol. Each hop is handed to \cs{umlmagic@dsl@hop}, which: decides the kind (the operator overrides the default, except that a dependency written inside \cs{Deploy}, \cs{Manifestation} or \cs{Usage} keeps the kind of its command); exchanges the ends; chooses the label (the one between bars, else the key \texttt{name}, else the automatic label of the kind, such as \guillemotleft include\guillemotright); computes the anchors from the relative positions of the two nodes (\cs{umlmagic@dsl@anchors}: which sides to join, and whether the line is straight or turns once); handles a loop on one node; and prints one \cs{umlrel} or \cs{umlassoc} with the style of the kind.
+%
+% The kinds are a table in the names of the macros, with three columns: \cs{umlmagic@dsl@style@}\meta{kind} (the \TikZ{} style), \cs{umlmagic@dsl@auto@}\meta{kind} (the label that is written when the user gives none) and \cs{umlmagic@dsl@guil@}\meta{kind} (its presence means that the label goes in guillemets). Adding a relation to a diagram is adding one to three lines of this table and one line that declares the command; none of the code of the hop changes.
 % \iffalse
 %<*library>
 % \fi
@@ -2895,6 +3069,17 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \def\umlmagic@dsl@extra{}
 \def\umlmagic@dsl@kdefault{default}
 \def\umlmagic@dsl@defkind{dassoc}
+% Any key that the surface syntax does not know is kept as a TikZ key and handed to the
+% node or the path: the name of the key (\pgfkeyscurrentname) is joined with its value, if it
+% has one, and appended to the list in #1. One macro serves the four key families.
+\def\umlmagic@dsl@unknown#1#2{%
+  \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
+  \ifx\pgfkeysnovalue#2%
+    \let\umlmagic@dsl@x\umlmagic@dsl@ukey
+  \else
+    \edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#2}}%
+  \fi
+  \umlmagic@dsl@push#1\umlmagic@dsl@x}
 \def\umlmagic@dsl@push#1#2{%
   \ifx#1\@empty\let#1#2\else
     \edef#1{\unexpanded\expandafter{#1},\unexpanded\expandafter{#2}}\fi}
@@ -2914,14 +3099,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
     \if\relax\detokenize{#1}\relax\else\def\umlmagic@dsl@fitwidth{#1}\fi},
   fit/.default={},
   max width/.code={\umlmagic@dsl@fittrue\def\umlmagic@dsl@fitwidth{#1}},
-  .unknown/.code={%
-    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
-    \ifx\pgfkeysnovalue#1%
-      \let\umlmagic@dsl@x\umlmagic@dsl@ukey
-    \else
-      \edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}%
-    \fi
-    \umlmagic@dsl@push\umlmagic@dsl@tikzopts\umlmagic@dsl@x},
+  .unknown/.code={\umlmagic@dsl@unknown\umlmagic@dsl@tikzopts{#1}},
 }
 \def\umlmagic@dsl@place#1#2{%
   \umlmagic@dsl@placedtrue
@@ -2948,14 +3126,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   abstract/.code={\umlmagic@dsl@abstracttrue},
   color/.code={\edef\umlmagic@dsl@x{uml fill={#1}}\umlmagic@dsl@push\umlmagic@dsl@nodeextra\umlmagic@dsl@x},
   for/.store in=\umlmagic@dsl@notefor,
-  .unknown/.code={%
-    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
-    \ifx\pgfkeysnovalue#1%
-      \let\umlmagic@dsl@x\umlmagic@dsl@ukey
-    \else
-      \edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}%
-    \fi
-    \umlmagic@dsl@push\umlmagic@dsl@nodeextra\umlmagic@dsl@x},
+  .unknown/.code={\umlmagic@dsl@unknown\umlmagic@dsl@nodeextra{#1}},
 }
 \pgfqkeys{/umlmagic/dsl/rel}{
   role 1/.store in=\umlmagic@dsl@ra,
@@ -2969,14 +3140,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   loop/.store in=\umlmagic@dsl@loop,
   offset/.store in=\umlmagic@dsl@offset,
   color/.code={\edef\umlmagic@dsl@x{draw={#1}}\umlmagic@dsl@push\umlmagic@dsl@extra\umlmagic@dsl@x},
-  .unknown/.code={%
-    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
-    \ifx\pgfkeysnovalue#1%
-      \let\umlmagic@dsl@x\umlmagic@dsl@ukey
-    \else
-      \edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}%
-    \fi
-    \umlmagic@dsl@push\umlmagic@dsl@extra\umlmagic@dsl@x},
+  .unknown/.code={\umlmagic@dsl@unknown\umlmagic@dsl@extra{#1}},
 }
 \def\umlmagic@dsl@call#1#2{#1[#2]}
 \def\umlmagic@dsl@emit#1#2#3#4{%
@@ -3375,6 +3539,12 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
     \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlstructure{uml fillkind=instance,uml heading={\ },##1}{##2}{{\umlmagic@fmtinstance{##3}}{##4}}}%
   \DeclareDocumentCommand\Link{O{} m}{\umlmagic@dsl@chain{assoc}{##1}{##2}}%
   \DeclareDocumentCommand\SlotLink{O{} m}{\umlmagic@dsl@chain{dassoc}{##1}{##2}}%
+  \DeclareDocumentCommand\StandalonePin{O{} m m}{\umlmagic@dsl@emit\umlstandalonepin{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\SwimlaneGrid{O{} m m m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlswimgrid{##1}{##2}{{##2}{##3}{##4}{##5}{##6}}}%
+  \DeclareDocumentCommand\BehaviorPort{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlbehaviorport{##1}{##2}}%
+  \DeclareDocumentCommand\NodeInstance{O{} m m O{}}{\umlmagic@dsl@emit\umlnodeinstance{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\ArtifactInstance{O{} m m O{}}{\umlmagic@dsl@emit\umlartifactinstance{##1}{##2}{{##3}{##4}}}%
   \DeclareDocumentCommand\Metaclass{O{} m m}{\umlmagic@dsl@emit\umlstereoclass{##1}{##2}{{metaclass}{##3}{}{}}}%
   \DeclareDocumentCommand\Stereotype{O{} m m m}{\umlmagic@dsl@emit\umlstereoclass{##1}{##2}{{stereotype}{##3}{##4}{}}}%
   \DeclareDocumentCommand\StereotypedClass{O{} m m m m}{\umlmagic@dsl@emit\umlstereoclass{##1}{##2}{{##3}{##4}{##5}{}}}%
@@ -3493,6 +3663,8 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 %</library>
 % \fi
 % \subsection{State machine diagrams}\label{sec:impl-sm}
+%
+% The state machine is where the three families of the conceptual model (section~\ref{sec:design}) first appear together, so this section is also a model for the ones that follow. The pseudostates are pseudo nodes: each is one \TikZ{} style (a circle, a filled circle, a diamond, a bar) given to \cs{umlmagic@defpseudo}. A shape that has a drawing inside it, like the final state or the terminate cross, is made with the key \texttt{path picture}: the drawing is given in coordinates relative to the centre of the node (\texttt{path picture bounding box.center}), so that it follows the node when its size changes. A state is a box node with the compartment of its internal behaviour; the scanner \cs{umlmagic@stscan} gives the identifier, the invariant, the region names and the switches \texttt{uml tab}, \texttt{uml icon} and \texttt{uml stacked}. A composite state is a container: one invisible node is fitted around the members of each region, one more around all of them, and the lines between the regions are drawn at the midpoint of the gap between two region nodes, which is why the lanes of the activity diagram use the same code.
 %
 % A state machine diagram is a graph, so it uses \texttt{umldiagram} and its router. The new pieces are the nodes and the transitions. A \emph{state} is a rounded rectangle with a name compartment and, below a line, the internal behaviours and transitions. A \emph{composite state} is a box drawn around states that already exist (as the packages of \cs{umlpackagefit}); its regions are written between bars, \texttt{a,b\textbar c,d}, and are separated by dashed lines. Pseudostates are small shapes (nodes) whose name, when there is one, is a label outside. The graphical notation of a transition (signal receipt, signal send, action, choice, merge) is made of nodes of the same family. A transition is a \cs{umlrel} with an open head; a transition from a state to itself is a loop on any side, and parallel transitions are shifted with \texttt{offset}.
 % \iffalse
@@ -3729,6 +3901,10 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 %</library>
 % \fi
 % \subsection{Activity diagrams}\label{sec:impl-act}
+%
+% The scanner \cs{umlmagic@obscan} of this section is the most general of the package, and the other scanners are built on it. It fills the fields of a record in macros: \cs{umlmagic@obid} (the name of the node, the second argument unless the key \texttt{name} says otherwise), \cs{umlmagic@obkw} (the keyword), \cs{umlmagic@obhead} (the heading of a frame), \cs{umlmagic@obmult} (the multiplicity), \cs{umlmagic@obstate} and \cs{umlmagic@obann} (the state in brackets and the annotation in braces of an object node), \cs{umlmagic@obpre} and \cs{umlmagic@obpost}, and the colour in \texttt{umlfill-ob}, which starts as the colour of the kind in \cs{umlmagic@obfk} and is changed by \texttt{uml fill} or \texttt{uml fillkind}. A scanner can call another: the scanner of a pin, \cs{umlmagic@pnscan}, calls \cs{umlmagic@obscan} and \cs{umlmagic@psscan} (the position of the label) before reading its own keys, because a pin is both an object node and a pseudo node. The fields that a command does not use stay empty and cost nothing.
+%
+% The pin is the smallest node of the package, a square of 2.6\,mm, and its richness is in the annotations around it: the arrow inside it (the macros \cs{umlmagic@pnd@}\meta{direction} give the two shifts that centre a triangle in the square), the black fill of a stream, the triangle of an exception, the name, the state and the annotation in a stack of lines (\cs{umlmagic@addline} appends a line separated by a line break to \cs{umlmagic@obl}). The groups and the swimlanes use the container of the previous section: each lane is fitted around its members, the boundary between two lanes is the midpoint of the gap between their fits, and the first and the last are placed a little outside; the boundaries are named coordinates (\texttt{umlmagic@lb0}, \texttt{umlmagic@lb1}, \dots), so the rectangles of the lanes and their headings are drawn from names and not from numbers.
 %
 % The activity diagram reuses the nodes of the state machine (initial and final nodes, the bars of fork and join, the diamond, the pentagons of send and accept) and adds the rest of the notation of chapters 15 and 16: actions (rounded rectangles, with the rake of a call behaviour and the hourglass of a time event), object nodes with their annotations, pins, connectors, the flow final node, and the groups. A \emph{group} is one box fitted around nodes that already exist: the interruptible region (dashed), the structured node and the loop and conditional nodes (dashed, with a keyword), the expansion region (dashed, with the squares of its collections) and the border of the activity itself (solid, with the name and the pre- and postconditions). Swimlanes are fitted in the same way as the regions of a composite state: the members of each lane are separated by a bar, and the lane lines are put half way between the groups. An interrupting edge and an exception handler are edges with a lightning bolt on the line.
 % \iffalse
@@ -4273,6 +4449,107 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % \iffalse
 %</library>
 % \fi
+% \subsection{Completions for 1.0.0}\label{sec:impl-fin}
+%
+% This section is also an example of how little a new notation costs once the model of section~\ref{sec:design} is understood. The pin as a rectangle is a box node with the standard style; the grid of swimlanes is two applications of the construction of the lanes (the boundaries are the midpoints of the gaps between the fits of the members, one set for the rows and one for the columns, named \texttt{umlmagic@rb}\meta{k} and \texttt{umlmagic@cb}\meta{k}), plus the two bands of headings; the behavior port is one path from the anchor of the port, in a direction taken from a table by name, that ends in a node of the style \texttt{uml bstate}; the two instances are the node and the artifact with the name passed through \cs{umlmagic@fmtinstance}, the same function that underlines the name of the instance in the object diagram. The notations that earlier versions left out. A standalone pin drawn as a rectangle (the first form of figure 16.6) is a box with the name inside. A partition of two dimensions is a grid: the lanes of the rows and the lanes of the columns cross, each with its own heading, one on the left and one on top. A behavior port is a port joined by a line to a small state symbol inside its classifier (figure 11.12). Instances of nodes and artifacts are the node and the artifact with the name underlined (figure 19.14).
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\tikzset{
+  uml bstate/.style={draw=black,line width=\umlmagic@lw,rounded corners=1mm,minimum width=5mm,
+    minimum height=3.4mm,inner sep=0pt,fill=white}}
+\NewDocumentCommand\umlstandalonepin{O{} m m}{%
+  \begingroup\umlmagic@obscan{#1}{#2}%
+  \edef\umlmagic@tmp{\noexpand\node[uml box,fill=white,align=center,minimum width=14mm,minimum height=8mm,%
+    name={\umlmagic@obid},\unexpanded{#1}]{\noexpand\umlmagic@font\unexpanded{#3}};}%
+  \umlmagic@tmp
+  \endgroup}
+\def\umlmagic@cgnodes#1{%
+  \edef\umlmagic@cmrg{\the\numexpr\umlmagic@cmrg+1\relax}%
+  \def\umlmagic@gl{}\@for\umlmagic@fk:=#1\do{\edef\umlmagic@gl{\umlmagic@gl(\umlmagic@fk)}}%
+  \edef\umlmagic@fitlist{\umlmagic@fitlist\umlmagic@gl}%
+  \edef\umlmagic@tmp{\noexpand\path node[inner sep=0pt,fit=\umlmagic@gl,name=umlmagic@cg\umlmagic@cmrg]{};}%
+  \umlmagic@tmp}
+\def\umlmagic@cgstep#1|#2\umlmagic@qend|{%
+  \umlmagic@cgnodes{#1}%
+  \def\umlmagic@rest{#2}\ifx\umlmagic@rest\@empty\else\umlmagic@cgstep#2\umlmagic@qend|\fi}
+\NewDocumentCommand\umlswimgrid{O{} m m m m m}{%
+  \begingroup
+  \def\umlmagic@fitlist{}\def\umlmagic@cmrg{0}%
+  \umlmagic@rgstep#5|\umlmagic@qend|%
+  \let\umlmagic@nrows\umlmagic@cmrg
+  \def\umlmagic@cmrg{0}%
+  \umlmagic@cgstep#6|\umlmagic@qend|%
+  \let\umlmagic@ncols\umlmagic@cmrg
+  \edef\umlmagic@tmp{\noexpand\path node[inner sep=0pt,fit=\umlmagic@fitlist,name=umlmagic@all]{};}%
+  \umlmagic@tmp
+  \path ([yshift=5mm]umlmagic@all.north) coordinate(umlmagic@rb0);
+  \path ([yshift=-5mm]umlmagic@all.south) coordinate(umlmagic@rb\umlmagic@nrows);
+  \path ([xshift=-6mm]umlmagic@all.west) coordinate(umlmagic@cb0);
+  \path ([xshift=6mm]umlmagic@all.east) coordinate(umlmagic@cb\umlmagic@ncols);
+  \ifnum\umlmagic@nrows>1
+    \pgfmathtruncatemacro\umlmagic@last{\umlmagic@nrows-1}%
+    \foreach \umlmagic@i in {1,...,\umlmagic@last}{%
+      \pgfmathtruncatemacro\umlmagic@j{\umlmagic@i+1}%
+      \path ($(umlmagic@rg\umlmagic@i.south)!0.5!(umlmagic@rg\umlmagic@j.north)$) coordinate(umlmagic@rb\umlmagic@i);}%
+  \fi
+  \ifnum\umlmagic@ncols>1
+    \pgfmathtruncatemacro\umlmagic@last{\umlmagic@ncols-1}%
+    \foreach \umlmagic@i in {1,...,\umlmagic@last}{%
+      \pgfmathtruncatemacro\umlmagic@j{\umlmagic@i+1}%
+      \path ($(umlmagic@cg\umlmagic@i.east)!0.5!(umlmagic@cg\umlmagic@j.west)$) coordinate(umlmagic@cb\umlmagic@i);}%
+  \fi
+  \path ([yshift=7mm]umlmagic@rb0) coordinate(umlmagic@yh);
+  \path ([xshift=-7mm]umlmagic@cb0) coordinate(umlmagic@xl);
+  \draw[uml line] (umlmagic@xl |- umlmagic@rb\umlmagic@nrows) rectangle (umlmagic@cb\umlmagic@ncols |- umlmagic@yh);
+  \draw[uml line] (umlmagic@cb0 |- umlmagic@rb\umlmagic@nrows) rectangle (umlmagic@cb\umlmagic@ncols |- umlmagic@rb0);
+  \def\umlmagic@rnk{0}%
+  \@for\umlmagic@rn:=#3\do{%
+    \edef\umlmagic@rnk{\the\numexpr\umlmagic@rnk+1\relax}%
+    \edef\umlmagic@rp{\the\numexpr\umlmagic@rnk-1\relax}%
+    \draw[uml line] (umlmagic@xl |- umlmagic@rb\umlmagic@rp) rectangle (umlmagic@cb0 |- umlmagic@rb\umlmagic@rnk);
+    \edef\umlmagic@tmp{\noexpand\node[rotate=90,font=\noexpand\umlmagic@font]
+      at ($(umlmagic@xl |- umlmagic@rb\umlmagic@rp)!0.5!(umlmagic@cb0 |- umlmagic@rb\umlmagic@rnk)$)
+      {\noexpand\bfseries\unexpanded\expandafter{\umlmagic@rn}};}%
+    \umlmagic@tmp}%
+  \def\umlmagic@rnk{0}%
+  \@for\umlmagic@rn:=#4\do{%
+    \edef\umlmagic@rnk{\the\numexpr\umlmagic@rnk+1\relax}%
+    \edef\umlmagic@rp{\the\numexpr\umlmagic@rnk-1\relax}%
+    \draw[uml line] (umlmagic@cb\umlmagic@rp |- umlmagic@rb0) rectangle (umlmagic@cb\umlmagic@rnk |- umlmagic@yh);
+    \edef\umlmagic@tmp{\noexpand\node[font=\noexpand\umlmagic@font]
+      at ($(umlmagic@cb\umlmagic@rp |- umlmagic@rb0)!0.5!(umlmagic@cb\umlmagic@rnk |- umlmagic@yh)$)
+      {\noexpand\bfseries\unexpanded\expandafter{\umlmagic@rn}};}%
+    \umlmagic@tmp}%
+  \ifnum\umlmagic@nrows>1
+    \pgfmathtruncatemacro\umlmagic@last{\umlmagic@nrows-1}%
+    \foreach \umlmagic@i in {1,...,\umlmagic@last}{%
+      \draw[uml line,dashed] (umlmagic@cb0 |- umlmagic@rb\umlmagic@i) -- (umlmagic@cb\umlmagic@ncols |- umlmagic@rb\umlmagic@i);}%
+  \fi
+  \ifnum\umlmagic@ncols>1
+    \pgfmathtruncatemacro\umlmagic@last{\umlmagic@ncols-1}%
+    \foreach \umlmagic@i in {1,...,\umlmagic@last}{%
+      \draw[uml line,dashed] (umlmagic@cb\umlmagic@i |- umlmagic@rb\umlmagic@nrows) -- (umlmagic@cb\umlmagic@i |- umlmagic@rb0);}%
+  \fi
+  \endgroup}
+\def\umlmagic@bo@right{east}\def\umlmagic@bo@left{west}\def\umlmagic@bo@up{north}\def\umlmagic@bo@down{south}
+\def\umlmagic@bv@right{(4.5mm,0)}\def\umlmagic@bv@left{(-4.5mm,0)}
+\def\umlmagic@bv@up{(0,4.5mm)}\def\umlmagic@bv@down{(0,-4.5mm)}
+\NewDocumentCommand\umlbehaviorport{O{} m}{%
+  \begingroup\def\umlmagic@ifdir{right}%
+  \pgfkeys{/umlmagic/if/.cd,uml dir/.code={\def\umlmagic@ifdir{##1}},.unknown/.code={},#1}%
+  \edef\umlmagic@tmp{\noexpand\draw[uml line] (#2.\csname umlmagic@bo@\umlmagic@ifdir\endcsname)
+    -- ++\csname umlmagic@bv@\umlmagic@ifdir\endcsname
+    node[uml bstate,anchor=\csname umlmagic@ifo@\umlmagic@ifdir\endcsname]{};}%
+  \umlmagic@tmp
+  \endgroup}
+\NewDocumentCommand\umlnodeinstance{O{} m m}{\umlnode[#1]{\umlmagic@fmtinstance{#2}}{#3}}
+\NewDocumentCommand\umlartifactinstance{O{} m m}{\umlartifact[#1]{\umlmagic@fmtinstance{#2}}{#3}}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
 % \subsection{Profile diagrams}\label{sec:impl-prof}
 %
 % A profile diagram reuses the class box, with the keywords \guillemotleft metaclass\guillemotright{} and \guillemotleft stereotype\guillemotright, the package of the package diagram with the keyword \guillemotleft profile\guillemotright, and the dependencies of the package diagram, whose keyword here is \guillemotleft reference\guillemotright{} for the references of a profile and \guillemotleft apply\guillemotright{} for its application. The one new symbol is the extension, a solid line from a stereotype to the metaclass it extends, with a filled triangle at the metaclass. A stereotype with an icon replaces the box of its elements by the icon with the name below.
@@ -4294,6 +4571,8 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 %</library>
 % \fi
 % \subsection{Sequence diagrams}\label{sec:impl-seq}
+%
+% The state of a sequence diagram is kept in a small table of key and value that is built on the control sequence names: \cs{umlmagic@sq@set}\marg{key}\marg{value} defines \cs{umlmagic@sq@}\meta{key}, and \cs{umlmagic@sq@get} copies it to a macro. The keys are made of the name of the lifeline and the datum (its abscissa, the ordinate where it starts, the depth of its activations), so the position of any lifeline is found in constant time and nothing is searched in a list. A message is written as text, \texttt{A -> B}, and is cut at the spaces by a macro with delimited parameters (\cs{umlmagic@sq@parse}\texttt{\#1 \#2 \#3\textbackslash relax}); the operator is looked up in the table \cs{umlmagic@sq@o@}\meta{operator} (\texttt{->} synchronous, \texttt{->>} asynchronous). The vertical cursor \cs{umlmagic@sq@y} goes down by the height of each message, and what depends on the final height (the dashed lifelines, the bars of the activations that are still open) is drawn by \cs{umlmagic@sq@finish} when the environment ends: the sequence diagram draws in one pass, and the lifelines are drawn last because only then is the length known.
 %
 % A sequence diagram has a time axis instead of a layout. The environment \texttt{umlsequence} keeps a vertical cursor, places the lifelines from left to right and draws one message per line, moving down. What needs the final height (the dashed lifelines and the activation bars) is drawn when the environment ends. As in \texttt{umldiagram}, the short commands exist only inside the environment. The numbers \texttt{gap} and \texttt{step} are in centimetres.
 % \iffalse
@@ -4320,11 +4599,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
     \if\relax\detokenize{#1}\relax\else\def\umlmagic@dsl@fitwidth{#1}\fi},
   fit/.default={},
   max width/.code={\umlmagic@dsl@fittrue\def\umlmagic@dsl@fitwidth{#1}},
-  .unknown/.code={%
-    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
-    \ifx\pgfkeysnovalue#1\let\umlmagic@dsl@x\umlmagic@dsl@ukey
-    \else\edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}\fi
-    \umlmagic@dsl@push\umlmagic@dsl@tikzopts\umlmagic@dsl@x},
+  .unknown/.code={\umlmagic@dsl@unknown\umlmagic@dsl@tikzopts{#1}},
 }
 \pgfqkeys{/umlmagic/sq/node}{
   actor/.code={\def\umlmagic@sq@shape{actor}\def\umlmagic@sq@h{1.9}},
@@ -4334,11 +4609,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   created/.code={\umlmagic@sq@createdtrue},
   gap/.store in=\umlmagic@sq@lgap,
   color/.code={\edef\umlmagic@dsl@x{uml fill={#1}}\umlmagic@dsl@push\umlmagic@sq@nx\umlmagic@dsl@x},
-  .unknown/.code={%
-    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
-    \ifx\pgfkeysnovalue#1\let\umlmagic@dsl@x\umlmagic@dsl@ukey
-    \else\edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}\fi
-    \umlmagic@dsl@push\umlmagic@sq@nx\umlmagic@dsl@x},
+  .unknown/.code={\umlmagic@dsl@unknown\umlmagic@sq@nx{#1}},
 }
 \pgfqkeys{/umlmagic/sq/msg}{
   activate/.code={\umlmagic@sq@acttrue},
@@ -4346,11 +4617,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   create/.code={\umlmagic@sq@createtrue},
   destroy/.code={\umlmagic@sq@destroytrue},
   color/.code={\edef\umlmagic@dsl@x{draw={#1}}\umlmagic@dsl@push\umlmagic@sq@extra\umlmagic@dsl@x},
-  .unknown/.code={%
-    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
-    \ifx\pgfkeysnovalue#1\let\umlmagic@dsl@x\umlmagic@dsl@ukey
-    \else\edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}\fi
-    \umlmagic@dsl@push\umlmagic@sq@extra\umlmagic@dsl@x},
+  .unknown/.code={\umlmagic@dsl@unknown\umlmagic@sq@extra{#1}},
 }
 %    \end{umlcode}
 % \iffalse
@@ -4654,6 +4921,8 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % \fi
 % \subsection{Timing diagrams and interaction overview diagrams}\label{sec:impl-tm}
 %
+% The timing diagram is the one that does not fit the conceptual model of the nodes and relations, because its elements are measured on an axis, so its code is a small piece of plotting. Three conventions hold it together. \emph{Time is converted at one place:} \cs{umlmagic@tm@xof} turns a time into an abscissa with the key \texttt{unit} and records the largest abscissa in \cs{umlmagic@tm@xmax}, which the ruler and the dotted guides use at the end to know how far to draw. \emph{The levels are a table:} each state of a lifeline has an ordinate stored in a macro named from the lifeline and the state (\texttt{umlmagic@tm@y@}\meta{life}\texttt{@}\meta{state}), read by \cs{umlmagic@tm@gety}; messages, events, orderings and the step line all take their ordinates from it, which is why they can name a state instead of a number. \emph{A pair is cut by a sentinel:} the items of the lists are \meta{time}\texttt{/}\meta{state}, and \cs{umlmagic@tm@pair} is called on the item followed by \texttt{//}, so that an item without a state (the last, which is only an end time) gives an empty second part instead of an error. The step line goes through the pairs once, remembering the previous time and state: it draws the horizontal segment from the previous time at the level of the previous state, and the vertical segment up to the level of the new one.
+%
 % The timing diagram has its own environment, \texttt{umltiming}, because its axes are not those of the other diagrams: the horizontal axis is time, scaled by the key \texttt{unit} (centimetres for one unit of time), and each lifeline is a band with one level for each of its states, listed from the top. The state of a lifeline is a step line, drawn from a list of pairs \meta{time}/\meta{state} whose last item is the end time alone; the compact form draws a value lifeline instead, a band whose changes of value are crossings. Messages, events, duration constraints and the ruler are drawn at positions given in time and state, from tables that each lifeline fills when it is declared. The interaction overview diagram is an activity diagram whose nodes are interactions: a rectangle with the heading of a frame, \texttt{ref} for an occurrence of an interaction and \texttt{sd} for an inline one.
 % \iffalse
 %<*library>
@@ -4668,11 +4937,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
     \if\relax\detokenize{#1}\relax\else\def\umlmagic@dsl@fitwidth{#1}\fi},
   fit/.default={},
   max width/.code={\umlmagic@dsl@fittrue\def\umlmagic@dsl@fitwidth{#1}},
-  .unknown/.code={%
-    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
-    \ifx\pgfkeysnovalue#1\let\umlmagic@dsl@x\umlmagic@dsl@ukey
-    \else\edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}\fi
-    \umlmagic@dsl@push\umlmagic@dsl@tikzopts\umlmagic@dsl@x},
+  .unknown/.code={\umlmagic@dsl@unknown\umlmagic@dsl@tikzopts{#1}},
 }
 \def\umlmagic@tm@pair#1/#2/#3\@nil{\def\umlmagic@tm@pa{#1}\def\umlmagic@tm@pb{#2}}
 \def\umlmagic@tm@gety#1#2{\csname umlmagic@tm@y@#1@#2\endcsname}
@@ -4731,7 +4996,37 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
     \fi
     \let\umlmagic@tm@xp\umlmagic@tm@x\let\umlmagic@tm@pstate\umlmagic@tm@pb}%
   \pgfmathsetmacro\umlmagic@tm@y{\umlmagic@tm@yb-0.5}}
+% A continuous lifeline: a band of fixed height whose vertical axis runs from the minimum to the maximum value, the points given as \meta{time}/\meta{value} and joined by a smooth curve.
+\def\umlmagic@tm@curve#1#2#3#4{%
+  \umlmagic@tm@pair#3//\@nil
+  \let\umlmagic@tm@vmin\umlmagic@tm@pa\let\umlmagic@tm@vmax\umlmagic@tm@pb
+  \pgfmathsetmacro\umlmagic@tm@yb{\umlmagic@tm@y-1.6}%
+  \pgfmathsetmacro\umlmagic@tm@ym{(\umlmagic@tm@y+\umlmagic@tm@yb)/2}%
+  \draw[uml line] (0,\umlmagic@tm@y) -- (0,\umlmagic@tm@yb) -- (0.1,\umlmagic@tm@yb) (0,\umlmagic@tm@y) -- (0.1,\umlmagic@tm@y);
+  \node[anchor=east,inner sep=1mm,uml label] at (0,\umlmagic@tm@y){\umlmagic@tm@vmax};
+  \node[anchor=east,inner sep=1mm,uml label] at (0,\umlmagic@tm@yb){\umlmagic@tm@vmin};
+  \node[rotate=90,inner sep=1mm] at (-1.4,\umlmagic@tm@ym){\umlmagic@font\bfseries #2};
+  \def\umlmagic@tm@cl{}%
+  \@for\umlmagic@tm@it:=#4\do{%
+    \expandafter\umlmagic@tm@pair\umlmagic@tm@it//\@nil
+    \umlmagic@tm@xof{\umlmagic@tm@pa}%
+    \pgfmathsetmacro\umlmagic@tm@yy{\umlmagic@tm@yb+(\umlmagic@tm@pb-\umlmagic@tm@vmin)/(\umlmagic@tm@vmax-\umlmagic@tm@vmin)*1.6}%
+    \edef\umlmagic@tm@cl{\umlmagic@tm@cl(\umlmagic@tm@x,\umlmagic@tm@yy)}}%
+  \edef\umlmagic@tm@tmp{\noexpand\draw[uml line,line width=0.8pt] plot[smooth] coordinates {\umlmagic@tm@cl};}%
+  \umlmagic@tm@tmp
+  \pgfmathsetmacro\umlmagic@tm@y{\umlmagic@tm@yb-0.5}}
+% A general ordering: a dashed line between two occurrences, with a solid arrowhead in the middle.
+\def\umlmagic@tm@order#1#2#3#4#5#6{%
+  \umlmagic@tm@xof{#2}\let\umlmagic@tm@xa\umlmagic@tm@x
+  \edef\umlmagic@tm@ya{\umlmagic@tm@gety{#1}{#3}}%
+  \umlmagic@tm@xof{#5}\edef\umlmagic@tm@yb{\umlmagic@tm@gety{#4}{#6}}%
+  \draw[uml line,dashed] (\umlmagic@tm@xa,\umlmagic@tm@ya) -- (\umlmagic@tm@x,\umlmagic@tm@yb);
+  \path (\umlmagic@tm@xa,\umlmagic@tm@ya) -- (\umlmagic@tm@x,\umlmagic@tm@yb) coordinate[midway](umlmagic@tm@om);
+  \draw[uml line,-{Triangle[length=2.2mm,width=1.8mm]}]
+    ($(umlmagic@tm@om)!-1.1mm!(\umlmagic@tm@x,\umlmagic@tm@yb)$) -- ($(umlmagic@tm@om)!1.1mm!(\umlmagic@tm@x,\umlmagic@tm@yb)$);}
 \def\umlmagic@tm@activate{%
+  \DeclareDocumentCommand\TCurve{m m m m}{\umlmagic@tm@curve{##1}{##2}{##3}{##4}}%
+  \DeclareDocumentCommand\TOrder{m m m m m m}{\umlmagic@tm@order{##1}{##2}{##3}{##4}{##5}{##6}}%
   \DeclareDocumentCommand\TLifeline{m m m}{\umlmagic@tm@life{##1}{##2}{##3}}%
   \DeclareDocumentCommand\Timing{m m}{\umlmagic@tm@line{##1}{##2}}%
   \DeclareDocumentCommand\TValue{m m m}{\umlmagic@tm@value{##1}{##2}{##3}}%
@@ -4819,6 +5114,18 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % \cs{includeuml} (the variable \texttt{umlmagic\_loaded\_by\_tex} stops the command line) or by
 % \texttt{texlua umlmagic.lua}. The Python converter (section~\ref{sec:impl-py}) follows the same
 % steps and the same formulas, in the same order, so that the outputs are identical.
+%
+% \subsubsection*{The pipeline and its structures}
+%
+% \emph{The parser} reads the text once, from left to right, with a stack of the open elements. At each \texttt{<} it decides what follows (a comment, a CDATA section, a declaration, a closing tag or an opening tag) with \texttt{string.find} and \texttt{string.sub} (plain searches for the delimiters; one pattern only, to read the \texttt{name="value"} pairs of a single tag), so it is linear in the size of the file. An element is a table with the fields \texttt{tag}, \texttt{attrs}, \texttt{children} and \texttt{text}; the prefix of a name is dropped, \texttt{xmi:type} becomes \texttt{xtype}, and the entities are decoded when the attributes are read.
+%
+% \emph{The builder} (\texttt{M.build}) walks the tree twice: once to index every element by its identifier (\texttt{m.byid}) and once, from the model or from the package asked for, to collect the \texttt{packagedElement}s. Which XMI types become boxes is a table (\texttt{KINDS}), which is why adding a kind of element to the reader is one line in it, one rule for its size (\texttt{box\_size}) and one for its text (\texttt{M.write}); the relations are then read as tuples. A relation is written \texttt{\{kind, source, target, label\}}, with only four kinds (\texttt{gen}, \texttt{real}, \texttt{dep}, \texttt{assoc}): the include, the extend, the deployment and the manifestation are all a \texttt{dep} with a label, drawn as a dashed arrow with the keyword, as the specification says, so the layout and the router do not know them.
+%
+% \emph{The layout} is the one of a layered drawing. (1) Every relation gives a pair \emph{upper} and \emph{lower} (\texttt{upper\_lower}): the parent of a generalization or of a realization, the whole of an aggregation, the source of a dependency; the pair is kept only if it does not close a cycle (\texttt{reaches}). (2) The level of a box is the longest path from a root, found by relaxing the levels until nothing changes, at most as many times as there are boxes. (3) The first row is ordered so that boxes that are related stand side by side (\texttt{chain}); the others are ordered by three sweeps, down, up and down again, in which each box goes to the mean position of its neighbours in the adjacent row (the barycenter heuristic, which reduces the crossings), the sort being stable so that equal values keep their order. (4) The boxes of a row are put side by side centred on zero, and a row wider than the maximum width is split in two rows. (5) A position that the model gives (the \texttt{layout} extension) replaces the computed one.
+%
+% \emph{The router} chooses the path of each relation after the positions are known. A \emph{plan} says which side of the box each end uses and through which gap between rows the line passes; the router then spreads the lines that share a side so that they do not overlap (\texttt{assign}), chooses a vertical corridor that is free of boxes and of the corridors already used (\texttt{corridor}), tries the orders of the lines that share a side and keeps the one with the fewest crossings (\texttt{each\_perm}, \texttt{crossings}), and joins the generalizations to one parent in a bus. The last step, \texttt{M.write}, walks the boxes and the plans and returns the text, with the lines in a table that is joined once with \texttt{table.concat}: concatenating a string at each line would copy the text each time and make the writer quadratic.
+%
+% \emph{The plan of a relation} has a \texttt{kind} that is chosen from the places of its two ends, which are looked up in the tables \texttt{pos} (the centre and size of a box) and \texttt{where} (its row and its place in the row, both filled once when the router is created, so that the test is constant time). A \texttt{loop} joins a box to itself. Two boxes at the same height are a \texttt{row} (neighbours: the line goes from the facing sides) or a \texttt{top} (not neighbours: it goes over the boxes between them). Boxes in adjacent rows are a \texttt{gap}, in rows more than one apart a \texttt{far} (it needs a free corridor through the intermediate rows), and one exactly above the other a \texttt{straight}. The members of a set of generalizations to one parent are \texttt{genchild}, which share the bus drawn above the parent. A \texttt{gap} whose upper box already receives a triangle on its lower side is turned into an \texttt{lroute} by \texttt{sideswap}, which leaves the box by a side so that the two lines do not arrive at the same point. The router keeps four tables while it works: the plans, the ports already assigned to each side of each box, the corridors already used (\texttt{cors}, so that two lines do not run on the same vertical), and the definitions of coordinates that the writer prints before the lines (\texttt{defs}).
 % Helpers: escaping of the characters that are special in \LaTeX, the formatting of numbers (one decimal, no trailing zeros), a stable sort that compares pairs of keys (the sweeps of the layout need a stable order for the output to be reproducible), and list functions.
 % \iffalse
 %<*lua>
@@ -4834,7 +5141,10 @@ local ESC = {["\\"] = "\\textbackslash{}", ["&"] = "\\&", ["%"] = "\\%", ["$"] =
              ["["] = "{[}", ["]"] = "{]}"}
 local KINDS = {Class = "class", AssociationClass = "class", Interface = "interface",
                DataType = "datatype", PrimitiveType = "primitive",
-               Enumeration = "enumeration"}
+               Enumeration = "enumeration",
+               Actor = "actor", UseCase = "usecase", Component = "component",
+               Node = "node", Device = "node", ExecutionEnvironment = "node",
+               Artifact = "artifact", Package = "package"}
 local SHIFT = {["uml open"] = 3.5, ["uml diamond"] = 6.0, ["uml filled diamond"] = 6.0}
 local GAP, VGAP, MAXW = 24.0, 28.0, 170.0
 
@@ -4940,19 +5250,21 @@ local function kid(n, tag)
   for _, c in ipairs(n.children) do if c.tag == tag then return c end end
 end
 
+-- Position of the ">" that closes the tag that starts at s. A ">" inside a quoted value
+-- (a name such as "a > b") does not close it. Instead of looking at one character at a time
+-- (one string allocated per character), the search jumps with string.find to the next
+-- quote or ">", so the cost is proportional to the number of attributes, not of characters.
 local function tag_end(src, s)
-  local quote = nil
-  for k = s + 1, #src do
-    local c = src:sub(k, k)
-    if quote then
-      if c == quote then quote = nil end
-    elseif c == '"' or c == "'" then
-      quote = c
-    elseif c == ">" then
-      return k
-    end
+  local k = s + 1
+  while true do
+    local p = src:find("[\"'>]", k)
+    if not p then return #src end
+    local c = src:sub(p, p)
+    if c == ">" then return p end
+    local q = src:find(c, p + 1, true)
+    if not q then return #src end
+    k = q + 1
   end
-  return #src
 end
 
 function M.parse(src)
@@ -5178,15 +5490,47 @@ function M.build(root, which)
     collect(scope)
   end
   m.boxes, m.order, m.rels, m.notes = {}, {}, {}, {}
+  -- A package is drawn as a box only when a relation of the package diagram
+  -- (import, merge, dependency) mentions it; otherwise it is just a container.
+  local refd = {}
   for _, e in ipairs(elems) do
-    if KINDS[get(e, "xtype", "")] then
+    local t = get(e, "xtype", "")
+    for _, k in ipairs(kids(e, "packageImport")) do
+      refd[get(e, "id", "")] = true; refd[get(k, "importedPackage", "")] = true
+    end
+    for _, k in ipairs(kids(e, "packageMerge")) do
+      refd[get(e, "id", "")] = true; refd[get(k, "mergedPackage", "")] = true
+    end
+    if t == "Dependency" or t == "Usage" or t == "Abstraction" then
+      refd[get(e, "client", "")] = true; refd[get(e, "supplier", "")] = true
+    end
+  end
+  local function boxed(e)
+    local t = get(e, "xtype", "")
+    return KINDS[t] ~= nil and (t ~= "Package" or refd[get(e, "id", "")] == true)
+  end
+  for _, e in ipairs(elems) do
+    if boxed(e) then
       local b = make_box(m, e)
       m.boxes[b.id] = b
       m.order[#m.order + 1] = b.id
     end
   end
   for _, e in ipairs(elems) do
-    if KINDS[get(e, "xtype", "")] then
+    if boxed(e) then
+      local id = get(e, "id")
+      local function link(kind, a, b, label)
+        if m.boxes[a or ""] and m.boxes[b or ""] then
+          m.rels[#m.rels + 1] = {kind, a, b, label}
+        end
+      end
+      for _, k in ipairs(kids(e, "include")) do link("dep", id, get(k, "addition"), "include") end
+      for _, k in ipairs(kids(e, "extend")) do link("dep", id, get(k, "extendedCase"), "extend") end
+      for _, k in ipairs(kids(e, "packageImport")) do link("dep", id, get(k, "importedPackage"), "import") end
+      for _, k in ipairs(kids(e, "packageMerge")) do link("dep", id, get(k, "mergedPackage"), "merge") end
+      for _, k in ipairs(kids(e, "deployment")) do link("dep", get(k, "deployedArtifact"), id, "deploy") end
+      for _, k in ipairs(kids(e, "manifestation")) do link("dep", id, get(k, "utilizedElement"), "manifest") end
+      for _, k in ipairs(kids(e, "realization")) do link("real", get(k, "realizingClassifier"), id, "") end
       for _, g in ipairs(kids(e, "generalization")) do
         if m.boxes[get(g, "general", "")] then
           m.rels[#m.rels + 1] = {"gen", get(e, "id"), get(g, "general"), ""}
@@ -5256,6 +5600,7 @@ local function vis_len(s)
 end
 
 local function box_size(b)
+  if b.kind == "actor" then return 18.0, 26.0 end
   local ln = 6
   local rows = {b.name}
   for _, r in ipairs(b.attrs) do rows[#rows + 1] = r end
@@ -5266,6 +5611,11 @@ local function box_size(b)
             2.5 * ((#b.attrs > 0 and 1 or 0) + (#b.ops > 0 and 1 or 0))
   if b.kind == "interface" or b.kind == "enumeration" or b.kind == "datatype" or
      b.kind == "primitive" then h = h + 3.5 end
+  if b.kind == "usecase" then return math.max(30.0, ln * 1.6 + 12.0), 16.0 end
+  if b.kind == "component" or b.kind == "node" or b.kind == "artifact" then
+    return math.max(26.0, ln * 1.7 + 8.0), 16.0
+  end
+  if b.kind == "package" then return math.max(24.0, ln * 1.6 + 6.0), 14.0 end
   return w, h
 end
 
@@ -5470,46 +5820,28 @@ end
 %<*lua>
 % \fi
 %    \begin{umlcode}[style=umllua]
-local function perms(n)
-  local out = {}
-  local function go(cur, left)
-    if #left == 0 then out[#out + 1] = cur; return end
-    for k = 1, #left do
-      local c, l = {table.unpack(cur)}, {}
-      c[#c + 1] = left[k]
-      for j = 1, #left do if j ~= k then l[#l + 1] = left[j] end end
-      go(c, l)
-    end
+-- Visits the permutations of 1..n in lexicographic order, one array reused
+-- for all of them (the next permutation is computed in place), so the memory
+-- is O(n) instead of the O(n * n!) of a list of all permutations. The visitor
+-- returns true to stop early. The order is the lexicographic one, so that the
+-- first permutation with the fewest crossings is the same as before.
+local function each_perm(n, visit)
+  local a = {}
+  for k = 1, n do a[k] = k end
+  while true do
+    if visit(a) then return end
+    local i = n - 1
+    while i >= 1 and a[i] > a[i + 1] do i = i - 1 end
+    if i < 1 then return end
+    local j = n
+    while a[j] < a[i] do j = j - 1 end
+    a[i], a[j] = a[j], a[i]
+    local l, r = i + 1, n
+    while l < r do a[l], a[r] = a[r], a[l]; l = l + 1; r = r - 1 end
   end
-  local init = {}
-  for k = 1, n do init[k] = k end
-  go({}, init)
-  return out
 end
 
-local function labw(e)
-  local n = math.max(ulen(e.name), ulen(e.mult))
-  if n > 0 then return 1.5 * n + 2.0 end
-  return 0.0
-end
-
-local function perms(n)
-  local out = {}
-  local function go(cur, left)
-    if #left == 0 then out[#out + 1] = cur; return end
-    for k = 1, #left do
-      local c, l = {table.unpack(cur)}, {}
-      c[#c + 1] = left[k]
-      for j = 1, #left do if j ~= k then l[#l + 1] = left[j] end end
-      go(c, l)
-    end
-  end
-  local init = {}
-  for k = 1, n do init[k] = k end
-  go({}, init)
-  return out
-end
-
+-- Width reserved for the name and the multiplicity written at an end of an association.
 local function labw(e)
   local n = math.max(ulen(e.name), ulen(e.mult))
   if n > 0 then return 1.5 * n + 2.0 end
@@ -5830,10 +6162,11 @@ function Router:finish()
     for k = 1, n do best[k] = k end
     if n > 1 and n <= 6 then
       local bc
-      for _, pm in ipairs(perms(n)) do
+      each_perm(n, function(pm)
         local c = self:crossings(lst, pm)
-        if bc == nil or c < bc then bc, best = c, pm end
-      end
+        if bc == nil or c < bc then bc, best = c, {table.unpack(pm)} end
+        return c == 0   -- nothing can be better than no crossing
+      end)
     end
     for rank, idx in ipairs(best) do
       local p = lst[idx][1]
@@ -6084,7 +6417,19 @@ function M.write(m)
     local opt = string.format("at={(%smm,%smm)},name=%s", num(pos[i][1]), num(pos[i][2]), names[i])
     local att, ops = table.concat(b.attrs, "\\\\ "), table.concat(b.ops, "\\\\ ")
     local nm = esc(b.name)
-    if b.kind == "class" then
+    if b.kind == "actor" then
+      L[#L + 1] = string.format("\\umlactor[%s]{x}{%s}", opt, nm)
+    elseif b.kind == "usecase" then
+      L[#L + 1] = string.format("\\umlusecase[%s]{x}{%s}", opt, nm)
+    elseif b.kind == "component" then
+      L[#L + 1] = string.format("\\umlcomponent[%s]{%s}", opt, nm)
+    elseif b.kind == "node" then
+      L[#L + 1] = string.format("\\umlnode[%s]{%s}{}", opt, nm)
+    elseif b.kind == "artifact" then
+      L[#L + 1] = string.format("\\umlartifact[%s]{%s}{}", opt, nm)
+    elseif b.kind == "package" then
+      L[#L + 1] = string.format("\\umlpackage[%s]{%s}{}", opt, nm)
+    elseif b.kind == "class" then
       local cmd = b.abstract and "umlabstractclass" or (b.active and "umlactiveclass" or "umlclass")
       L[#L + 1] = string.format("\\%s[%s]{%s}{%s}{%s}", cmd, opt, nm, att, ops)
     elseif b.kind == "interface" then
@@ -6188,11 +6533,14 @@ return M
 % The converter has the same structure as the Lua reader. It is the reference for the
 % behaviour: when the two disagree, the Python code is the specification, and the two outputs for the same file must be identical (compare them with \texttt{cmp}).
 % Tables and helpers; the XML tree is converted to a small structure with the same names as in the Lua reader (the namespaces are dropped and \texttt{xmi:type} becomes \texttt{xtype}).
+%
+% The differences from the Lua reader are the ones of the language, not of the algorithm. The parser is \texttt{xml.etree}, written in C and much faster than a parser written in the language; its tree is converted once into the small structure of the Lua reader (the class \texttt{Node}, with \texttt{get}, \texttt{kids} and \texttt{kid}), so that the rest of the code is the same line by line. Tuples stand for the records, \texttt{itertools.permutations} stands for the function that visits the orders (it is a generator and gives them in the same lexicographic order, so the first one with the fewest crossings is the same), and the text is a list that is joined at the end.
 % \iffalse
 %<*converter>
 % \fi
 %    \begin{umlcode}[style=umlpy]
 #!/usr/bin/env python3
+import itertools
 import sys
 import xml.etree.ElementTree as ET
 
@@ -6202,7 +6550,10 @@ ESC = {"\\": "\\textbackslash{}", "&": "\\&", "%": "\\%", "$": "\\$", "#": "\\#"
        "_": "\\_", "{": "\\{", "}": "\\}", "~": "\\textasciitilde{}",
        "^": "\\textasciicircum{}", "[": "{[}", "]": "{]}"}
 KINDS = {"Class": "class", "AssociationClass": "class", "Interface": "interface",
-         "DataType": "datatype", "PrimitiveType": "primitive", "Enumeration": "enumeration"}
+         "DataType": "datatype", "PrimitiveType": "primitive", "Enumeration": "enumeration",
+         "Actor": "actor", "UseCase": "usecase", "Component": "component", "Node": "node",
+         "Device": "node", "ExecutionEnvironment": "node", "Artifact": "artifact",
+         "Package": "package"}
 SHIFT = {"uml open": 3.5, "uml diamond": 6.0, "uml filled diamond": 6.0}
 GAP, VGAP, MAXW = 24.0, 28.0, 170.0
 
@@ -6432,14 +6783,47 @@ def build(root, which=None):
     else:
         collect(scope)
     m.boxes, m.order, m.rels, m.notes = {}, [], [], []
+    # A package is drawn as a box only when a relation of the package diagram
+    # (import, merge, dependency) mentions it; otherwise it is just a container.
+    refd = set()
     for e in elems:
-        if e.get("xtype") in KINDS:
+        for k in e.kids("packageImport"):
+            refd.update([e.get("id"), k.get("importedPackage")])
+        for k in e.kids("packageMerge"):
+            refd.update([e.get("id"), k.get("mergedPackage")])
+        if e.get("xtype") in ("Dependency", "Usage", "Abstraction"):
+            refd.update([e.get("client"), e.get("supplier")])
+
+    def boxed(e):
+        t = e.get("xtype")
+        return t in KINDS and (t != "Package" or e.get("id") in refd)
+    for e in elems:
+        if boxed(e):
             b = make_box(m, e)
             m.boxes[b.id] = b
             m.order.append(b.id)
     for e in elems:
         t = e.get("xtype", "")
-        if t in KINDS:
+        if boxed(e):
+            i = e.get("id")
+
+            def link(kind, a, b, label):
+                if a in m.boxes and b in m.boxes:
+                    m.rels.append((kind, a, b, label))
+            for k in e.kids("include"):
+                link("dep", i, k.get("addition"), "include")
+            for k in e.kids("extend"):
+                link("dep", i, k.get("extendedCase"), "extend")
+            for k in e.kids("packageImport"):
+                link("dep", i, k.get("importedPackage"), "import")
+            for k in e.kids("packageMerge"):
+                link("dep", i, k.get("mergedPackage"), "merge")
+            for k in e.kids("deployment"):
+                link("dep", k.get("deployedArtifact"), i, "deploy")
+            for k in e.kids("manifestation"):
+                link("dep", i, k.get("utilizedElement"), "manifest")
+            for k in e.kids("realization"):
+                link("real", k.get("realizingClassifier"), i, "")
             for g in e.kids("generalization"):
                 if g.get("general") in m.boxes:
                     m.rels.append(("gen", e.get("id"), g.get("general"), ""))
@@ -6497,11 +6881,19 @@ def vis_len(s):
     return n
 
 def box_size(b):
+    if b.kind == "actor":
+        return 18.0, 26.0
     ln = max([vis_len(r) for r in [b.name] + b.attrs + b.ops] + [6])
     w = max(16.0, ln * 1.55 + 4.0)
     h = 7.0 + 3.9 * (len(b.attrs) + len(b.ops)) + 2.5 * ((1 if b.attrs else 0) + (1 if b.ops else 0))
     if b.kind in ("interface", "enumeration", "datatype", "primitive"):
         h += 3.5
+    if b.kind == "usecase":
+        return max(30.0, ln * 1.6 + 12.0), 16.0
+    if b.kind in ("component", "node", "artifact"):
+        return max(26.0, ln * 1.7 + 8.0), 16.0
+    if b.kind == "package":
+        return max(24.0, ln * 1.6 + 6.0), 14.0
     return w, h
 
 def tip_at(near, far):
@@ -6633,35 +7025,8 @@ def layout(m):
 %<*converter>
 % \fi
 %    \begin{umlcode}[style=umlpy]
-def perms(n):
-    out = []
-
-    def go(cur, left):
-        if not left:
-            out.append(cur)
-            return
-        for k in range(len(left)):
-            go(cur + [left[k]], left[:k] + left[k + 1:])
-    go([], list(range(n)))
-    return out
-
 def labw(e):
-    n = max(len(e["name"]), len(e["mult"]))
-    return 1.5 * n + 2.0 if n > 0 else 0.0
-
-def perms(n):
-    out = []
-
-    def go(cur, left):
-        if not left:
-            out.append(cur)
-            return
-        for k in range(len(left)):
-            go(cur + [left[k]], left[:k] + left[k + 1:])
-    go([], list(range(n)))
-    return out
-
-def labw(e):
+    """Width reserved for the name and the multiplicity written at an end of an association."""
     n = max(len(e["name"]), len(e["mult"]))
     return 1.5 * n + 2.0 if n > 0 else 0.0
 
@@ -6914,10 +7279,14 @@ class Router:
             best = list(range(n))
             if 1 < n <= 6:
                 bc = None
-                for pm in perms(n):
+                # itertools.permutations is a generator in lexicographic order:
+                # O(n) memory, and the same first minimum as the list of all of them.
+                for pm in itertools.permutations(range(n)):
                     c = self.crossings(lst, pm)
                     if bc is None or c < bc:
-                        bc, best = c, pm
+                        bc, best = c, list(pm)
+                    if c == 0:
+                        break  # nothing can be better than no crossing
             for rank, idx in enumerate(best):
                 lst[idx][0].setdefault("rank", {})[key] = (rank, n)
 
@@ -7132,7 +7501,19 @@ def write(m):
         opt = "at={(%smm,%smm)},name=%s" % (num(pos[i][0]), num(pos[i][1]), names[i])
         att, ops = "\\\\ ".join(b.attrs), "\\\\ ".join(b.ops)
         nm = esc(b.name)
-        if b.kind == "class":
+        if b.kind == "actor":
+            L.append("\\umlactor[%s]{x}{%s}" % (opt, nm))
+        elif b.kind == "usecase":
+            L.append("\\umlusecase[%s]{x}{%s}" % (opt, nm))
+        elif b.kind == "component":
+            L.append("\\umlcomponent[%s]{%s}" % (opt, nm))
+        elif b.kind == "node":
+            L.append("\\umlnode[%s]{%s}{}" % (opt, nm))
+        elif b.kind == "artifact":
+            L.append("\\umlartifact[%s]{%s}{}" % (opt, nm))
+        elif b.kind == "package":
+            L.append("\\umlpackage[%s]{%s}{}" % (opt, nm))
+        elif b.kind == "class":
             cmd = "umlabstractclass" if b.abstract else ("umlactiveclass" if b.active else "umlclass")
             L.append("\\%s[%s]{%s}{%s}{%s}" % (cmd, opt, nm, att, ops))
         elif b.kind == "interface":
@@ -7315,12 +7696,11 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 # umlmagic - UML 2.5.1 diagrams with TikZ
 
 LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
-defined once, in a shared core, and every diagram type reuses it. Version 0.12.1 has the
+defined once, in a shared core, and every diagram type reuses it. Version 1.0.0 has the
 class diagram (with the examples of the OMG specification and the Jacobson stereotypes
 boundary, control and entity) and the use case diagram (actors, use cases, subject,
 include and extend, with the OMG examples), colour for every element and stereotypes defined
-by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), the package diagram (nesting, imports, merges, models and profiles) and the state machine diagram (states, regions, pseudostates, transitions, graphical transition symbols, protocol state machines) and the activity diagram (actions, control and object nodes, pins, flows, swimlanes, regions, exception handlers, pins), and the component and composite structure diagram (components, ports, provided and required interfaces, parts, connectors, collaborations), and the deployment diagram (nodes, devices, execution environments, artifacts, deployment specifications, communication paths), and the communication diagram (lifelines, connectors, numbered messages), the timing diagram, the interaction overview diagram and the object diagram and the profile diagram; every new diagram type is a new
-minor version, and the complete UML is 1.0.0. Next: the review for 1.0.0.
+by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), the package diagram (nesting, imports, merges, models and profiles) and the state machine diagram (states, regions, pseudostates, transitions, graphical transition symbols, protocol state machines) and the activity diagram (actions, control and object nodes, pins, flows, swimlanes, regions, exception handlers, pins), and the component and composite structure diagram (components, ports, provided and required interfaces, parts, connectors, collaborations), and the deployment diagram (nodes, devices, execution environments, artifacts, deployment specifications, communication paths), and the communication diagram (lifelines, connectors, numbered messages), the timing diagram, the interaction overview diagram and the object diagram and the profile diagram, that is, the fourteen diagrams of UML 2.5.1; 1.0.0 is the first complete version.
 
 Web site: https://xexeo.github.io/uml-magic/
 
@@ -7458,7 +7838,7 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
    \node[fill=\qrc,text=white,font=\bfseries\scriptsize,rounded corners=1.5pt,anchor=west,inner xsep=3pt,inner ysep=1.5pt]at([xshift=5pt]b.north west){\qrt};\end{tikzpicture}\par\vspace{1.2mm}}
 \begin{document}
 \noindent\begin{tikzpicture}\node[fill=qr-class,text=white,rounded corners=3pt,inner xsep=8pt,inner ysep=4pt,anchor=west,text width=\dimexpr\linewidth-16pt\relax]{{\Large\bfseries umlmagic}\hfill{\large quick reference \quad UML 2.5.1 diagrams for \TeX}};\end{tikzpicture}\par\medskip
-\begin{multicols}{3}\fontsize{7.9}{9.4}\selectfont\raggedright\sloppy
+\begin{multicols}{3}\fontsize{7.5}{8.9}\selectfont\raggedright\sloppy
 \begin{qbox}{class}{Classifiers}
 \texttt{[keys]\{name\}\{attributes\}\{operations\}}\par
 \cs{umlclass} \cs{umlabstractclass} \cs{umlactiveclass} \cs{umlinterface} \cs{umldatatype}
@@ -7474,7 +7854,7 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 \end{qbox}
 \begin{qbox}{class}{Features, keys, settings}
 \textbf{Features} \par\cs{umlpub} \cs{umlpri} \cs{umlpro} \cs{umlpkg} \cs{umlstatic} \cs{umlabs} \cs{umlhead}\par
-\textbf{Keys} \texttt{at, name, template, active, hide attributes, hide operations, show empty, route, mid, uml vertical, uml start shift, uml end shift, merge tip}\par
+\textbf{Keys} \texttt{uml name below} (\cs{UseCase}), \texttt{at, name, template, active, hide attributes, hide operations, show empty, route, mid, uml vertical, uml start shift, uml end shift, merge tip}\par
 \textbf{Settings} \cs{umlset}\texttt{\{colors, font, label font, line width\}}
 \end{qbox}
 \begin{qbox}{instance}{Models}
@@ -7505,16 +7885,16 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 \cs{InitialNode} \cs{ActivityFinalNode} \cs{FlowFinalNode} \cs{DecisionNode} \cs{MergeNode} \cs{ForkNode} \cs{JoinNode}\par
 \cs{ObjectNode} \cs{CentralBuffer} \cs{DataStore} \cs{SignalObjectNode} \cs{ParameterNode}
 (\texttt{uml in state}, \texttt{uml annotation}) \cs{Connector}\par
-\cs{InputPin} \cs{OutputPin} \cs{ControlPin} \cs{ValuePin} \cs{Pin} \cs{ParameterSet}
+\cs{InputPin} \cs{OutputPin} \cs{ControlPin} \cs{ValuePin} \cs{Pin} \cs{StandalonePin} \cs{ParameterSet}
 (\texttt{uml pin arrow}, \texttt{uml stream}, \texttt{uml exception}) \cs{LocalPrecondition} \cs{LocalPostcondition}\par
 \cs{ControlFlow} \cs{ObjectFlow} \cs{InterruptingEdge} \cs{ExceptionHandler}\texttt{\{A -> \textbar guard\textbar\ B\}}\par
 \cs{InterruptibleRegion} \cs{StructuredNode} \cs{LoopNode} \cs{ConditionalNode} \cs{ExpansionRegion}
-\cs{ActivityBorder} \cs{Swimlanes}\texttt{\{id\}\{names\}\{a,b\textbar c\}} \cs{Activity}
+\cs{ActivityBorder} \cs{Swimlanes}\texttt{\{id\}\{names\}\{a,b\textbar c\}} \cs{SwimlaneGrid}\texttt{\{id\}\{rows\}\{cols\}\{a,b\textbar c\}\{a,c\textbar b\}} \cs{Activity}
 \end{qbox}
 \begin{qbox}{component}{Component, structure}
 (in \texttt{umldiagram})\par
 \cs{Component}\texttt{\{id\}\{name\}} (\texttt{uml provided}, \texttt{uml required}, \texttt{uml realizations}, \texttt{uml artifacts})
-\cs{Port}\texttt{\{id\}\{label\}} \cs{Part}\texttt{\{id\}\{n : T\}\{values\}} (\texttt{uml mult}, \texttt{dashed})\par
+\cs{Port}\texttt{\{id\}\{label\}} \cs{BehaviorPort}\texttt{\{port\}} \cs{Part}\texttt{\{id\}\{n : T\}\{values\}} (\texttt{uml mult}, \texttt{dashed})\par
 \cs{ProvidedInterface} \cs{RequiredInterface}\texttt{\{id\}\{name\}} (\texttt{at}, \texttt{uml dir}, \texttt{uml pos})
 \cs{AssemblyConnector}\texttt{\{a.east\}\{b.west\}\{label\}}\par
 \cs{ComponentFit} \cs{ClassFit}\texttt{\{id\}\{name\}\{members\}} \cs{PartConnector} \cs{RoleBinding}
@@ -7523,7 +7903,7 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 \begin{qbox}{node}{Deployment}
 (in \texttt{umldiagram})\par
 \cs{Node} \cs{Device} \cs{ExecutionEnvironment}\texttt{\{id\}\{:name\}[list]} \cs{NodeFit}\texttt{\{id\}\{name\}\{members\}}\par
-\cs{Artifact} \cs{DeploymentSpecification}\texttt{\{id\}\{name\}[list]}
+\cs{Artifact} \cs{DeploymentSpecification}\texttt{\{id\}\{name\}[list]} \cs{NodeInstance} \cs{ArtifactInstance}\texttt{\{id\}\{n : T\}}
 \cs{Deploy} \cs{Manifestation} \cs{CommunicationPath}
 \end{qbox}
 \begin{qbox}{instance}{Communication}
@@ -7534,7 +7914,7 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 \begin{qbox}{artifact}{Timing}
 (\texttt{umltiming}, \texttt{unit}, \texttt{frame})\par
 \cs{TLifeline}\texttt{\{id\}\{name\}\{s1,s2\}} \cs{Timing}\texttt{\{id\}\{0/s1, 3/s2, 9\}} \cs{TValue}\texttt{\{id\}\{name\}\{list\}}
-\cs{TEvent}\texttt{\{id\}\{t\}\{s\}\{label\}} \cs{TMessage} \cs{TDuration}\texttt{\{t\}\{t\}\{label\}} \cs{TTicks}
+\cs{TEvent}\texttt{\{id\}\{t\}\{s\}\{label\}} \cs{TMessage} \cs{TOrder} \cs{TCurve}\texttt{\{id\}\{name\}\{min/max\}\{t/v, \dots\}} \cs{TDuration}\texttt{\{t\}\{t\}\{label\}} \cs{TTicks}
 \end{qbox}
 \begin{qbox}{activity}{Interaction overview}
 (in \texttt{umldiagram}) \cs{InteractionUse}\texttt{\{id\}\{text\}} \cs{InlineInteraction}\texttt{\{id\}\{name\}\{text\}}
