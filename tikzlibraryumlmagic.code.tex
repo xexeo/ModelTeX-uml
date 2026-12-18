@@ -351,6 +351,21 @@
   \umlmagic@tmp
   \node[uml label,font=\umlmagic@font\bfseries,anchor=north west,inner sep=2pt]
     at ([xshift=2mm,yshift=-1.5mm]#2.north west){#3};}
+\NewDocumentCommand\umlusecasebox{O{} m m m}{%
+  \umlmagic@isempty{#4}%
+    \umlclass[name={#2},#1]{#3\kern5mm }{}{}%
+  \else
+    \umlclass[name={#2},#1]{#3\kern5mm }{\umlhead{\umlkw{extension points}}\\ #4}{}%
+  \fi
+  \draw[uml line] ([shift={(-3.2mm,-3.2mm)}]#2.north east) ellipse (2mm and 1.2mm);}
+\NewDocumentCommand\umlactorbox{O{} m m}{%
+  \umlstereoclass[name={#2},#1]{actor}{#3}{}{}}
+\NewDocumentCommand\umlactoricon{O{} m m}{%
+  \umlstereoclass[name={#2},#1]{actor}{#3\kern4mm }{}{}%
+  \begin{scope}[shift={([shift={(-3mm,-2.6mm)}]#2.north east)},uml line]
+    \draw (0,1.1mm) circle (0.5mm) (0,0.6mm) -- (0,-0.6mm) (-0.8mm,0.2mm) -- (0.8mm,0.2mm)
+      (0,-0.6mm) -- (-0.7mm,-1.6mm) (0,-0.6mm) -- (0.7mm,-1.6mm);
+  \end{scope}}
 \tikzset{
   uml boundary/.style={uml actor,path picture={%
       \path[uml line,fill=umlfill-class] let \p1=(path picture bounding box.north) in
@@ -380,6 +395,7 @@
 \newif\ifumlmagic@dsl@noadv
 \newif\ifumlmagic@dsl@vert
 \newif\ifumlmagic@dsl@noauto
+\newif\ifumlmagic@dsl@straight
 \def\umlmagic@dsl@dir{right}
 \def\umlmagic@dsl@gap{1.6cm}
 \def\umlmagic@dsl@fitwidth{\linewidth}
@@ -401,6 +417,7 @@
   TB/.code={\def\umlmagic@dsl@dir{below}},
   BT/.code={\def\umlmagic@dsl@dir{above}},
   gap/.store in=\umlmagic@dsl@gap,
+  straight/.code={\umlmagic@dsl@straighttrue},
   colors/.code={\umlset{colors}},
   nocolors/.code={\umlset{colors=false}},
   fit/.code={\umlmagic@dsl@fittrue
@@ -418,7 +435,7 @@
 }
 \def\umlmagic@dsl@place#1#2{%
   \umlmagic@dsl@placedtrue
-  \edef\umlmagic@dsl@x{#1=#2}%
+  \edef\umlmagic@dsl@x{#1={#2}}%
   \umlmagic@dsl@push\umlmagic@dsl@nodeextra\umlmagic@dsl@x}
 \pgfqkeys{/umlmagic/dsl/node}{
   at/.code={\umlmagic@dsl@place{at}{#1}},
@@ -456,6 +473,7 @@
   mult 2/.store in=\umlmagic@dsl@mb,
   name/.store in=\umlmagic@dsl@name,
   class/.store in=\umlmagic@dsl@class,
+  note/.store in=\umlmagic@dsl@note,
   .unknown/.code={%
     \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
     \ifx\pgfkeysnovalue#1%
@@ -523,6 +541,7 @@
 \def\umlmagic@dsl@decide{%
   \dimen4=\dimen0 \ifdim\dimen4<\z@\dimen4=-\dimen4\fi
   \dimen6=\dimen2 \ifdim\dimen6<\z@\dimen6=-\dimen6\fi
+  \ifumlmagic@dsl@straight\ifdim\dimen4<\dimen6 \dimen4=0pt \else\dimen6=0pt \fi\fi
   \global\def\umlmagic@dsl@rt{}%
   \ifdim\dimen6<0.8mm
     \global\umlmagic@dsl@vertfalse
@@ -603,6 +622,10 @@
       {\unexpanded\expandafter{\umlmagic@dsl@lbl}}}%
   \fi
   \umlmagic@dsl@do
+  \ifx\umlmagic@dsl@note\@empty\else
+    \umlnote[anchor=south,name=umlmagic@nn,at={($(\umlmagic@dsl@sa)!0.5!(\umlmagic@dsl@ea)+(0,9mm)$)}]{\umlmagic@dsl@note}%
+    \draw[uml link] ($(\umlmagic@dsl@sa)!0.5!(\umlmagic@dsl@ea)$) -- (umlmagic@nn.south);
+  \fi
   \ifx\umlmagic@dsl@class\@empty\else
     \umlassocclass{\umlmagic@dsl@class}{umlmidDSL}%
   \fi}
@@ -619,7 +642,7 @@
     \edef \umlmagic@dsl@defkind {#1}
     \def \umlmagic@dsl@ra {} \def \umlmagic@dsl@ma {}
     \def \umlmagic@dsl@rb {} \def \umlmagic@dsl@mb {}
-    \def \umlmagic@dsl@name {} \def \umlmagic@dsl@class {}
+    \def \umlmagic@dsl@name {} \def \umlmagic@dsl@class {} \def \umlmagic@dsl@note {}
     \def \umlmagic@dsl@extra {}
     \pgfqkeys { /umlmagic/dsl/rel } {#2}
     \tl_set:Nn \l__umlmagic_chain_tl { ~ #3 ~ }
@@ -716,6 +739,9 @@
   \DeclareDocumentCommand\Boundary{O{} m m}{\umlmagic@dsl@emit\umlboundary{##1}{##2}{{##2}{##3}}}%
   \DeclareDocumentCommand\Control{O{} m m}{\umlmagic@dsl@emit\umlcontrol{##1}{##2}{{##2}{##3}}}%
   \DeclareDocumentCommand\Entity{O{} m m}{\umlmagic@dsl@emit\umlentity{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\UseCaseBox{O{} m m m}{\umlmagic@dsl@emit\umlusecasebox{##1}{##2}{{##2}{##3}{##4}}}%
+  \DeclareDocumentCommand\ActorBox{O{} m m}{\umlmagic@dsl@emit\umlactorbox{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\ActorIcon{O{} m m}{\umlmagic@dsl@emit\umlactoricon{##1}{##2}{{##2}{##3}}}%
   \DeclareDocumentCommand\Subject{O{} m m m}{%
     \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlsubject{##1}{##2}{{##2}{##3}{##4}}}%
   \DeclareDocumentCommand\relate{O{} m}{\umlmagic@dsl@chain{dassoc}{##1}{##2}}%
@@ -732,7 +758,7 @@
 \NewDocumentEnvironment{umldiagram}{O{}}
   {%
     \begingroup
-    \umlmagic@dsl@fitfalse\umlmagic@dsl@haslastfalse\umlmagic@dsl@noadvfalse
+    \umlmagic@dsl@fitfalse\umlmagic@dsl@haslastfalse\umlmagic@dsl@noadvfalse\umlmagic@dsl@straightfalse
     \def\umlmagic@dsl@dir{right}\def\umlmagic@dsl@gap{1.6cm}%
     \def\umlmagic@dsl@fitwidth{\linewidth}%
     \def\umlmagic@dsl@tikzopts{}\def\umlmagic@dsl@last{}%

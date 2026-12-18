@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 - 2026-12-18
+- Use case diagram: `Actor`, `UseCase`, `Subject`, `Include`, `Extend` (with `note` for condition and extension point), classifier-rectangle forms `UseCaseBox`, `ActorBox`, `ActorIcon`.
+- Environment key `straight` for lines between facing anchors.
+- Five new examples from chapter 18 of the OMG specification.
+
 ## 0.1.0 - 2026-12-18
 - Class diagram (UML 2.5.1): classifiers, relations, OMG examples, XMI readers (Lua, Python).
 - Surface syntax `umldiagram` with implicit cursor, chained relations and locally scoped commands.
