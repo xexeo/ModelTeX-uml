@@ -1,12 +1,12 @@
 # umlmagic - UML 2.5.1 diagrams with TikZ
 
 LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
-defined once, in a shared core, and every diagram type reuses it. Version 0.10.0 has the
+defined once, in a shared core, and every diagram type reuses it. Version 0.11.0 has the
 class diagram (with the examples of the OMG specification and the Jacobson stereotypes
 boundary, control and entity) and the use case diagram (actors, use cases, subject,
 include and extend, with the OMG examples), colour for every element and stereotypes defined
-by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), the package diagram (nesting, imports, merges, models and profiles) and the state machine diagram (states, regions, pseudostates, transitions, graphical transition symbols, protocol state machines) and the activity diagram (actions, control and object nodes, pins, flows, swimlanes, regions, exception handlers, pins), and the component and composite structure diagram (components, ports, provided and required interfaces, parts, connectors, collaborations), and the deployment diagram (nodes, devices, execution environments, artifacts, deployment specifications, communication paths), and the communication diagram (lifelines, connectors, numbered messages), the timing diagram and the interaction overview diagram; every new diagram type is a new
-minor version, and the complete UML is 1.0.0. Next: the remaining notations (object diagram, profiles) and the review for 1.0.0.
+by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), the package diagram (nesting, imports, merges, models and profiles) and the state machine diagram (states, regions, pseudostates, transitions, graphical transition symbols, protocol state machines) and the activity diagram (actions, control and object nodes, pins, flows, swimlanes, regions, exception handlers, pins), and the component and composite structure diagram (components, ports, provided and required interfaces, parts, connectors, collaborations), and the deployment diagram (nodes, devices, execution environments, artifacts, deployment specifications, communication paths), and the communication diagram (lifelines, connectors, numbered messages), the timing diagram, the interaction overview diagram and the object diagram; every new diagram type is a new
+minor version, and the complete UML is 1.0.0. Next: the profile diagram and the review for 1.0.0.
 
 Web site: https://xexeo.github.io/uml-magic/
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.0 - 2026-12-18
+- Object diagram (OMG clauses 9.8 and 11.4): `Instance`, `InstanceValue` (value specification below the name), `Link`, `SlotLink` (a slot drawn as a link), `InstanceFit` (an instance with nested roles).
+- Quick reference redesigned: one coloured box for each diagram, in three columns.
+- Three new examples.
+
 ## 0.10.0 - 2026-12-18
 - Timing diagram (OMG clause 17.11), in the new environment `umltiming`: `TLifeline`, `Timing` (step lines), `TValue` (compact lifeline), `TEvent`, `TMessage`, `TDuration`, `TTicks`; keys `unit` and `frame`.
 - Interaction overview diagram (clause 17.10): `InteractionUse` and `InlineInteraction` in `umldiagram`, with the control nodes and flows of the activity diagram.

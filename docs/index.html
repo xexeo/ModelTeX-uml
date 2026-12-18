@@ -36,7 +36,7 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 </header>
 <main>
 <h2>What it is</h2>
-<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>0.10.0</b> covers class, use case, sequence, package, state machine, activity, component, composite structure, deployment, communication, timing and interaction overview diagrams, with the examples of the OMG specification, plus the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
+<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>0.11.0</b> covers class, use case, sequence, package, state machine, activity, component, composite structure, deployment, communication, timing, interaction overview and object diagrams, with the examples of the OMG specification, plus the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
 
 <h2>A short syntax, a safe one</h2>
 <p>Nodes chain automatically with an implicit cursor, relations are written as chains, and raw TikZ still works inside. The short commands exist only inside the <code>umldiagram</code> environment, so they never clash with beamer, amsmath or todonotes.</p>
@@ -159,6 +159,16 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 <div class="fig"><img src="ex-tm-compact.png" alt="Compact lifeline"></div>
 <div class="fig"><img src="ex-tm-overview.png" alt="Interaction overview"></div>
 <div class="fig"><img src="ex-tm-parallel.png" alt="Parallel interactions"></div>
+<h2>Objects</h2>
+<p>Instances with slots and values, links, slots drawn as links, and instances with nested roles (OMG clauses 9.8 and 11.4).</p>
+<pre><code>\begin{umldiagram}[colors,straight]
+  \Instance[at={(0,0)}]{don}{Don : Person}{}
+  \Instance[at={(8,0)}]{josh}{Josh : Person}{}
+  \Link[role 1=father,role 2=son]{don -- josh}
+\end{umldiagram}</code></pre>
+<div class="fig"><img src="ex-obj-values.png" alt="Instances with values and slots"></div>
+<div class="fig"><img src="ex-obj-links.png" alt="Links"></div>
+<div class="fig"><img src="ex-obj-struct.png" alt="Nested roles"></div>
 <h2>Jacobson stereotypes</h2>
 <pre><code>\begin{umldiagram}[LR,gap=2.4cm]
   \Actor{u}{User}  \Boundary{b}{LoginForm}

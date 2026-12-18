@@ -1042,6 +1042,12 @@
   \DeclareDocumentCommand\Message{O{} m m m}{\umlcommsg[##1]{##2}{##3}{##4}}%
   \DeclareDocumentCommand\InteractionUse{O{} m m}{\umlmagic@dsl@emit\umlintnode{##1}{##2}{{ref}{##3}}}%
   \DeclareDocumentCommand\InlineInteraction{O{} m m m}{\umlmagic@dsl@emit\umlintnode{##1}{##2}{{sd ##3}{##4}}}%
+  \DeclareDocumentCommand\Instance{O{} m m}{\umlmagic@dsl@one\umlinstance{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\InstanceValue{O{} m m}{\umlmagic@dsl@one\umlinstvalue{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\InstanceFit{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlstructure{uml fillkind=instance,uml heading={\ },##1}{##2}{{\umlmagic@fmtinstance{##3}}{##4}}}%
+  \DeclareDocumentCommand\Link{O{} m}{\umlmagic@dsl@chain{assoc}{##1}{##2}}%
+  \DeclareDocumentCommand\SlotLink{O{} m}{\umlmagic@dsl@chain{dassoc}{##1}{##2}}%
   \DeclareDocumentCommand\Component{O{} m m}{\umlmagic@dsl@emit\umlcomponent{##1}{##2}{{##3}}}%
   \DeclareDocumentCommand\Part{O{} m m}{\umlmagic@dsl@one\umlpart{##1}{##2}{##3}}%
   \DeclareDocumentCommand\Port{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlport{##1}{##2}}%
@@ -1797,6 +1803,14 @@
   \umlmagic@tmp
   \edef\umlmagic@tmp{\noexpand\node[uml label,inner sep=0.6mm,rotate=\umlmagic@cma] at
     ($(umlmagic@cM)!\umlmagic@cml!\umlmagic@cmang:(#3)$) {\unexpanded{#4}};}%
+  \umlmagic@tmp
+  \endgroup}
+\NewDocumentCommand\umlinstvalue{O{} m m}{%
+  \begingroup\def\umlmagic@obfk{instance}\umlmagic@obscan{#1}{#2}%
+  \edef\umlmagic@tmp{\noexpand\node[uml box,fill=umlfill-ob,align=center,inner xsep=3mm,inner ysep=1.6mm,
+    minimum width=22mm,name={\umlmagic@obid},\unexpanded{#1}]{\noexpand\umlmagic@font
+    \noexpand\begin{tabular}{@{}c@{}}\noexpand\umlmagic@fmtinstance{\unexpanded{#2}}\noexpand\\
+    \unexpanded{#3}\noexpand\end{tabular}};}%
   \umlmagic@tmp
   \endgroup}
 \umlsetkeyword{create}{create}

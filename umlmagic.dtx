@@ -96,6 +96,9 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
           \file{umlmagic-ex-tm-compact.tex}{\from{umlmagic.dtx}{ex-tm-compact}}
           \file{umlmagic-ex-tm-overview.tex}{\from{umlmagic.dtx}{ex-tm-overview}}
           \file{umlmagic-ex-tm-parallel.tex}{\from{umlmagic.dtx}{ex-tm-parallel}}
+          \file{umlmagic-ex-obj-values.tex}{\from{umlmagic.dtx}{ex-obj-values}}
+          \file{umlmagic-ex-obj-links.tex}{\from{umlmagic.dtx}{ex-obj-links}}
+          \file{umlmagic-ex-obj-struct.tex}{\from{umlmagic.dtx}{ex-obj-struct}}
           \file{umlmagic-ex-composite.tex}{\from{umlmagic.dtx}{ex-composite}}
           \file{umlmagic-ex-assocclass.tex}{\from{umlmagic.dtx}{ex-assocclass}}
           \file{umlmagic-ex-qualified.tex}{\from{umlmagic.dtx}{ex-qualified}}
@@ -121,7 +124,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \usepackage[hidelinks]{hyperref}
 \AtBeginDocument{\hypersetup{hidelinks}}
 \newcommand\TikZ{Ti\emph{k}Z}
-\def\umlmagicversion{0.10.0}
+\def\umlmagicversion{0.11.0}
 \def\umlmagicdate{2026/12/18}
 \DisableCrossrefs
 \setlength{\parindent}{0pt}
@@ -187,7 +190,8 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % 7 & Component and composite structure & 0.7.0, 0.7.1 & components, ports, ball and socket, parts, collaborations\\
 % 8 & Deployment & 0.8.0 & nodes (3D box), artifacts\\
 % 9 & Communication & 0.9.0 & lifelines linked by connectors, numbered messages\\
-% 10 & Timing and interaction overview & \textbf{0.10.0} & states along a time axis, value lifelines, interaction uses in a flow\\
+% 10 & Timing and interaction overview & 0.10.0 & states along a time axis, value lifelines, interaction uses in a flow\\
+% 11 & Object & \textbf{0.11.0} & instances with slots and values, links, slots as links, nested roles\\
 % \bottomrule
 % \end{tabular}
 % \caption{Phases of the package.}
@@ -1657,6 +1661,54 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \ControlFlow{j -> e}
 \end{umldiagram}
 %</ex-tm-parallel>
+% \fi
+%
+% \section{Object diagrams (phase 11)}\label{sec:obj}
+% Object diagrams are \texttt{umldiagram}s. The colour kind is \texttt{instance}; the frame is \texttt{frame=\{obj Name\}}. The names follow the OMG model (clauses 9.8 and 11.4).
+%
+% \begin{description}
+% \item[\cs{Instance}\oarg{keys}\marg{id}\marg{name : Type}\marg{slots}] an instance specification: the name is underlined, and the slots, one per line, are written as \texttt{name = value}, with the type if wanted. The name of an anonymous instance is just a colon, and several classifiers are separated by commas. \cs{InstanceSpecification} is the long name of the same command.
+% \item[\cs{InstanceValue}\oarg{keys}\marg{id}\marg{name : Type}\marg{value}] an instance whose value specification is written below the name, with no compartment of slots.
+% \item[\cs{Link}\oarg{keys}\marg{A -- B}] a link between two instances, drawn as an association; the names of the ends are \texttt{role 1} and \texttt{role 2}, and the name of the link, if shown, is written \texttt{\textbackslash underline\{name\}}. \cs{SlotLink}\marg{A -> \textbar slot\textbar\ B} draws a slot whose value is an instance as a link, with the name of the slot at the target.
+% \item[\cs{InstanceFit}\oarg{keys}\marg{id}\marg{name : Type}\marg{members}] an instance of a structured classifier, drawn around the nested instances of its roles, which are written \texttt{name / role : Type} or \texttt{/ role : Type}.
+% \end{description}
+%
+% \umlexample{obj-values}{An instance with a value specification, with slots, and an instance value written as a slot (OMG, figures 9.28, 9.29 and 9.31)}
+% \iffalse
+%<*ex-obj-values>
+\begin{umldiagram}[colors,straight]
+  \InstanceValue[at={(0,0)}]{st}{streetName : String}{``S. Crown Street''}
+  \Instance[at={(6.5,0)},minimum width=44mm]{ad}{myAddress : Address}{streetName = ``S. Crown Street''\\ streetNumber : Integer = 381}
+  \Instance[at={(14,0)},minimum width=30mm]{win}{:Window}{size = medium}
+  \Instance[at={(19.5,0)}]{med}{medium : Area}{}
+\end{umldiagram}
+%</ex-obj-values>
+% \fi
+% \umlexample{obj-links}{A link between two instances, and a slot drawn as a link (OMG, figures 9.30 and 9.32)}
+% \iffalse
+%<*ex-obj-links>
+\begin{umldiagram}[colors,straight]
+  \Instance[at={(0,0)}]{don}{Don : Person}{}
+  \Instance[at={(8,0)}]{josh}{Josh : Person}{}
+  \Link[role 1=father,role 2=son]{don -- josh}
+  \Instance[at={(0,-3)}]{w}{:Window}{}
+  \Instance[at={(8,-3)}]{m}{medium : Area}{}
+  \SlotLink{w -> |size| m}
+\end{umldiagram}
+%</ex-obj-links>
+% \fi
+% \umlexample{obj-struct}{An instance of a structured classifier, with nested instances for its roles and the links between them (OMG, clause 11.4.5)}
+% \iffalse
+%<*ex-obj-struct>
+\begin{umldiagram}[colors,straight,frame={obj myCar}]
+  \Instance[at={(0,0)}]{rl}{/rear : Wheel}{pressure = 2.2}
+  \Instance[at={(6.6,0)}]{eng}{/e : Engine}{power = 90}
+  \Instance[at={(3.3,-3)}]{ax}{a : Axle}{}
+  \Link{rl -- |axle| ax}
+  \Link{eng -- |shaft| ax}
+  \InstanceFit{car}{myCar : Car}{rl,eng,ax}
+\end{umldiagram}
+%</ex-obj-struct>
 % \fi
 %
 % \section{Models from other tools}\label{sec:xmi}
@@ -3212,6 +3264,12 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \DeclareDocumentCommand\Message{O{} m m m}{\umlcommsg[##1]{##2}{##3}{##4}}%
   \DeclareDocumentCommand\InteractionUse{O{} m m}{\umlmagic@dsl@emit\umlintnode{##1}{##2}{{ref}{##3}}}%
   \DeclareDocumentCommand\InlineInteraction{O{} m m m}{\umlmagic@dsl@emit\umlintnode{##1}{##2}{{sd ##3}{##4}}}%
+  \DeclareDocumentCommand\Instance{O{} m m}{\umlmagic@dsl@one\umlinstance{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\InstanceValue{O{} m m}{\umlmagic@dsl@one\umlinstvalue{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\InstanceFit{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlstructure{uml fillkind=instance,uml heading={\ },##1}{##2}{{\umlmagic@fmtinstance{##3}}{##4}}}%
+  \DeclareDocumentCommand\Link{O{} m}{\umlmagic@dsl@chain{assoc}{##1}{##2}}%
+  \DeclareDocumentCommand\SlotLink{O{} m}{\umlmagic@dsl@chain{dassoc}{##1}{##2}}%
   \DeclareDocumentCommand\Component{O{} m m}{\umlmagic@dsl@emit\umlcomponent{##1}{##2}{{##3}}}%
   \DeclareDocumentCommand\Part{O{} m m}{\umlmagic@dsl@one\umlpart{##1}{##2}{##3}}%
   \DeclareDocumentCommand\Port{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlport{##1}{##2}}%
@@ -4067,6 +4125,25 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \umlmagic@tmp
   \edef\umlmagic@tmp{\noexpand\node[uml label,inner sep=0.6mm,rotate=\umlmagic@cma] at
     ($(umlmagic@cM)!\umlmagic@cml!\umlmagic@cmang:(#3)$) {\unexpanded{#4}};}%
+  \umlmagic@tmp
+  \endgroup}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% \subsection{Object diagrams}\label{sec:impl-obj}
+%
+% The instance specification of the class diagram (\cs{umlinstance}, with the underlined name and the compartment of slots) is the node of the object diagram. Two forms are added: the instance with a \emph{value specification}, in which the value is written below the name with no compartment (figure 9.28), and the instance with \emph{nested roles}, drawn like the structure box of the component diagram with an underlined name and no heading (clause 11.4.5). Links are associations between instances, and a slot whose value is an instance can be drawn as a link with the name of the slot at the target.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\NewDocumentCommand\umlinstvalue{O{} m m}{%
+  \begingroup\def\umlmagic@obfk{instance}\umlmagic@obscan{#1}{#2}%
+  \edef\umlmagic@tmp{\noexpand\node[uml box,fill=umlfill-ob,align=center,inner xsep=3mm,inner ysep=1.6mm,
+    minimum width=22mm,name={\umlmagic@obid},\unexpanded{#1}]{\noexpand\umlmagic@font
+    \noexpand\begin{tabular}{@{}c@{}}\noexpand\umlmagic@fmtinstance{\unexpanded{#2}}\noexpand\\
+    \unexpanded{#3}\noexpand\end{tabular}};}%
   \umlmagic@tmp
   \endgroup}
 %    \end{umlcode}
@@ -7090,12 +7167,12 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 # umlmagic - UML 2.5.1 diagrams with TikZ
 
 LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
-defined once, in a shared core, and every diagram type reuses it. Version 0.10.0 has the
+defined once, in a shared core, and every diagram type reuses it. Version 0.11.0 has the
 class diagram (with the examples of the OMG specification and the Jacobson stereotypes
 boundary, control and entity) and the use case diagram (actors, use cases, subject,
 include and extend, with the OMG examples), colour for every element and stereotypes defined
-by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), the package diagram (nesting, imports, merges, models and profiles) and the state machine diagram (states, regions, pseudostates, transitions, graphical transition symbols, protocol state machines) and the activity diagram (actions, control and object nodes, pins, flows, swimlanes, regions, exception handlers, pins), and the component and composite structure diagram (components, ports, provided and required interfaces, parts, connectors, collaborations), and the deployment diagram (nodes, devices, execution environments, artifacts, deployment specifications, communication paths), and the communication diagram (lifelines, connectors, numbered messages), the timing diagram and the interaction overview diagram; every new diagram type is a new
-minor version, and the complete UML is 1.0.0. Next: the remaining notations (object diagram, profiles) and the review for 1.0.0.
+by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), the package diagram (nesting, imports, merges, models and profiles) and the state machine diagram (states, regions, pseudostates, transitions, graphical transition symbols, protocol state machines) and the activity diagram (actions, control and object nodes, pins, flows, swimlanes, regions, exception handlers, pins), and the component and composite structure diagram (components, ports, provided and required interfaces, parts, connectors, collaborations), and the deployment diagram (nodes, devices, execution environments, artifacts, deployment specifications, communication paths), and the communication diagram (lifelines, connectors, numbered messages), the timing diagram, the interaction overview diagram and the object diagram; every new diagram type is a new
+minor version, and the complete UML is 1.0.0. Next: the profile diagram and the review for 1.0.0.
 
 Web site: https://xexeo.github.io/uml-magic/
 
@@ -7219,38 +7296,63 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 \setlength{\parindent}{0pt}
 \newcommand\lnsym[1]{\tikz[baseline=-0.6ex,uml diagram]\draw[#1] (0,0) -- (1.9,0);}
 \newcommand\cs[1]{\texttt{\textbackslash#1}}
+\usepackage{tikz}
+\definecolor{qr-class}{HTML}{2F6DB5}\definecolor{qr-instance}{HTML}{7A52A8}
+\definecolor{qr-package}{HTML}{B5701F}\definecolor{qr-state}{HTML}{C4502A}
+\definecolor{qr-activity}{HTML}{1F8A6A}\definecolor{qr-component}{HTML}{6A4FC0}
+\definecolor{qr-node}{HTML}{4E8A25}\definecolor{qr-artifact}{HTML}{A8801A}
+\definecolor{qr-usecase}{HTML}{1F8AA8}
+\newsavebox\qrbox
+\newenvironment{qbox}[2]
+  {\def\qrc{qr-#1}\def\qrt{#2}\begin{lrbox}{\qrbox}\begin{minipage}{\dimexpr\columnwidth-9pt\relax}\raggedright\sloppy\vspace*{2.2mm}}
+  {\end{minipage}\end{lrbox}%
+   \par\noindent\begin{tikzpicture}\node[draw=\qrc,fill=\qrc!9,rounded corners=2.5pt,inner xsep=4pt,inner ysep=3pt,anchor=north west](b)at(0,0){\usebox\qrbox};
+   \node[fill=\qrc,text=white,font=\bfseries\scriptsize,rounded corners=1.5pt,anchor=west,inner xsep=3pt,inner ysep=1.5pt]at([xshift=5pt]b.north west){\qrt};\end{tikzpicture}\par\vspace{1.2mm}}
 \begin{document}
-{\Large\textbf{umlmagic} \hfill quick reference \quad (class, use case, sequence, package, state, activity, component, deployment, communication, timing, overview)}\par\medskip
-\begin{multicols}{2}\fontsize{6.4}{7.6}\selectfont\raggedright\sloppy
-\textbf{Classifiers} \texttt{[keys]\{name\}\{attributes\}\{operations\}}\par
+\noindent\begin{tikzpicture}\node[fill=qr-class,text=white,rounded corners=3pt,inner xsep=8pt,inner ysep=4pt,anchor=west,text width=\dimexpr\linewidth-16pt\relax]{{\Large\bfseries umlmagic}\hfill{\large quick reference \quad UML 2.5.1 diagrams for \TeX}};\end{tikzpicture}\par\medskip
+\begin{multicols}{3}\fontsize{8.3}{10}\selectfont\raggedright\sloppy
+\begin{qbox}{class}{Classifiers}
+\texttt{[keys]\{name\}\{attributes\}\{operations\}}\par
 \cs{umlclass} \cs{umlabstractclass} \cs{umlactiveclass} \cs{umlinterface} \cs{umldatatype}
 \cs{umlenumeration} \cs{umlinstance} \cs{umlstereoclass} \cs{umlpackage} \cs{umlnote}
-\cs{umlprimitive} \cs{umlassocdiamond} \cs{umlqualifier}\par\smallskip
-\textbf{Relations} \texttt{[style]\{from\}\{to\}\ldots}\par
+\cs{umlprimitive} \cs{umlassocdiamond} \cs{umlqualifier}
+\end{qbox}
+\begin{qbox}{class}{Relations}
+\texttt{[style]\{from\}\{to\}\ldots}\par
 \cs{umlassoc}\texttt{\{from\}\{to\}\{role\}\{mult\}\{role\}\{mult\}\{name\}}\par
 \cs{umldep}\texttt{\{from\}\{to\}\{stereotype\}}\par
 \cs{umlgenset}\texttt{\{parent\}\{children\}\{constraint\}}\par
-\cs{umlgen} \cs{umlreal} \cs{umlrel} \cs{umlassocclass}\par\smallskip
-\textbf{Features}\par\cs{umlpub} \cs{umlpri} \cs{umlpro} \cs{umlpkg} \cs{umlstatic} \cs{umlabs} \cs{umlhead}\par\smallskip
-\textbf{Keys} \texttt{at, name, template, active, hide attributes, hide operations, show empty, route, mid, uml vertical, uml start shift, uml end shift, merge tip}\par\smallskip
-\textbf{Settings} \cs{umlset}\texttt{\{colors, font, label font, line width\}}\par\smallskip
-\textbf{Models} \cs{includeuml}\texttt{[diagram, width, max width, scale]\{model.xmi\}}\par
+\cs{umlgen} \cs{umlreal} \cs{umlrel} \cs{umlassocclass}
+\end{qbox}
+\begin{qbox}{class}{Features, keys, settings}
+\textbf{Features} \par\cs{umlpub} \cs{umlpri} \cs{umlpro} \cs{umlpkg} \cs{umlstatic} \cs{umlabs} \cs{umlhead}\par
+\textbf{Keys} \texttt{at, name, template, active, hide attributes, hide operations, show empty, route, mid, uml vertical, uml start shift, uml end shift, merge tip}\par
+\textbf{Settings} \cs{umlset}\texttt{\{colors, font, label font, line width\}}
+\end{qbox}
+\begin{qbox}{instance}{Models}
+\cs{includeuml}\texttt{[diagram, width, max width, scale]\{model.xmi\}}\par
 \texttt{texlua umlmagic.lua model.xmi -{}-cache}\par
-\texttt{python uml2tikz.py3 model.xmi -o out.tex}\par\smallskip
-\textbf{Package diagram} (in \texttt{umldiagram})\par
+\texttt{python uml2tikz.py3 model.xmi -o out.tex}
+\end{qbox}
+\begin{qbox}{package}{Package diagram}
+(in \texttt{umldiagram})\par
 \cs{Package}\texttt{\{id\}\{name\}} \cs{PackageFit}\texttt{\{id\}\{name\}\{members\}}
 \cs{Ownership}\texttt{\{package\}\{members\}} \cs{Model} \cs{Profile}\par
 \cs{PackageImport} \cs{PackageAccess} \cs{ElementImport} \cs{ElementAccess}
-\cs{PackageMerge} \cs{ProfileApplication}\texttt{\{A -> B\}}\par\smallskip
-\textbf{State machine} (in \texttt{umldiagram})\par
+\cs{PackageMerge} \cs{ProfileApplication}\texttt{\{A -> B\}}
+\end{qbox}
+\begin{qbox}{state}{State machine}
+(in \texttt{umldiagram})\par
 \cs{State}\texttt{\{id\}\{name\}\{internal\}} \cs{SubmachineState}\texttt{\{id\}\{name\}\{machine\}} \cs{StateList}
 \cs{CompositeState}\texttt{\{id\}\{name\}\{a,b\textbar c,d\}} (\texttt{uml internal}, \texttt{uml region names}, \texttt{uml tab}, \texttt{uml stacked})\par
 \cs{Initial} \cs{FinalState} \cs{Junction} \cs{Merge} \cs{Choice} \cs{ShallowHistory} \cs{DeepHistory}
 \cs{Terminate} \cs{Fork} \cs{Join} \cs{EntryPoint} \cs{ExitPoint}\texttt{\{id\}\{label\}}\par
 \cs{SignalReceipt} \cs{SignalSend} \cs{Action} \cs{StateMachine}\par
 \cs{Transition}\texttt{\{A -> \textbar trigger [guard] / effect\textbar\ B\}} (\texttt{loop=below}, \texttt{offset=})\par
-\texttt{frame=\{stm Name\}} (any \texttt{umldiagram})\par\smallskip
-\textbf{Activity} (in \texttt{umldiagram})\par
+\texttt{frame=\{stm Name\}} (any \texttt{umldiagram})
+\end{qbox}
+\begin{qbox}{activity}{Activity}
+(in \texttt{umldiagram})\par
 \cs{ActionNode} \cs{CallBehaviorAction} \cs{SendSignalAction} \cs{AcceptEventAction} \cs{AcceptTimeEvent}
 \cs{InitialNode} \cs{ActivityFinalNode} \cs{FlowFinalNode} \cs{DecisionNode} \cs{MergeNode} \cs{ForkNode} \cs{JoinNode}\par
 \cs{ObjectNode} \cs{CentralBuffer} \cs{DataStore} \cs{SignalObjectNode} \cs{ParameterNode}
@@ -7259,31 +7361,48 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 (\texttt{uml pin arrow}, \texttt{uml stream}, \texttt{uml exception}) \cs{LocalPrecondition} \cs{LocalPostcondition}\par
 \cs{ControlFlow} \cs{ObjectFlow} \cs{InterruptingEdge} \cs{ExceptionHandler}\texttt{\{A -> \textbar guard\textbar\ B\}}\par
 \cs{InterruptibleRegion} \cs{StructuredNode} \cs{LoopNode} \cs{ConditionalNode} \cs{ExpansionRegion}
-\cs{ActivityBorder} \cs{Swimlanes}\texttt{\{id\}\{names\}\{a,b\textbar c\}} \cs{Activity}\par\smallskip
-\textbf{Component, structure} (in \texttt{umldiagram})\par
+\cs{ActivityBorder} \cs{Swimlanes}\texttt{\{id\}\{names\}\{a,b\textbar c\}} \cs{Activity}
+\end{qbox}
+\begin{qbox}{component}{Component, structure}
+(in \texttt{umldiagram})\par
 \cs{Component}\texttt{\{id\}\{name\}} (\texttt{uml provided}, \texttt{uml required}, \texttt{uml realizations}, \texttt{uml artifacts})
 \cs{Port}\texttt{\{id\}\{label\}} \cs{Part}\texttt{\{id\}\{n : T\}\{values\}} (\texttt{uml mult}, \texttt{dashed})\par
 \cs{ProvidedInterface} \cs{RequiredInterface}\texttt{\{id\}\{name\}} (\texttt{at}, \texttt{uml dir}, \texttt{uml pos})
 \cs{AssemblyConnector}\texttt{\{a.east\}\{b.west\}\{label\}}\par
 \cs{ComponentFit} \cs{ClassFit}\texttt{\{id\}\{name\}\{members\}} \cs{PartConnector} \cs{RoleBinding}
-\cs{Collaboration} \cs{CollaborationUse} \cs{CollaborationFit}\par\smallskip
-\textbf{Deployment} (in \texttt{umldiagram})\par
+\cs{Collaboration} \cs{CollaborationUse} \cs{CollaborationFit}
+\end{qbox}
+\begin{qbox}{node}{Deployment}
+(in \texttt{umldiagram})\par
 \cs{Node} \cs{Device} \cs{ExecutionEnvironment}\texttt{\{id\}\{:name\}[list]} \cs{NodeFit}\texttt{\{id\}\{name\}\{members\}}\par
 \cs{Artifact} \cs{DeploymentSpecification}\texttt{\{id\}\{name\}[list]}
-\cs{Deploy} \cs{Manifestation} \cs{CommunicationPath}\par\smallskip
-\textbf{Communication} (in \texttt{umldiagram})\par
+\cs{Deploy} \cs{Manifestation} \cs{CommunicationPath}
+\end{qbox}
+\begin{qbox}{instance}{Communication}
+(in \texttt{umldiagram})\par
 \cs{Lifeline}\texttt{\{id\}\{n : T\}} \cs{PartConnector}\texttt{\{a -- b\}}
-\cs{Message}\texttt{\{a\}\{b\}\{1.1: m()\}} (\texttt{uml side}, \texttt{uml slot}, \texttt{uml pos}, \texttt{uml async}, \texttt{uml reply})\par\smallskip
-\textbf{Timing} (\texttt{umltiming}, \texttt{unit}, \texttt{frame})\par
+\cs{Message}\texttt{\{a\}\{b\}\{1.1: m()\}} (\texttt{uml side}, \texttt{uml slot}, \texttt{uml pos}, \texttt{uml async}, \texttt{uml reply})
+\end{qbox}
+\begin{qbox}{artifact}{Timing}
+(\texttt{umltiming}, \texttt{unit}, \texttt{frame})\par
 \cs{TLifeline}\texttt{\{id\}\{name\}\{s1,s2\}} \cs{Timing}\texttt{\{id\}\{0/s1, 3/s2, 9\}} \cs{TValue}\texttt{\{id\}\{name\}\{list\}}
-\cs{TEvent}\texttt{\{id\}\{t\}\{s\}\{label\}} \cs{TMessage} \cs{TDuration}\texttt{\{t\}\{t\}\{label\}} \cs{TTicks}\par
-\textbf{Interaction overview} (in \texttt{umldiagram}) \cs{InteractionUse}\texttt{\{id\}\{text\}} \cs{InlineInteraction}\texttt{\{id\}\{name\}\{text\}}\par\smallskip
-\textbf{Sequence diagram} (\texttt{umlsequence})\par
+\cs{TEvent}\texttt{\{id\}\{t\}\{s\}\{label\}} \cs{TMessage} \cs{TDuration}\texttt{\{t\}\{t\}\{label\}} \cs{TTicks}
+\end{qbox}
+\begin{qbox}{activity}{Interaction overview}
+(in \texttt{umldiagram}) \cs{InteractionUse}\texttt{\{id\}\{text\}} \cs{InlineInteraction}\texttt{\{id\}\{name\}\{text\}}
+\end{qbox}
+\begin{qbox}{instance}{Object diagram}
+(in \texttt{umldiagram})
+\cs{Instance}\texttt{\{id\}\{name : T\}\{slots\}} \cs{InstanceValue}\texttt{\{id\}\{name : T\}\{value\}}
+\cs{Link}\texttt{\{a -- b\}} \cs{SlotLink}\texttt{\{a -> \textbar slot\textbar\ b\}} \cs{InstanceFit}\texttt{\{id\}\{name\}\{members\}}
+\end{qbox}
+\begin{qbox}{usecase}{Sequence diagram}
+(\texttt{umlsequence})\par
 \cs{Lifeline} \cs{Message}\texttt{\{a -> b\}\{text\}} (\texttt{->}, \texttt{->>}, \texttt{-{}-{}>})
 \cs{CombinedFragment} \cs{InteractionOperand} \cs{EndCombinedFragment}
-\cs{InteractionUse} \cs{StateInvariant} \cs{Comment}\par
-\columnbreak
-\textbf{Symbols}\par\smallskip
+\cs{InteractionUse} \cs{StateInvariant} \cs{Comment}
+\end{qbox}
+\begin{qbox}{class}{Symbols of relations}
 \begin{tabular}{@{}ll@{}}
 \lnsym{uml generalization} & generalization (triangle at the general)\\
 \lnsym{uml realization} & realization\\
@@ -7296,6 +7415,7 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 \lnsym{uml owned end} & end owned by the classifier\\
 \lnsym{uml link} & note, constraint, association class\\
 \end{tabular}
+\end{qbox}
 \end{multicols}
 \vfill
 {\scriptsize Declaration of AI use: written by Claude Sonnet 5.5 (claude-sonnet-5-5), through Claude Code, on 2026-12-18;
