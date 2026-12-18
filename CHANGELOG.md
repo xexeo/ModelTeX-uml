@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.1 - 2026-12-18
+- Fix: the tab of `InteractionUse` and `InlineInteraction` was painted white over the fill of the node; the cut corner now shows the fill.
+- New: the key `uml name below` of `UseCase`, the alternative notation of the specification (an ellipse of fixed size with the name below); example added.
+
 ## 0.12.0 - 2026-12-18
 - Profile diagram (OMG clause 12.3): `Metaclass`, `Stereotype`, `Extension` (filled triangle, `{required}`), `ProfileFit`, `MetaclassReference` and `MetamodelReference` («reference»), `StereotypedClass` (applied stereotype with tagged values) and `StereotypeIcon`.
 - Three new examples.

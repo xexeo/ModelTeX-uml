@@ -438,8 +438,17 @@
 }
 \NewDocumentCommand\umlactor{O{} m m}{%
   \node[uml actor,name={#2},#1]{\rule{0pt}{14.5mm}\\ #3};}
+\tikzset{uml name below/.code={}}
 \NewDocumentCommand\umlusecase{O{} m m}{%
-  \node[uml usecase,name={#2},#1]{\umlmagic@font #3\umlmagic@usecaseext};}
+  \begingroup\let\umlmagic@ucbelow\relax
+  \pgfkeys{/umlmagic/uc/.cd,uml name below/.code={\def\umlmagic@ucbelow{1}},.unknown/.code={},#1}%
+  \ifx\umlmagic@ucbelow\relax
+    \node[uml usecase,name={#2},#1]{\umlmagic@font #3\umlmagic@usecaseext};
+  \else
+    \node[uml usecase,minimum width=26mm,minimum height=12mm,name={#2},#1]{};
+    \node[anchor=north,inner sep=1.2mm,align=center] at ([yshift=0.4mm]#2.south){\umlmagic@font #3};
+  \fi
+  \endgroup}
 \NewDocumentCommand\umlsubject{O{} m m m}{%
   \def\umlmagic@fitlist{}%
   \@for\umlmagic@fk:=#4\do{\edef\umlmagic@fitlist{\umlmagic@fitlist(\umlmagic@fk)}}%
@@ -2303,9 +2312,10 @@
     align=center,inner xsep=4mm,inner ysep=4mm,name={\umlmagic@obid},\unexpanded{#1}]%
     {\noexpand\umlmagic@font\noexpand\raisebox{-1.5mm}{\unexpanded{#3}}};}%
   \umlmagic@tmp
-  \node[uml box,anchor=north west,inner xsep=2mm,inner ysep=1mm,fill=white,name=umlmagic@itab]
+  \node[anchor=north west,inner xsep=2mm,inner ysep=1mm,fill=white,name=umlmagic@itab]
     at (\umlmagic@obid.north west){\umlmagic@font\bfseries #2};
-  \path[fill=white,draw=white,line width=0.9pt] (umlmagic@itab.south east) -- ++(-2.2mm,0)
-    -- ++(2.2mm,2.2mm) -- cycle;
-  \draw[uml line] ([xshift=-2.2mm]umlmagic@itab.south east) -- ([yshift=2.2mm]umlmagic@itab.south east);
+  \path[fill=umlfill-ob] (umlmagic@itab.south east) -- ++(-2.2mm,0) -- ++(2.2mm,2.2mm) -- cycle;
+  \draw[uml line] (umlmagic@itab.north west) -- (umlmagic@itab.north east)
+    -- ([yshift=2.2mm]umlmagic@itab.south east) -- ([xshift=-2.2mm]umlmagic@itab.south east)
+    -- (umlmagic@itab.south west);
   \endgroup}

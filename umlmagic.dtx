@@ -102,6 +102,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
           \file{umlmagic-ex-prof-extension.tex}{\from{umlmagic.dtx}{ex-prof-extension}}
           \file{umlmagic-ex-prof-ejb.tex}{\from{umlmagic.dtx}{ex-prof-ejb}}
           \file{umlmagic-ex-prof-apply.tex}{\from{umlmagic.dtx}{ex-prof-apply}}
+          \file{umlmagic-ex-uc-below.tex}{\from{umlmagic.dtx}{ex-uc-below}}
           \file{umlmagic-ex-composite.tex}{\from{umlmagic.dtx}{ex-composite}}
           \file{umlmagic-ex-assocclass.tex}{\from{umlmagic.dtx}{ex-assocclass}}
           \file{umlmagic-ex-qualified.tex}{\from{umlmagic.dtx}{ex-qualified}}
@@ -128,7 +129,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \usepackage[hidelinks]{hyperref}
 \AtBeginDocument{\hypersetup{hidelinks}}
 \newcommand\TikZ{Ti\emph{k}Z}
-\def\umlmagicversion{0.12.0}
+\def\umlmagicversion{0.12.1}
 \def\umlmagicdate{2026/12/18}
 \DisableCrossrefs
 \setlength{\parindent}{0pt}
@@ -196,7 +197,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % 9 & Communication & 0.9.0 & lifelines linked by connectors, numbered messages\\
 % 10 & Timing and interaction overview & 0.10.0 & states along a time axis, value lifelines, interaction uses in a flow\\
 % 11 & Object & 0.11.0, 0.11.1 & instances with slots and values, links, slots as links, nested roles\\
-% 12 & Profile & \textbf{0.12.0} & metaclasses, stereotypes, extensions, profile application, icons\\
+% 12 & Profile & 0.12.0 & metaclasses, stereotypes, extensions, profile application, icons\\
 % \bottomrule
 % \end{tabular}
 % \caption{Phases of the package.}
@@ -690,7 +691,19 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 %</ex-constraints>
 % \fi
 % \subsection{Use case diagrams}
-% Use cases, actors, the system boundary (the subject), \texttt{include} and \texttt{extend}, in the notations of chapter 18 of the specification. The key \texttt{frame=}\meta{heading} of \texttt{umldiagram} draws the frame of any diagram with its heading tab (\texttt{uc ATM}, \texttt{pkg Merge}, \texttt{stm Telephone}); \texttt{umlsequence} has its own \texttt{frame=} (the \texttt{sd} frame). The key \texttt{straight} of the environment draws the lines between facing anchors instead of right-angle routes, which suits use cases. The condition and the extension point of an \texttt{extend} are given by the key \texttt{note}, which draws the comment attached to the middle of the line.
+% Use cases, actors, the system boundary (the subject), \texttt{include} and \texttt{extend}, in the notations of chapter 18 of the specification. The key \texttt{frame=}\meta{heading} of \texttt{umldiagram} draws the frame of any diagram with its heading tab (\texttt{uc ATM}, \texttt{pkg Merge}, \texttt{stm Telephone}); \texttt{umlsequence} has its own \texttt{frame=} (the \texttt{sd} frame). A use case takes the key \texttt{uml name below}, the alternative notation of the specification: the ellipse has a fixed size and the name is written below it. The key \texttt{straight} of the environment draws the lines between facing anchors instead of right-angle routes, which suits use cases. The condition and the extension point of an \texttt{extend} are given by the key \texttt{note}, which draws the comment attached to the middle of the line.
+% \umlexample{uc-below}{The alternative notation of a use case, an ellipse of fixed size with the name below (OMG, clause 18.1.4)}
+% \iffalse
+%<*ex-uc-below>
+\begin{umldiagram}[colors,straight]
+  \Actor[at={(0,0)}]{cust}{Customer}
+  \UseCase[at={(5,0)},uml name below]{pay}{Pay bill}
+  \UseCase[at={(10,0)},uml name below]{ship}{Ship order}
+  \Association{cust -- pay}
+  \Include{pay -> ship}
+\end{umldiagram}
+%</ex-uc-below>
+% \fi
 % \umlexample{uc-extend}{Extend with a condition and an extension point (OMG, figure 18.3)}
 % \iffalse
 %<*ex-uc-extend>
@@ -2689,8 +2702,17 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 }
 \NewDocumentCommand\umlactor{O{} m m}{%
   \node[uml actor,name={#2},#1]{\rule{0pt}{14.5mm}\\ #3};}
+\tikzset{uml name below/.code={}}
 \NewDocumentCommand\umlusecase{O{} m m}{%
-  \node[uml usecase,name={#2},#1]{\umlmagic@font #3\umlmagic@usecaseext};}
+  \begingroup\let\umlmagic@ucbelow\relax
+  \pgfkeys{/umlmagic/uc/.cd,uml name below/.code={\def\umlmagic@ucbelow{1}},.unknown/.code={},#1}%
+  \ifx\umlmagic@ucbelow\relax
+    \node[uml usecase,name={#2},#1]{\umlmagic@font #3\umlmagic@usecaseext};
+  \else
+    \node[uml usecase,minimum width=26mm,minimum height=12mm,name={#2},#1]{};
+    \node[anchor=north,inner sep=1.2mm,align=center] at ([yshift=0.4mm]#2.south){\umlmagic@font #3};
+  \fi
+  \endgroup}
 \NewDocumentCommand\umlsubject{O{} m m m}{%
   \def\umlmagic@fitlist{}%
   \@for\umlmagic@fk:=#4\do{\edef\umlmagic@fitlist{\umlmagic@fitlist(\umlmagic@fk)}}%
@@ -4779,11 +4801,12 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
     align=center,inner xsep=4mm,inner ysep=4mm,name={\umlmagic@obid},\unexpanded{#1}]%
     {\noexpand\umlmagic@font\noexpand\raisebox{-1.5mm}{\unexpanded{#3}}};}%
   \umlmagic@tmp
-  \node[uml box,anchor=north west,inner xsep=2mm,inner ysep=1mm,fill=white,name=umlmagic@itab]
+  \node[anchor=north west,inner xsep=2mm,inner ysep=1mm,fill=white,name=umlmagic@itab]
     at (\umlmagic@obid.north west){\umlmagic@font\bfseries #2};
-  \path[fill=white,draw=white,line width=0.9pt] (umlmagic@itab.south east) -- ++(-2.2mm,0)
-    -- ++(2.2mm,2.2mm) -- cycle;
-  \draw[uml line] ([xshift=-2.2mm]umlmagic@itab.south east) -- ([yshift=2.2mm]umlmagic@itab.south east);
+  \path[fill=umlfill-ob] (umlmagic@itab.south east) -- ++(-2.2mm,0) -- ++(2.2mm,2.2mm) -- cycle;
+  \draw[uml line] (umlmagic@itab.north west) -- (umlmagic@itab.north east)
+    -- ([yshift=2.2mm]umlmagic@itab.south east) -- ([xshift=-2.2mm]umlmagic@itab.south east)
+    -- (umlmagic@itab.south west);
   \endgroup}
 %    \end{umlcode}
 % \iffalse
@@ -7292,7 +7315,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 # umlmagic - UML 2.5.1 diagrams with TikZ
 
 LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
-defined once, in a shared core, and every diagram type reuses it. Version 0.12.0 has the
+defined once, in a shared core, and every diagram type reuses it. Version 0.12.1 has the
 class diagram (with the examples of the OMG specification and the Jacobson stereotypes
 boundary, control and entity) and the use case diagram (actors, use cases, subject,
 include and extend, with the OMG examples), colour for every element and stereotypes defined
