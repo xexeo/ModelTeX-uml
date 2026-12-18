@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 - 2026-12-18
+- Timing diagram (OMG clause 17.11), in the new environment `umltiming`: `TLifeline`, `Timing` (step lines), `TValue` (compact lifeline), `TEvent`, `TMessage`, `TDuration`, `TTicks`; keys `unit` and `frame`.
+- Interaction overview diagram (clause 17.10): `InteractionUse` and `InlineInteraction` in `umldiagram`, with the control nodes and flows of the activity diagram.
+- Fix: the right face of the cube of a node in the deployment diagram went below the front face; it now has the right perspective.
+- Four new examples.
+
 ## 0.9.0 - 2026-12-18
 - Communication diagram (OMG clause 17.9): `Lifeline` boxes, connectors with `PartConnector`, and `Message`, a small arrow beside the connector with the sequence expression as label (keys `uml side`, `uml slot`, `uml pos`, `uml async`, `uml reply`).
 - Two new examples; found and lost messages are not implemented.

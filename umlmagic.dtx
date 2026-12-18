@@ -92,6 +92,10 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
           \file{umlmagic-ex-dep-spec.tex}{\from{umlmagic.dtx}{ex-dep-spec}}
           \file{umlmagic-ex-comm-basic.tex}{\from{umlmagic.dtx}{ex-comm-basic}}
           \file{umlmagic-ex-comm-order.tex}{\from{umlmagic.dtx}{ex-comm-order}}
+          \file{umlmagic-ex-tm-user.tex}{\from{umlmagic.dtx}{ex-tm-user}}
+          \file{umlmagic-ex-tm-compact.tex}{\from{umlmagic.dtx}{ex-tm-compact}}
+          \file{umlmagic-ex-tm-overview.tex}{\from{umlmagic.dtx}{ex-tm-overview}}
+          \file{umlmagic-ex-tm-parallel.tex}{\from{umlmagic.dtx}{ex-tm-parallel}}
           \file{umlmagic-ex-composite.tex}{\from{umlmagic.dtx}{ex-composite}}
           \file{umlmagic-ex-assocclass.tex}{\from{umlmagic.dtx}{ex-assocclass}}
           \file{umlmagic-ex-qualified.tex}{\from{umlmagic.dtx}{ex-qualified}}
@@ -117,7 +121,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \usepackage[hidelinks]{hyperref}
 \AtBeginDocument{\hypersetup{hidelinks}}
 \newcommand\TikZ{Ti\emph{k}Z}
-\def\umlmagicversion{0.9.0}
+\def\umlmagicversion{0.10.0}
 \def\umlmagicdate{2026/12/18}
 \DisableCrossrefs
 \setlength{\parindent}{0pt}
@@ -182,8 +186,8 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % 6 & Activity & 0.6.0, 0.6.1 & actions, control and object nodes, flows, partitions, regions\\
 % 7 & Component and composite structure & 0.7.0, 0.7.1 & components, ports, ball and socket, parts, collaborations\\
 % 8 & Deployment & 0.8.0 & nodes (3D box), artifacts\\
-% 9 & Communication & \textbf{0.9.0} & lifelines linked by connectors, numbered messages\\
-% 10 & Timing and interaction overview & planned & time axes, overview of interactions\\
+% 9 & Communication & 0.9.0 & lifelines linked by connectors, numbered messages\\
+% 10 & Timing and interaction overview & \textbf{0.10.0} & states along a time axis, value lifelines, interaction uses in a flow\\
 % \bottomrule
 % \end{tabular}
 % \caption{Phases of the package.}
@@ -1567,6 +1571,92 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \Message[uml async]{p}{o}{1.3: paid()}
 \end{umldiagram}
 %</ex-comm-order>
+% \fi
+%
+% \section{Timing and interaction overview diagrams (phase 10)}\label{sec:tm}
+% \subsection*{Timing diagrams}
+% The timing diagram is drawn in its own environment, \texttt{umltiming}, with the keys \texttt{unit} (centimetres per unit of time, default 1), \texttt{frame=\{sd Name\}}, \texttt{fit}, \texttt{max width}, \texttt{colors}. The times are numbers; a state is a name. The commands (OMG clause 17.11):
+%
+% \begin{description}
+% \item[\cs{TLifeline}\marg{id}\marg{name}\marg{states}] a lifeline with one level for each state, the states listed from the top, as \texttt{WaitAccess,WaitCard,Idle}. The lifelines are stacked in the order of declaration.
+% \item[\cs{Timing}\marg{id}\marg{list}] the step line of the state. The list is of pairs \meta{time}/\meta{state}, ended by the end time: \texttt{0/Idle, 2/WaitCard, 9/Idle, 13}.
+% \item[\cs{TValue}\marg{id}\marg{name}\marg{list}] the compact lifeline: a band whose values are written inside and whose changes are crossings; the list is of the same form.
+% \item[\cs{TEvent}\marg{id}\marg{time}\marg{state}\marg{label}] the label of the event or stimulus that causes a change, written at the point.
+% \item[\cs{TMessage}\marg{id}\marg{time}\marg{state}\marg{id}\marg{time}\marg{state}\marg{label}] a message, an arrow from a point of one lifeline to a point of another.
+% \item[\cs{TDuration}\marg{time}\marg{time}\marg{label}] a duration constraint, the dimension above the first lifeline; \cs{TTicks}\marg{list} the ruler below the last one, with the marks \meta{time}/\meta{label}.
+% \end{description}
+% A dotted guide is drawn at each state level. Text in braces, as in \texttt{\textbackslash\{d..3*d\textbackslash\}}, is protected from the commas of the lists.
+%
+% \umlexample{tm-user}{A timing diagram with two lifelines, a message, a duration constraint and the ruler (OMG, figures 17.28 and 17.30)}
+% \iffalse
+%<*ex-tm-user>
+\begin{umltiming}[unit=0.8,frame={sd UserAccepted}]
+  \TLifeline{u}{:User}{WaitAccess,WaitCard,Idle}
+  \Timing{u}{0/Idle, 2/WaitCard, 5/WaitAccess, 9/Idle, 13}
+  \TEvent{u}{9}{Idle}{OK \{t..t+3\}}
+  \TLifeline{a}{:ACSystem}{NoCard,HasCard}
+  \Timing{a}{0/NoCard, 3/HasCard, 8/NoCard, 13}
+  \TMessage{u}{2}{WaitCard}{a}{3}{HasCard}{Code}
+  \TDuration{2}{5}{\{d..3*d\}}
+  \TTicks{0/0, 1/1, 2/2, 5/t, 9/t+3}
+\end{umltiming}
+%</ex-tm-user>
+% \fi
+% \umlexample{tm-compact}{The compact form of a lifeline, with the values in the band (OMG, figure 17.29)}
+% \iffalse
+%<*ex-tm-compact>
+\begin{umltiming}[unit=0.8,frame={sd UserAcc\_User}]
+  \TValue{u}{:User}{0/Idle, 3/WaitCard, 6/WaitAccess, 9/Idle, 12}
+  \TDuration{3}{6}{\{d..3*d\}}
+  \TTicks{0/0, 3/t, 6/t+3}
+\end{umltiming}
+%</ex-tm-compact>
+% \fi
+% \subsection*{Interaction overview diagrams}
+% The interaction overview diagram is an activity diagram (section~\ref{sec:act}) whose nodes are interactions. It is a \texttt{umldiagram}, with all the control nodes and flows of the activity diagram (\cs{InitialNode}, \cs{DecisionNode}, \cs{MergeNode}, \cs{ForkNode}, \cs{JoinNode}, \cs{ActivityFinalNode}, \cs{ControlFlow}), plus two nodes.
+%
+% \begin{description}
+% \item[\cs{InteractionUse}\oarg{keys}\marg{id}\marg{text}] an occurrence of an interaction, a rectangle with the heading \texttt{ref}; the text is the name and the arguments.
+% \item[\cs{InlineInteraction}\oarg{keys}\marg{id}\marg{name}\marg{text}] an interaction drawn in place, with the heading \texttt{sd}\ \meta{name}; the text is a summary of what it shows.
+% \end{description}
+%
+% \umlexample{tm-overview}{An interaction overview diagram: interaction uses, an inline interaction and a decision (OMG, figure 17.27)}
+% \iffalse
+%<*ex-tm-overview>
+\begin{umldiagram}[colors,straight,frame={sd AccessSystem}]
+  \InitialNode[at={(0,0)}]{i}{}
+  \InteractionUse[at={(3,0)}]{u1}{EstablishAccess(``Illegal PIN'')}
+  \InlineInteraction[at={(9.2,0)}]{c1}{CardOut}{:User \quad :ACSystem}
+  \DecisionNode[at={(14,0)}]{d}{}
+  \InteractionUse[at={(18,2.2)}]{u2}{OpenDoor}
+  \InteractionUse[at={(18,-2.2)}]{u3}{Alarm}
+  \MergeNode[at={(22,0)}]{m}{}
+  \ActivityFinalNode[at={(24,0)}]{f}{}
+  \ControlFlow{i -> u1 -> c1 -> d}
+  \ControlFlow{d -> |[valid]| u2}
+  \ControlFlow{d -> |[else]| u3}
+  \ControlFlow{u2 -> m}
+  \ControlFlow{u3 -> m}
+  \ControlFlow{m -> f}
+\end{umldiagram}
+%</ex-tm-overview>
+% \fi
+% \umlexample{tm-parallel}{Parallel interactions in an overview diagram, with a fork and a join}
+% \iffalse
+%<*ex-tm-parallel>
+\begin{umldiagram}[colors,straight]
+  \InitialNode[at={(0,0)}]{i}{}
+  \ForkNode[at={(2.4,0)},uml vertical,minimum height=30mm]{f}{}
+  \InteractionUse[at={(6.6,2.2)}]{a}{Authenticate}
+  \InteractionUse[at={(6.6,-2.2)}]{b}{Log}
+  \JoinNode[at={(11,0)},uml vertical,minimum height=30mm]{j}{}
+  \ActivityFinalNode[at={(13,0)}]{e}{}
+  \ControlFlow{i -> f}
+  \ControlFlow{f -> a -> j}
+  \ControlFlow{f -> b -> j}
+  \ControlFlow{j -> e}
+\end{umldiagram}
+%</ex-tm-parallel>
 % \fi
 %
 % \section{Models from other tools}\label{sec:xmi}
@@ -3120,6 +3210,8 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \DeclareDocumentCommand\CommunicationPath{O{} m}{\umlmagic@dsl@chain{assoc}{##1}{##2}}%
   \DeclareDocumentCommand\Lifeline{O{} m m}{\umlmagic@dsl@emit\umlcommlifeline{##1}{##2}{{##3}}}%
   \DeclareDocumentCommand\Message{O{} m m m}{\umlcommsg[##1]{##2}{##3}{##4}}%
+  \DeclareDocumentCommand\InteractionUse{O{} m m}{\umlmagic@dsl@emit\umlintnode{##1}{##2}{{ref}{##3}}}%
+  \DeclareDocumentCommand\InlineInteraction{O{} m m m}{\umlmagic@dsl@emit\umlintnode{##1}{##2}{{sd ##3}{##4}}}%
   \DeclareDocumentCommand\Component{O{} m m}{\umlmagic@dsl@emit\umlcomponent{##1}{##2}{{##3}}}%
   \DeclareDocumentCommand\Part{O{} m m}{\umlmagic@dsl@one\umlpart{##1}{##2}{##3}}%
   \DeclareDocumentCommand\Port{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlport{##1}{##2}}%
@@ -3893,7 +3985,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \path[uml line,fill=umlfill-ob]
     (#1.north west) -- ([shift={(\umlmagic@cubedepth,\umlmagic@cubedepth)}]#1.north west)
     -- ([shift={(\umlmagic@cubedepth,\umlmagic@cubedepth)}]#1.north east)
-    -- ([shift={(\umlmagic@cubedepth,-\umlmagic@cubedepth)}]#1.south east)
+    -- ([shift={(\umlmagic@cubedepth,\umlmagic@cubedepth)}]#1.south east)
     -- (#1.south east) -- (#1.north east) -- cycle;
   \draw[uml line] (#1.north east) -- ([shift={(\umlmagic@cubedepth,\umlmagic@cubedepth)}]#1.north east);}
 \def\umlmagic@docicon#1{%
@@ -4336,6 +4428,161 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
     \fi
     \endgroup
   }
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% \subsection{Timing diagrams and interaction overview diagrams}\label{sec:impl-tm}
+%
+% The timing diagram has its own environment, \texttt{umltiming}, because its axes are not those of the other diagrams: the horizontal axis is time, scaled by the key \texttt{unit} (centimetres for one unit of time), and each lifeline is a band with one level for each of its states, listed from the top. The state of a lifeline is a step line, drawn from a list of pairs \meta{time}/\meta{state} whose last item is the end time alone; the compact form draws a value lifeline instead, a band whose changes of value are crossings. Messages, events, duration constraints and the ruler are drawn at positions given in time and state, from tables that each lifeline fills when it is declared. The interaction overview diagram is an activity diagram whose nodes are interactions: a rectangle with the heading of a frame, \texttt{ref} for an occurrence of an interaction and \texttt{sd} for an inline one.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\pgfqkeys{/umlmagic/tm/env}{
+  unit/.store in=\umlmagic@tm@unit,
+  frame/.store in=\umlmagic@tm@frame,
+  colors/.code={\umlset{colors}},
+  nocolors/.code={\umlset{colors=false}},
+  fit/.code={\umlmagic@dsl@fittrue
+    \if\relax\detokenize{#1}\relax\else\def\umlmagic@dsl@fitwidth{#1}\fi},
+  fit/.default={},
+  max width/.code={\umlmagic@dsl@fittrue\def\umlmagic@dsl@fitwidth{#1}},
+  .unknown/.code={%
+    \edef\umlmagic@dsl@ukey{\pgfkeyscurrentname}%
+    \ifx\pgfkeysnovalue#1\let\umlmagic@dsl@x\umlmagic@dsl@ukey
+    \else\edef\umlmagic@dsl@x{\umlmagic@dsl@ukey={#1}}\fi
+    \umlmagic@dsl@push\umlmagic@dsl@tikzopts\umlmagic@dsl@x},
+}
+\def\umlmagic@tm@pair#1/#2/#3\@nil{\def\umlmagic@tm@pa{#1}\def\umlmagic@tm@pb{#2}}
+\def\umlmagic@tm@gety#1#2{\csname umlmagic@tm@y@#1@#2\endcsname}
+\def\umlmagic@tm@life#1#2#3{%
+  \def\umlmagic@tm@k{0}%
+  \@for\umlmagic@tm@s:=#3\do{%
+    \pgfmathsetmacro\umlmagic@tm@yy{\umlmagic@tm@y-(\umlmagic@tm@k+0.5)*0.8}%
+    \expandafter\xdef\csname umlmagic@tm@y@#1@\umlmagic@tm@s\endcsname{\umlmagic@tm@yy}%
+    \node[anchor=east,inner sep=1mm,uml label] at (-0.1,\umlmagic@tm@yy){\umlmagic@tm@s};%
+    \xdef\umlmagic@tm@guides{\umlmagic@tm@guides,\umlmagic@tm@yy}%
+    \pgfmathtruncatemacro\umlmagic@tm@k{\umlmagic@tm@k+1}}%
+  \pgfmathsetmacro\umlmagic@tm@yb{\umlmagic@tm@y-\umlmagic@tm@k*0.8}%
+  \pgfmathsetmacro\umlmagic@tm@ym{(\umlmagic@tm@y+\umlmagic@tm@yb)/2}%
+  \draw[uml line] (0,\umlmagic@tm@y) -- (0,\umlmagic@tm@yb);
+  \node[rotate=90,inner sep=1mm] at (-3.4,\umlmagic@tm@ym){\umlmagic@font\bfseries #2};
+  \pgfmathsetmacro\umlmagic@tm@y{\umlmagic@tm@yb-0.5}}
+\def\umlmagic@tm@xof#1{\pgfmathsetmacro\umlmagic@tm@x{#1*\umlmagic@tm@unit}%
+  \pgfmathsetmacro\umlmagic@tm@xmax{max(\umlmagic@tm@xmax,\umlmagic@tm@x)}}
+\def\umlmagic@tm@line#1#2{%
+  \def\umlmagic@tm@pstate{}%
+  \@for\umlmagic@tm@it:=#2\do{%
+    \expandafter\umlmagic@tm@pair\umlmagic@tm@it//\@nil
+    \umlmagic@tm@xof{\umlmagic@tm@pa}%
+    \ifx\umlmagic@tm@pstate\@empty\else
+      \edef\umlmagic@tm@yp{\umlmagic@tm@gety{#1}{\umlmagic@tm@pstate}}%
+      \draw[uml line,line width=0.8pt] (\umlmagic@tm@xp,\umlmagic@tm@yp) -- (\umlmagic@tm@x,\umlmagic@tm@yp);
+      \ifx\umlmagic@tm@pb\@empty\else
+        \edef\umlmagic@tm@yn{\umlmagic@tm@gety{#1}{\umlmagic@tm@pb}}%
+        \draw[uml line,line width=0.8pt] (\umlmagic@tm@x,\umlmagic@tm@yp) -- (\umlmagic@tm@x,\umlmagic@tm@yn);
+      \fi
+    \fi
+    \let\umlmagic@tm@xp\umlmagic@tm@x\let\umlmagic@tm@pstate\umlmagic@tm@pb}}
+\def\umlmagic@tm@value#1#2#3{%
+  \pgfmathsetmacro\umlmagic@tm@yb{\umlmagic@tm@y-0.7}%
+  \pgfmathsetmacro\umlmagic@tm@ym{(\umlmagic@tm@y+\umlmagic@tm@yb)/2}%
+  \node[anchor=east,inner sep=1mm] at (-0.2,\umlmagic@tm@ym){\umlmagic@font\bfseries #2};
+  \def\umlmagic@tm@pstate{}\def\umlmagic@tm@dz{0}%
+  \@for\umlmagic@tm@it:=#3\do{%
+    \expandafter\umlmagic@tm@pair\umlmagic@tm@it//\@nil
+    \umlmagic@tm@xof{\umlmagic@tm@pa}%
+    \ifx\umlmagic@tm@pstate\@empty\else
+      \ifx\umlmagic@tm@pb\@empty\def\umlmagic@tm@de{0}\else\def\umlmagic@tm@de{0.15}\fi
+      \pgfmathsetmacro\umlmagic@tm@xa{\umlmagic@tm@xp+\umlmagic@tm@dz}%
+      \pgfmathsetmacro\umlmagic@tm@xb{\umlmagic@tm@x-\umlmagic@tm@de}%
+      \draw[uml line] (\umlmagic@tm@xa,\umlmagic@tm@y) -- (\umlmagic@tm@xb,\umlmagic@tm@y);
+      \draw[uml line] (\umlmagic@tm@xa,\umlmagic@tm@yb) -- (\umlmagic@tm@xb,\umlmagic@tm@yb);
+      \pgfmathsetmacro\umlmagic@tm@xc{(\umlmagic@tm@xp+\umlmagic@tm@x)/2}%
+      \node[inner sep=0.5mm] at (\umlmagic@tm@xc,\umlmagic@tm@ym){\umlmagic@labelfont\umlmagic@tm@pstate};
+      \ifx\umlmagic@tm@pb\@empty\else
+        \pgfmathsetmacro\umlmagic@tm@xa{\umlmagic@tm@x-0.15}%
+        \pgfmathsetmacro\umlmagic@tm@xb{\umlmagic@tm@x+0.15}%
+        \draw[uml line] (\umlmagic@tm@xa,\umlmagic@tm@y) -- (\umlmagic@tm@xb,\umlmagic@tm@yb);
+        \draw[uml line] (\umlmagic@tm@xa,\umlmagic@tm@yb) -- (\umlmagic@tm@xb,\umlmagic@tm@y);
+      \fi
+      \def\umlmagic@tm@dz{0.15}%
+    \fi
+    \let\umlmagic@tm@xp\umlmagic@tm@x\let\umlmagic@tm@pstate\umlmagic@tm@pb}%
+  \pgfmathsetmacro\umlmagic@tm@y{\umlmagic@tm@yb-0.5}}
+\def\umlmagic@tm@activate{%
+  \DeclareDocumentCommand\TLifeline{m m m}{\umlmagic@tm@life{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Timing{m m}{\umlmagic@tm@line{##1}{##2}}%
+  \DeclareDocumentCommand\TValue{m m m}{\umlmagic@tm@value{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\TEvent{m m m m}{%
+    \umlmagic@tm@xof{##2}\edef\umlmagic@tm@yp{\umlmagic@tm@gety{##1}{##3}}%
+    \node[anchor=north west,inner sep=0.6mm,uml label] at (\umlmagic@tm@x,\umlmagic@tm@yp){##4};}%
+  \DeclareDocumentCommand\TMessage{m m m m m m m}{%
+    \umlmagic@tm@xof{##2}\let\umlmagic@tm@xa\umlmagic@tm@x
+    \edef\umlmagic@tm@ya{\umlmagic@tm@gety{##1}{##3}}%
+    \umlmagic@tm@xof{##5}\edef\umlmagic@tm@yb{\umlmagic@tm@gety{##4}{##6}}%
+    \draw[uml line,-{Triangle[length=2.2mm,width=1.8mm]}] (\umlmagic@tm@xa,\umlmagic@tm@ya)
+      -- (\umlmagic@tm@x,\umlmagic@tm@yb) node[midway,fill=white,inner sep=0.5mm,uml label]{##7};}%
+  \DeclareDocumentCommand\TDuration{m m m}{%
+    \umlmagic@tm@xof{##1}\let\umlmagic@tm@xa\umlmagic@tm@x\umlmagic@tm@xof{##2}%
+    \draw[uml line] (\umlmagic@tm@xa,0.2) -- (\umlmagic@tm@xa,0.7) (\umlmagic@tm@x,0.2) -- (\umlmagic@tm@x,0.7);
+    \draw[uml line,<->] (\umlmagic@tm@xa,0.5) -- (\umlmagic@tm@x,0.5)
+      node[midway,above,inner sep=0.6mm,uml label]{##3};}%
+  \DeclareDocumentCommand\TTicks{m}{\def\umlmagic@tm@ticks{##1}}%
+}
+\def\umlmagic@tm@finish{%
+  \pgfmathsetmacro\umlmagic@tm@xe{\umlmagic@tm@xmax+0.3}%
+  \@for\umlmagic@tm@g:=\umlmagic@tm@guides\do{\ifx\umlmagic@tm@g\@empty\else
+    \draw[gray!55,dotted] (0,\umlmagic@tm@g) -- (\umlmagic@tm@xe,\umlmagic@tm@g);\fi}%
+  \ifx\umlmagic@tm@ticks\@empty\else
+    \pgfmathsetmacro\umlmagic@tm@yr{\umlmagic@tm@y+0.2}%
+    \draw[uml line] (0,\umlmagic@tm@yr) -- (\umlmagic@tm@xe,\umlmagic@tm@yr);
+    \@for\umlmagic@tm@it:=\umlmagic@tm@ticks\do{%
+      \expandafter\umlmagic@tm@pair\umlmagic@tm@it//\@nil
+      \umlmagic@tm@xof{\umlmagic@tm@pa}%
+      \draw[uml line] (\umlmagic@tm@x,\umlmagic@tm@yr+0.12) -- (\umlmagic@tm@x,\umlmagic@tm@yr-0.12);
+      \ifx\umlmagic@tm@pb\@empty\else
+        \node[anchor=north,inner sep=0.8mm,uml label] at (\umlmagic@tm@x,\umlmagic@tm@yr-0.12){\umlmagic@tm@pb};\fi}%
+  \fi}
+\NewDocumentEnvironment{umltiming}{O{}}
+  {%
+    \begingroup
+    \umlmagic@dsl@fitfalse
+    \def\umlmagic@dsl@fitwidth{\linewidth}\def\umlmagic@dsl@tikzopts{}%
+    \def\umlmagic@tm@unit{1}\def\umlmagic@tm@frame{}\def\umlmagic@tm@y{0}\def\umlmagic@tm@xmax{0}%
+    \def\umlmagic@tm@guides{}\def\umlmagic@tm@ticks{}%
+    \pgfqkeys{/umlmagic/tm/env}{#1}%
+    \ifumlmagic@dsl@fit\begin{lrbox}{\umlmagic@dsl@box}\fi
+    \edef\umlmagic@dsl@x{uml diagram
+      \ifx\umlmagic@dsl@tikzopts\@empty\else,\unexpanded\expandafter{\umlmagic@dsl@tikzopts}\fi}%
+    \expandafter\tikzpicture\expandafter[\umlmagic@dsl@x]%
+    \umlmagic@tm@activate
+  }
+  {%
+    \umlmagic@tm@finish
+    \ifx\umlmagic@tm@frame\@empty\else\umlmagic@frame{\umlmagic@tm@frame}\fi
+    \endtikzpicture
+    \ifumlmagic@dsl@fit
+      \end{lrbox}%
+      \ifdim\wd\umlmagic@dsl@box>\umlmagic@dsl@fitwidth\relax
+        \resizebox{\umlmagic@dsl@fitwidth}{!}{\usebox\umlmagic@dsl@box}%
+      \else\usebox\umlmagic@dsl@box\fi
+    \fi
+    \endgroup
+  }
+\NewDocumentCommand\umlintnode{O{} m m}{%
+  \begingroup\def\umlmagic@obfk{activity}\umlmagic@obscan{#1}{#3}%
+  \edef\umlmagic@tmp{\noexpand\node[uml box,fill=umlfill-ob,minimum width=34mm,minimum height=20mm,
+    align=center,inner xsep=4mm,inner ysep=4mm,name={\umlmagic@obid},\unexpanded{#1}]%
+    {\noexpand\umlmagic@font\noexpand\raisebox{-1.5mm}{\unexpanded{#3}}};}%
+  \umlmagic@tmp
+  \node[uml box,anchor=north west,inner xsep=2mm,inner ysep=1mm,fill=white,name=umlmagic@itab]
+    at (\umlmagic@obid.north west){\umlmagic@font\bfseries #2};
+  \path[fill=white,draw=white,line width=0.9pt] (umlmagic@itab.south east) -- ++(-2.2mm,0)
+    -- ++(2.2mm,2.2mm) -- cycle;
+  \draw[uml line] ([xshift=-2.2mm]umlmagic@itab.south east) -- ([yshift=2.2mm]umlmagic@itab.south east);
+  \endgroup}
 %    \end{umlcode}
 % \iffalse
 %</library>
@@ -6843,12 +7090,12 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 # umlmagic - UML 2.5.1 diagrams with TikZ
 
 LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
-defined once, in a shared core, and every diagram type reuses it. Version 0.9.0 has the
+defined once, in a shared core, and every diagram type reuses it. Version 0.10.0 has the
 class diagram (with the examples of the OMG specification and the Jacobson stereotypes
 boundary, control and entity) and the use case diagram (actors, use cases, subject,
 include and extend, with the OMG examples), colour for every element and stereotypes defined
-by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), the package diagram (nesting, imports, merges, models and profiles) and the state machine diagram (states, regions, pseudostates, transitions, graphical transition symbols, protocol state machines) and the activity diagram (actions, control and object nodes, pins, flows, swimlanes, regions, exception handlers, pins), and the component and composite structure diagram (components, ports, provided and required interfaces, parts, connectors, collaborations), and the deployment diagram (nodes, devices, execution environments, artifacts, deployment specifications, communication paths), and the communication diagram (lifelines, connectors, numbered messages); every new diagram type is a new
-minor version, and the complete UML is 1.0.0. Next: timing and interaction overview.
+by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), the package diagram (nesting, imports, merges, models and profiles) and the state machine diagram (states, regions, pseudostates, transitions, graphical transition symbols, protocol state machines) and the activity diagram (actions, control and object nodes, pins, flows, swimlanes, regions, exception handlers, pins), and the component and composite structure diagram (components, ports, provided and required interfaces, parts, connectors, collaborations), and the deployment diagram (nodes, devices, execution environments, artifacts, deployment specifications, communication paths), and the communication diagram (lifelines, connectors, numbered messages), the timing diagram and the interaction overview diagram; every new diagram type is a new
+minor version, and the complete UML is 1.0.0. Next: the remaining notations (object diagram, profiles) and the review for 1.0.0.
 
 Web site: https://xexeo.github.io/uml-magic/
 
@@ -6973,7 +7220,7 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 \newcommand\lnsym[1]{\tikz[baseline=-0.6ex,uml diagram]\draw[#1] (0,0) -- (1.9,0);}
 \newcommand\cs[1]{\texttt{\textbackslash#1}}
 \begin{document}
-{\Large\textbf{umlmagic} \hfill quick reference \quad (class, use case, sequence, package, state, activity, component, structure, deployment and communication)}\par\medskip
+{\Large\textbf{umlmagic} \hfill quick reference \quad (class, use case, sequence, package, state, activity, component, deployment, communication, timing, overview)}\par\medskip
 \begin{multicols}{2}\scriptsize\raggedright\sloppy
 \textbf{Classifiers} \texttt{[keys]\{name\}\{attributes\}\{operations\}}\par
 \cs{umlclass} \cs{umlabstractclass} \cs{umlactiveclass} \cs{umlinterface} \cs{umldatatype}
@@ -7027,6 +7274,10 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 \textbf{Communication} (in \texttt{umldiagram})\par
 \cs{Lifeline}\texttt{\{id\}\{n : T\}} \cs{PartConnector}\texttt{\{a -- b\}}
 \cs{Message}\texttt{\{a\}\{b\}\{1.1: m()\}} (\texttt{uml side}, \texttt{uml slot}, \texttt{uml pos}, \texttt{uml async}, \texttt{uml reply})\par\smallskip
+\textbf{Timing} (\texttt{umltiming}, \texttt{unit}, \texttt{frame})\par
+\cs{TLifeline}\texttt{\{id\}\{name\}\{s1,s2\}} \cs{Timing}\texttt{\{id\}\{0/s1, 3/s2, 9\}} \cs{TValue}\texttt{\{id\}\{name\}\{list\}}
+\cs{TEvent}\texttt{\{id\}\{t\}\{s\}\{label\}} \cs{TMessage} \cs{TDuration}\texttt{\{t\}\{t\}\{label\}} \cs{TTicks}\par
+\textbf{Interaction overview} (in \texttt{umldiagram}) \cs{InteractionUse}\texttt{\{id\}\{text\}} \cs{InlineInteraction}\texttt{\{id\}\{name\}\{text\}}\par\smallskip
 \textbf{Sequence diagram} (\texttt{umlsequence})\par
 \cs{Lifeline} \cs{Message}\texttt{\{a -> b\}\{text\}} (\texttt{->}, \texttt{->>}, \texttt{-{}-{}>})
 \cs{CombinedFragment} \cs{InteractionOperand} \cs{EndCombinedFragment}
