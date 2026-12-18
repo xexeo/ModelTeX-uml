@@ -74,6 +74,12 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
           \file{umlmagic-ex-sm-graphic.tex}{\from{umlmagic.dtx}{ex-sm-graphic}}
           \file{umlmagic-ex-sm-defer.tex}{\from{umlmagic.dtx}{ex-sm-defer}}
           \file{umlmagic-ex-sm-protocol.tex}{\from{umlmagic.dtx}{ex-sm-protocol}}
+          \file{umlmagic-ex-act-nodes.tex}{\from{umlmagic.dtx}{ex-act-nodes}}
+          \file{umlmagic-ex-act-flow.tex}{\from{umlmagic.dtx}{ex-act-flow}}
+          \file{umlmagic-ex-act-swim.tex}{\from{umlmagic.dtx}{ex-act-swim}}
+          \file{umlmagic-ex-act-objects.tex}{\from{umlmagic.dtx}{ex-act-objects}}
+          \file{umlmagic-ex-act-regions.tex}{\from{umlmagic.dtx}{ex-act-regions}}
+          \file{umlmagic-ex-act-params.tex}{\from{umlmagic.dtx}{ex-act-params}}
           \file{umlmagic-ex-composite.tex}{\from{umlmagic.dtx}{ex-composite}}
           \file{umlmagic-ex-assocclass.tex}{\from{umlmagic.dtx}{ex-assocclass}}
           \file{umlmagic-ex-qualified.tex}{\from{umlmagic.dtx}{ex-qualified}}
@@ -99,7 +105,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \usepackage[hidelinks]{hyperref}
 \AtBeginDocument{\hypersetup{hidelinks}}
 \newcommand\TikZ{Ti\emph{k}Z}
-\def\umlmagicversion{0.5.0}
+\def\umlmagicversion{0.6.0}
 \def\umlmagicdate{2026/12/18}
 \DisableCrossrefs
 \setlength{\parindent}{0pt}
@@ -160,8 +166,8 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % 2 & Use case & 0.2.0 & actor, ellipse, system boundary, \guillemotleft include\guillemotright\\
 % 3 & Sequence & 0.3.0 & lifeline, messages, activations, fragments\\
 % 4 & Package & 0.4.0 & nesting, ownership, import, access, merge, models, profiles\\
-% 5 & State machine & \textbf{0.5.0} & states, regions, pseudostates, transitions, protocol\\
-% 6 & Activity & planned & actions, nodes, flows, partitions\\
+% 5 & State machine & 0.5.0 & states, regions, pseudostates, transitions, protocol\\
+% 6 & Activity & \textbf{0.6.0} & actions, control and object nodes, flows, partitions, regions\\
 % 7 & Component and composite structure & planned & ports, ball and socket, parts\\
 % 8 & Deployment & planned & nodes (3D box), artifacts\\
 % 9 & Communication, timing, interaction overview & planned & numbered messages, time axes\\
@@ -1137,6 +1143,151 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 %</ex-sm-protocol>
 % \fi
 %
+% \section{Activity diagrams (phase 6)}\label{sec:act}
+% An activity diagram is a graph too, so it uses \texttt{umldiagram}: the nodes are placed with \texttt{at} or by the cursor, and the flows are chains with the same operators. The names follow the OMG model (clauses 15 and 16). The colour kind \texttt{activity} is the fill of actions and of decision nodes; the frame \texttt{frame=\{act Name\}} works as in the other diagrams.
+%
+% \begin{description}
+% \item[Actions] \cs{ActionNode}\marg{id}\marg{text}, \cs{CallBehaviorAction} (with the rake), \cs{SendSignalAction} and \cs{AcceptEventAction} (the pentagons of the state machine), and \cs{AcceptTimeEvent}\marg{id}\oarg{label} (the hourglass; the optional last group is the label put beside it).
+% \item[Control nodes] \cs{InitialNode}, \cs{ActivityFinalNode}, \cs{FlowFinalNode}, \cs{DecisionNode} and \cs{MergeNode} (the diamond, the condition written beside it, \texttt{uml pos=} chooses the side), and \cs{ForkNode} and \cs{JoinNode} (a bar; \texttt{uml horizontal} lays it down and \texttt{minimum width=} lengthens it). A \texttt{joinSpec} is the label of the join.
+% \item[Object nodes] \cs{ObjectNode}\marg{id}\marg{name:type}, with the keys \texttt{uml in state=}\meta{states} (the states in brackets under the name) and \texttt{uml annotation=}\meta{text} (the text in braces under the node, such as \texttt{upperBound=3, ordering=FIFO} or \texttt{stream}); \cs{CentralBuffer} and \cs{DataStore} (with their keywords); \cs{SignalObjectNode} (the pentagon); \cs{ParameterNode}, an object node that the diagram places on the border of the activity.
+% \item[Pins and connectors] \cs{InputPin} and \cs{OutputPin} are squares put on the border of an action with \texttt{at=\{(a.east)\}}; \cs{Connector}\marg{id}\marg{name} is the small circle that replaces a long edge.
+% \item[Flows] \cs{ControlFlow}\marg{A -> \textbar guard\textbar\ B} and \cs{ObjectFlow} draw the open arrow; the label is the guard in brackets, the weight \texttt{\{weight=n\}} or a keyword such as \guillemotleft multicast\guillemotright. \cs{InterruptingEdge} has the lightning bolt on a straight line, and \cs{ExceptionHandler}\marg{protected -> handlerinput} draws the bolt to the small square of the handler, with the type of the exception as label.
+% \item[Groups] drawn around nodes that already exist, given as a list: \cs{InterruptibleRegion}\marg{id}\marg{members}, \cs{StructuredNode}, \cs{LoopNode} and \cs{ConditionalNode} (with their keywords), \cs{ExpansionRegion}\marg{id}\marg{iterative, parallel or stream}\marg{members} (with the squares of the input and output collections), and \cs{ActivityBorder}\oarg{keys}\marg{id}\marg{name}\marg{members}, the round-cornered border of the activity, with \texttt{uml pre=} and \texttt{uml post=} for the pre- and postconditions. Parameter nodes are put on the border with \texttt{at=\{(id.west)\}}.
+% \item[Swimlanes] \cs{Swimlanes}\marg{id}\marg{names}\marg{lists} draws the partitions around the members of each lane; the lists are separated by a bar, as the regions of a composite state, \texttt{a,b\textbar c,d}. The lanes are vertical, or horizontal with \texttt{uml stacked}. The alternative notation, the name of the partition in parentheses over the name of the node, is plain text in the node.
+% \item[\cs{Activity}\oarg{keys}\marg{id}\marg{name}\marg{attributes}\marg{operations}] the class notation, with the keyword \guillemotleft activity\guillemotright.
+% \end{description}
+%
+% \umlexample{act-nodes}{The nodes of an activity: control nodes, actions, object nodes and a connector (OMG, figures 15.4, 15.27 to 15.32 and 15.49 to 15.55)}
+% \iffalse
+%<*ex-act-nodes>
+\begin{umldiagram}[colors]
+  \InitialNode[at={(0,0)}]{n1}{initial}
+  \ActivityFinalNode[at={(3.2,0)}]{n2}{activity final}
+  \FlowFinalNode[at={(6.6,0)}]{n3}{flow final}
+  \DecisionNode[at={(9.6,0)}]{n4}{decision, merge}
+  \ForkNode[at={(13,0)}]{n5}{fork, join}
+  \ActionNode[at={(0,-2.8)}]{a1}{Action}
+  \CallBehaviorAction[at={(3.8,-2.8)}]{a2}{Call behavior}
+  \SendSignalAction[at={(8,-2.8)}]{a3}{Send signal}
+  \AcceptEventAction[at={(12,-2.8)}]{a4}{Accept event}
+  \AcceptTimeEvent[at={(15.4,-2.8)}]{a5}{time event}
+  \ObjectNode[at={(0,-5.4)}]{o1}{Order}
+  \ObjectNode[at={(3.6,-5.4)},uml in state={placed, paid}]{o2}{Order}
+  \CentralBuffer[at={(7.4,-5.4)},uml annotation={upperBound=3, ordering=FIFO}]{o3}{Queue}
+  \DataStore[at={(11.4,-5.4)}]{o4}{Catalog}
+  \SignalObjectNode[at={(14.6,-5.4)}]{o5}{Alarm}
+  \Connector[at={(17.4,-5.4)}]{c1}{A}
+\end{umldiagram}
+%</ex-act-nodes>
+% \fi
+% \umlexample{act-flow}{Control flow with a decision, a merge and guards (OMG, figures 15.8 and 15.32 to 15.34)}
+% \iffalse
+%<*ex-act-flow>
+\begin{umldiagram}[colors,frame={act Fulfil order}]
+  \InitialNode[at={(0,0)}]{i}{}
+  \ActionNode[at={(2.8,0)}]{reg}{Register Order}
+  \DecisionNode[at={(6.2,0)}]{d}{}
+  \ActionNode[at={(9.6,0)}]{ship}{Ship Order}
+  \ActionNode[at={(6.2,-2.6)}]{fix}{Restock Item}
+  \MergeNode[at={(13,0)}]{mg}{}
+  \ActivityFinalNode[at={(15.2,0)}]{fin}{}
+  \ControlFlow{i -> reg}
+  \ControlFlow{reg -> d}
+  \ControlFlow{d -> |[in stock]| ship}
+  \ControlFlow{d -> |[else]| fix}
+  \ControlFlow{ship -> mg}
+  \ControlFlow{fix -> mg}
+  \ControlFlow{mg -> fin}
+\end{umldiagram}
+%</ex-act-flow>
+% \fi
+% \umlexample{act-swim}{Swimlanes, with a fork and a join (OMG, figures 15.29 and 15.66)}
+% \iffalse
+%<*ex-act-swim>
+\begin{umldiagram}[colors]
+  \InitialNode[at={(0,0)}]{i}{}
+  \ActionNode[at={(0,-1.8)}]{rq}{Request Order}
+  \ActionNode[at={(4.8,-1.8)}]{rc}{Receive Order}
+  \ForkNode[at={(7.2,-3.6)},uml horizontal,minimum width=56mm]{f}{}
+  \ActionNode[at={(4.8,-5.4)}]{inv}{Send Invoice}
+  \ActionNode[at={(9.6,-5.4)}]{fill}{Fill Order}
+  \JoinNode[at={(7.2,-7.2)},uml horizontal,minimum width=56mm]{j}{}
+  \ActionNode[at={(4.8,-9)}]{cl}{Close Order}
+  \ActivityFinalNode[at={(4.8,-10.6)}]{fin}{}
+  \ControlFlow{i -> rq}
+  \ControlFlow{rq -> rc}
+  \umlrel[uml transition]{rc.south}{rc.south |- f.north}{}
+  \umlrel[uml transition]{inv.north |- f.south}{inv.north}{}
+  \umlrel[uml transition]{fill.north |- f.south}{fill.north}{}
+  \umlrel[uml transition]{inv.south}{inv.south |- j.north}{}
+  \umlrel[uml transition]{fill.south}{fill.south |- j.north}{}
+  \umlrel[uml transition]{cl.north |- j.south}{cl.north}{}
+  \ControlFlow{cl -> fin}
+  \Swimlanes{lanes}{Customer, Sales, Warehouse}{i,rq|rc,inv,cl,fin|fill}
+\end{umldiagram}
+%</ex-act-swim>
+% \fi
+% \umlexample{act-objects}{Object flows between pins, a central buffer and a data store (OMG, figures 15.9, 15.18 and 15.54 to 15.56)}
+% \iffalse
+%<*ex-act-objects>
+\begin{umldiagram}[colors,straight]
+  \ActionNode[at={(0,0)}]{a}{Fill Order}
+  \ActionNode[at={(7,0)}]{b}{Ship Order}
+  \OutputPin[at={(a.east)},uml pos=above]{po}{}
+  \InputPin[at={(b.west)},uml pos=above]{pi}{}
+  \CentralBuffer[at={(3.5,-3)}]{buf}{Packed Orders}
+  \DataStore[at={(3.5,-5.6)}]{db}{Catalog}
+  \ObjectNode[at={(10.6,0)},uml in state={shipped}]{sh}{Order}
+  \ObjectFlow{po -> pi}
+  \ObjectFlow{a -> |\guillemotleft multicast\guillemotright| buf}
+  \ObjectFlow{buf -> |{weight=2}| b}
+  \ObjectFlow{db -> buf}
+  \ObjectFlow{b -> sh}
+\end{umldiagram}
+%</ex-act-objects>
+% \fi
+% \umlexample{act-regions}{An interruptible region with an interrupting edge, an expansion region and an exception handler (OMG, figures 15.62, 15.68 and 15.70)}
+% \iffalse
+%<*ex-act-regions>
+\begin{umldiagram}[colors,straight]
+  \InitialNode[at={(0,0)}]{i}{}
+  \ActionNode[at={(2.8,0)}]{a1}{Fill Order}
+  \ActionNode[at={(6.8,0)}]{a2}{Ship Order}
+  \AcceptEventAction[at={(4.8,-2.6)}]{ev}{Cancel Request}
+  \ActionNode[at={(11.6,-2.6)}]{can}{Cancel Order}
+  \InterruptibleRegion{ir}{a1,a2,ev}
+  \ControlFlow{i -> a1}
+  \ControlFlow{a1 -> a2}
+  \InterruptingEdge{ev -> can}
+  \ObjectNode[at={(0,-6.6)}]{ol}{Line Items}
+  \ActionNode[at={(4,-6.6)}]{chk}{Check Item}
+  \ExpansionRegion{er}{iterative}{chk}
+  \ActionNode[at={(10,-6.6)}]{chg}{Charge Card}
+  \ActionNode[at={(10,-9.6)}]{nt}{Notify Customer}
+  \InputPin[at={(nt.north)}]{hp}{}
+  \ControlFlow{ol -> er}
+  \ControlFlow{er -> chg}
+  \ExceptionHandler{chg -> |PaymentError| hp}
+\end{umldiagram}
+%</ex-act-regions>
+% \fi
+% \umlexample{act-params}{An activity with its border, parameter nodes, pre- and postconditions, and the class notation (OMG, figures 15.2 and 15.3)}
+% \iffalse
+%<*ex-act-params>
+\begin{umldiagram}[colors,straight]
+  \ActionNode[at={(2.6,0)}]{a1}{Check Order}
+  \ActionNode[at={(7.2,0)}]{a2}{Ship Order}
+  \ControlFlow{a1 -> a2}
+  \ActivityBorder[uml pre={order is valid},uml post={order is shipped}]{act}{Process Order}{a1,a2}
+  \ParameterNode[at={(act.west)},uml annotation={stream}]{p1}{Order}
+  \ParameterNode[at={(act.east)}]{p2}{Receipt}
+  \ObjectFlow{p1 -> a1}
+  \ObjectFlow{a2 -> p2}
+  \Activity[at={(2.2,-4.6)}]{cl}{Process Order}{orders: Order[*]}{}
+\end{umldiagram}
+%</ex-act-params>
+% \fi
+%
 % \section{Models from other tools}\label{sec:xmi}
 %
 % UML tools export models as XMI (XML Metadata Interchange), the OMG interchange format of
@@ -1526,7 +1677,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \def\umlmagic@midname{umlmid}
 \def\umlmagic@nameat{}
 \def\umlmagic@mergetip{uml triangle}
-\def\umlmagic@kinds{class,interface,enumeration,datatype,instance,note,package,diamond,actor,usecase,subject,state}
+\def\umlmagic@kinds{class,interface,enumeration,datatype,instance,note,package,diamond,actor,usecase,subject,state,activity}
 %    \end{umlcode}
 % \iffalse
 %</library>
@@ -1549,6 +1700,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \definecolor{umlcolor-usecase}{HTML}{DDF1E0}
 \definecolor{umlcolor-subject}{HTML}{FFFFFF}
 \definecolor{umlcolor-state}{HTML}{FBEBCF}
+\definecolor{umlcolor-activity}{HTML}{DCEBF7}
 \def\umlmagic@setcolors#1{%
   \edef\umlmagic@tmp{#1}\def\umlmagic@true{true}%
   \@for\umlmagic@k:=\umlmagic@kinds\do{%
@@ -1606,6 +1758,11 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   uml end shift/.code={\def\umlmagic@eshift{#1}},
   uml vertical/.is if=umlmagic@vert,
   uml side name/.is if=umlmagic@sidename,
+  uml bolt/.is if=umlmagic@bolt,
+  uml boltmark/.style={rectangle,draw=none,fill=white,inner sep=0pt,minimum width=3.6mm,
+    minimum height=5.2mm,path picture={\coordinate (umlmagic@pc) at (path picture bounding box.center);
+      \draw[uml line] ([shift={(-0.9mm,2.1mm)}]umlmagic@pc) -- ([shift={(0.7mm,0.3mm)}]umlmagic@pc)
+        -- ([shift={(-0.7mm,-0.3mm)}]umlmagic@pc) -- ([shift={(0.9mm,-2.1mm)}]umlmagic@pc);}},
   uml loop/.store in=\umlmagic@loopdir,
   uml transition/.style={uml tips={}{uml open},uml end shift=3.5mm,uml side name},
   first horizontal/.is if=umlmagic@fh,
@@ -1910,6 +2067,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \def\umlmagic@lp@below#1#2#3{\path (#1) -- (#2) node[uml label,midway,anchor=north,yshift=-8.8mm]{#3};}
 \def\umlmagic@lp@above#1#2#3{\path (#1) -- (#2) node[uml label,midway,anchor=south,yshift=8.8mm]{#3};}
 \newif\ifumlmagic@sidename
+\newif\ifumlmagic@bolt
 \def\umlmagic@name#1#2#3{%
   \umlmagic@isempty{#3}\else
     \ifx\umlmagic@nameat\@empty
@@ -1935,6 +2093,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \NewDocumentCommand\umlrel{O{uml association} m m m}{%
   \begingroup\def\umlmagic@nameat{}\tikzset{#1}%
   \draw[#1] (#2) \umlmagic@route (#3);
+  \ifumlmagic@bolt\path (#2) -- (#3) node[midway,uml boltmark]{};\fi
   \umlmagic@name{#2}{#3}{#4}%
   \endgroup}
 \NewDocumentCommand\umlassoc{O{uml association} m m m m m m m}{%
@@ -2334,6 +2493,9 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \def\umlmagic@dsl@style@extend{uml dependency}
 \def\umlmagic@dsl@style@link{uml link}
 \def\umlmagic@dsl@style@trans{uml transition}
+\def\umlmagic@dsl@style@flow{uml transition}
+\def\umlmagic@dsl@style@intr{uml transition,uml bolt}
+\def\umlmagic@dsl@style@exc{uml tips={}{},uml bolt,uml side name}
 \def\umlmagic@dsl@style@pimport{uml dependency,uml side name}
 \def\umlmagic@dsl@style@paccess{uml dependency,uml side name}
 \def\umlmagic@dsl@style@pmerge{uml dependency,uml side name}
@@ -2652,6 +2814,45 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \DeclareDocumentCommand\SignalSend{O{} m m}{\umlmagic@dsl@emit\umlsignalsend{##1}{##2}{{##2}{##3}}}%
   \DeclareDocumentCommand\Action{O{} m m}{\umlmagic@dsl@emit\umlaction{##1}{##2}{{##2}{##3}}}%
   \DeclareDocumentCommand\Transition{O{} m}{\umlmagic@dsl@chain{trans}{##1}{##2}}%
+  \DeclareDocumentCommand\ActionNode{O{} m m}{\umlmagic@dsl@emit\umlactnode{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\CallBehaviorAction{O{} m m}{\umlmagic@dsl@emit\umlcallbehavior{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\SendSignalAction{O{} m m}{\umlmagic@dsl@emit\umlsignalsend{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\AcceptEventAction{O{} m m}{\umlmagic@dsl@emit\umlsignalreceipt{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\AcceptTimeEvent{O{} m}{\umlmagic@dsl@psd\umltimeevent{##1}{##2}}%
+  \DeclareDocumentCommand\InitialNode{O{} m}{\umlmagic@dsl@psd\umlinitial{##1}{##2}}%
+  \DeclareDocumentCommand\ActivityFinalNode{O{} m}{\umlmagic@dsl@psd\umlfinal{##1}{##2}}%
+  \DeclareDocumentCommand\FlowFinalNode{O{} m}{\umlmagic@dsl@psd\umlflowfinal{##1}{##2}}%
+  \DeclareDocumentCommand\DecisionNode{O{} m}{\umlmagic@dsl@psd\umldecisionnode{##1}{##2}}%
+  \DeclareDocumentCommand\MergeNode{O{} m}{\umlmagic@dsl@psd\umldecisionnode{##1}{##2}}%
+  \DeclareDocumentCommand\ForkNode{O{} m}{\umlmagic@dsl@psd\umlfork{##1}{##2}}%
+  \DeclareDocumentCommand\JoinNode{O{} m}{\umlmagic@dsl@psd\umlfork{##1}{##2}}%
+  \DeclareDocumentCommand\ObjectNode{O{} m m}{\umlmagic@dsl@emit\umlobjnode{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\ParameterNode{O{} m m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlobjnode{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\SignalObjectNode{O{} m m}{\umlmagic@dsl@emit\umlsigobject{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\CentralBuffer{O{} m m}{\umlmagic@dsl@emit\umlobjnode{uml keyword=centralBuffer,##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\DataStore{O{} m m}{\umlmagic@dsl@emit\umlobjnode{uml keyword=datastore,##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\InputPin{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlpin{##1}{##2}}%
+  \DeclareDocumentCommand\OutputPin{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlpin{##1}{##2}}%
+  \DeclareDocumentCommand\Connector{O{} m m}{\umlmagic@dsl@emit\umlconnector{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\InterruptibleRegion{O{} m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlgroup{##1}{##2}{{##2}{}{##3}}}%
+  \DeclareDocumentCommand\StructuredNode{O{} m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlgroup{##1}{##2}{{##2}{structured}{##3}}}%
+  \DeclareDocumentCommand\LoopNode{O{} m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlgroup{##1}{##2}{{##2}{loopNode}{##3}}}%
+  \DeclareDocumentCommand\ConditionalNode{O{} m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlgroup{##1}{##2}{{##2}{conditionalNode}{##3}}}%
+  \DeclareDocumentCommand\ExpansionRegion{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlgroup{uml expansion,##1}{##2}{{##2}{##3}{##4}}}%
+  \DeclareDocumentCommand\ActivityBorder{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlgroup{uml border,uml heading={##3},##1}{##2}{{##2}{}{##4}}}%
+  \DeclareDocumentCommand\Swimlanes{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlswimlanes{##1}{##2}{{##2}{##3}{##4}}}%
+  \DeclareDocumentCommand\ControlFlow{O{} m}{\umlmagic@dsl@chain{flow}{##1}{##2}}%
+  \DeclareDocumentCommand\ObjectFlow{O{} m}{\umlmagic@dsl@chain{flow}{##1}{##2}}%
+  \DeclareDocumentCommand\InterruptingEdge{O{} m}{\umlmagic@dsl@chain{intr}{##1}{##2}}%
+  \DeclareDocumentCommand\ExceptionHandler{O{} m}{\umlmagic@dsl@chain{exc}{##1}{##2}}%
+  \DeclareDocumentCommand\Activity{O{} m m}{\umlmagic@dsl@two\umlactivity{##1}{##2}{##3}}%
   \DeclareDocumentCommand\ProtocolTransition{O{} m}{\umlmagic@dsl@chain{trans}{##1}{##2}}%
 }
 \def\umlmagic@frametab#1#2{%
@@ -2924,6 +3125,176 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \node[uml send,name={#2},#1]{\umlmagic@font #3};}
 \NewDocumentCommand\umlaction{O{} m m}{%
   \node[uml action,name={#2},#1]{\umlmagic@font #3};}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% \subsection{Activity diagrams}\label{sec:impl-act}
+%
+% The activity diagram reuses the nodes of the state machine (initial and final nodes, the bars of fork and join, the diamond, the pentagons of send and accept) and adds the rest of the notation of chapters 15 and 16: actions (rounded rectangles, with the rake of a call behaviour and the hourglass of a time event), object nodes with their annotations, pins, connectors, the flow final node, and the groups. A \emph{group} is one box fitted around nodes that already exist: the interruptible region (dashed), the structured node and the loop and conditional nodes (dashed, with a keyword), the expansion region (dashed, with the squares of its collections) and the border of the activity itself (solid, with the name and the pre- and postconditions). Swimlanes are fitted in the same way as the regions of a composite state: the members of each lane are separated by a bar, and the lane lines are put half way between the groups. An interrupting edge and an exception handler are edges with a lightning bolt on the line.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\newif\ifumlmagic@obexp
+\tikzset{
+  uml in state/.code={}, uml annotation/.code={}, uml keyword/.code={}, uml heading/.code={},
+  uml pre/.code={}, uml post/.code={}, uml expansion/.code={},
+  uml activity/.style={uml box,rounded corners=3.2mm,fill=umlfill-activity,inner sep=2mm,
+    minimum height=8mm,minimum width=14mm,align=center},
+  uml object/.style={uml box,fill=umlfill-instance,inner sep=2mm,minimum height=7mm,
+    minimum width=12mm,align=center},
+  uml sigobject/.style={uml send,uml fillkind=instance},
+  uml pin/.style={rectangle,draw=black,line width=\umlmagic@lw,fill=white,minimum size=2.6mm,
+    inner sep=0pt,outer sep=0pt},
+  uml connector/.style={circle,draw=black,line width=\umlmagic@lw,fill=white,minimum size=4.8mm,
+    inner sep=0pt,outer sep=0pt,font=\umlmagic@labelfont},
+  uml flowfinal/.style={circle,draw=black,line width=\umlmagic@lw,fill=white,minimum size=5.4mm,
+    inner sep=0pt,outer sep=0pt,
+    path picture={\coordinate (umlmagic@pc) at (path picture bounding box.center);
+      \draw[uml line] ([shift={(-1.35mm,-1.35mm)}]umlmagic@pc) -- ([shift={(1.35mm,1.35mm)}]umlmagic@pc)
+        ([shift={(-1.35mm,1.35mm)}]umlmagic@pc) -- ([shift={(1.35mm,-1.35mm)}]umlmagic@pc);}},
+  uml decision/.style={uml choice,fill=umlfill-activity,minimum width=6.4mm,minimum height=6.4mm},
+  uml timeevent/.style={rectangle,draw=none,minimum width=4mm,minimum height=5mm,inner sep=0pt,
+    outer sep=0pt,
+    path picture={\coordinate (umlmagic@pc) at (path picture bounding box.center);
+      \draw[uml line,fill=white] ([shift={(-1.6mm,2.1mm)}]umlmagic@pc) -- ([shift={(1.6mm,2.1mm)}]umlmagic@pc)
+        -- ([shift={(-1.6mm,-2.1mm)}]umlmagic@pc) -- ([shift={(1.6mm,-2.1mm)}]umlmagic@pc) -- cycle;}},
+  uml group/.style={draw=black,dashed,line width=\umlmagic@lw,rounded corners=3.5mm,
+    inner xsep=3.5mm,inner ysep=5.2mm},
+  uml border/.style={solid,inner xsep=11mm,inner ysep=11mm}}
+\def\umlmagic@obscan#1#2{%
+  \def\umlmagic@obstate{}\def\umlmagic@obann{}\def\umlmagic@obkw{}\def\umlmagic@obhead{}%
+  \def\umlmagic@obpre{}\def\umlmagic@obpost{}\umlmagic@obexpfalse
+  \pgfkeys{/umlmagic/ob/.cd,
+    uml in state/.code={\def\umlmagic@obstate{##1}},
+    uml annotation/.code={\def\umlmagic@obann{##1}},
+    uml keyword/.code={\def\umlmagic@obkw{##1}},
+    uml heading/.code={\def\umlmagic@obhead{##1}},
+    uml pre/.code={\def\umlmagic@obpre{##1}},
+    uml post/.code={\def\umlmagic@obpost{##1}},
+    uml expansion/.code={\umlmagic@obexptrue},
+    .unknown/.code={},#1}}
+\def\umlmagic@obtext#1{%
+  \def\umlmagic@obl{}%
+  \ifx\umlmagic@obkw\@empty\else
+    \edef\umlmagic@obl{\noexpand\umlmagic@guil{\umlmagic@obkw}\noexpand\\}\fi
+  \edef\umlmagic@obl{\unexpanded\expandafter{\umlmagic@obl}\unexpanded{#1}}%
+  \ifx\umlmagic@obstate\@empty\else
+    \edef\umlmagic@obl{\unexpanded\expandafter{\umlmagic@obl}\noexpand\\\noexpand\relax[\umlmagic@obstate]}\fi
+  \umlmagic@font\begin{tabular}{@{}c@{}}\umlmagic@obl\end{tabular}}
+\NewDocumentCommand\umlobjnode{O{} m m}{%
+  \begingroup\umlmagic@obscan{#1}{#2}%
+  \edef\umlmagic@tmp{\noexpand\node[uml object,name={#2},\unexpanded{#1}]%
+    {\noexpand\umlmagic@obtext{\unexpanded{#3}}};}%
+  \umlmagic@tmp
+  \ifx\umlmagic@obann\@empty\else
+    \node[uml label,anchor=north] at (#2.south){\{\umlmagic@obann\}};\fi
+  \endgroup}
+\NewDocumentCommand\umlsigobject{O{} m m}{%
+  \node[uml sigobject,name={#2},#1]{\umlmagic@font #3};}
+\NewDocumentCommand\umlactnode{O{} m m}{%
+  \node[uml activity,name={#2},#1]{\umlmagic@font #3};}
+\NewDocumentCommand\umlcallbehavior{O{} m m}{%
+  \node[uml activity,name={#2},inner xsep=6.4mm,#1]{\umlmagic@font #3};
+  \coordinate (umlmagic@rk) at ([shift={(-3.4mm,1.2mm)}]#2.south east);
+  \draw[uml line] (umlmagic@rk) -- ++(0,2.6mm) ++(-1.5mm,0) -- ++(3mm,0)
+    ++(-3mm,0) -- ++(0,-1.4mm) ++(3mm,0) -- ++(0,1.4mm);}
+\NewDocumentCommand\umlconnector{O{} m m}{%
+  \node[uml connector,name={#2},#1]{#3};}
+\umlmagic@defpseudo{pin}{uml pin}
+\umlmagic@defpseudo{flowfinal}{uml flowfinal}
+\umlmagic@defpseudo{decisionnode}{uml decision}
+\umlmagic@defpseudo{timeevent}{uml timeevent}
+\NewDocumentCommand\umlactivity{O{} m m m}{%
+  \umlstereoclass[#1]{activity}{#2}{#3}{#4}}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% The groups and the swimlanes.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\def\umlmagic@grfit#1{%
+  \def\umlmagic@fitlist{}%
+  \@for\umlmagic@fk:=#1\do{\edef\umlmagic@fitlist{\umlmagic@fitlist(\umlmagic@fk)}}}
+\NewDocumentCommand\umlgroup{O{} m m m}{%
+  \begingroup\umlmagic@obscan{#1}{#2}\umlmagic@grfit{#4}%
+  \edef\umlmagic@tmp{\noexpand\node[uml group,fit=\umlmagic@fitlist,name={#2},\unexpanded{#1}]{};}%
+  \begin{pgfonlayer}{background}\umlmagic@tmp\end{pgfonlayer}%
+  \umlmagic@isempty{#3}\else
+    \node[uml label,anchor=north west,inner sep=1.4mm] at (#2.north west){\umlmagic@guil{#3}};\fi
+  \ifx\umlmagic@obhead\@empty\else
+    \node[anchor=north west,inner sep=1.6mm] at (#2.north west){\umlmagic@font\bfseries\umlmagic@obhead};\fi
+  \def\umlmagic@obpy{0pt}%
+  \ifx\umlmagic@obpre\@empty\else
+    \node[uml label,anchor=north east,inner sep=1.4mm] at (#2.north east)
+      {\umlmagic@guil{precondition} \umlmagic@obpre};\def\umlmagic@obpy{3.6mm}\fi
+  \ifx\umlmagic@obpost\@empty\else
+    \node[uml label,anchor=north east,inner sep=1.4mm] at ([yshift=-\umlmagic@obpy]#2.north east)
+      {\umlmagic@guil{postcondition} \umlmagic@obpost};\fi
+  \ifumlmagic@obexp
+    \node[uml pin] at ([yshift=1.3mm]#2.west){};\node[uml pin] at ([yshift=-1.3mm]#2.west){};
+    \node[uml pin] at ([yshift=1.3mm]#2.east){};\node[uml pin] at ([yshift=-1.3mm]#2.east){};
+  \fi
+  \endgroup}
+\NewDocumentCommand\umlswimlanes{O{} m m m}{%
+  \begingroup\umlmagic@stscan{#1}{#2}%
+  \def\umlmagic@fitlist{}\def\umlmagic@cmrg{0}%
+  \umlmagic@rgstep#4|\umlmagic@qend|%
+  \edef\umlmagic@tmp{\noexpand\path node[inner sep=0pt,fit=\umlmagic@fitlist,name=umlmagic@all]{};}%
+  \umlmagic@tmp
+  \pgfmathtruncatemacro\umlmagic@last{\umlmagic@cmrg-1}%
+  \ifumlmagic@ststacked
+    \path ([yshift=5mm]umlmagic@all.north) coordinate(umlmagic@lb0);
+    \path ([yshift=-5mm]umlmagic@all.south) coordinate(umlmagic@lb\umlmagic@cmrg);
+    \ifnum\umlmagic@cmrg>1
+      \foreach \umlmagic@i in {1,...,\umlmagic@last}{%
+        \pgfmathtruncatemacro\umlmagic@j{\umlmagic@i+1}%
+        \path ($(umlmagic@rg\umlmagic@i.south)!0.5!(umlmagic@rg\umlmagic@j.north)$) coordinate(umlmagic@lb\umlmagic@i);}%
+    \fi
+    \path ([xshift=6mm]umlmagic@all.east) coordinate(umlmagic@xr);
+    \path ([xshift=-6mm]umlmagic@all.west) coordinate(umlmagic@xh);
+    \path ([xshift=-13mm]umlmagic@all.west) coordinate(umlmagic@xl);
+    \foreach \umlmagic@k in {1,...,\umlmagic@cmrg}{%
+      \pgfmathtruncatemacro\umlmagic@p{\umlmagic@k-1}%
+      \draw[uml line] (umlmagic@xl |- umlmagic@lb\umlmagic@p) rectangle (umlmagic@xr |- umlmagic@lb\umlmagic@k);
+      \draw[uml line] (umlmagic@xl |- umlmagic@lb\umlmagic@p) rectangle (umlmagic@xh |- umlmagic@lb\umlmagic@k);}%
+    \def\umlmagic@rnk{0}%
+    \@for\umlmagic@rn:=#3\do{%
+      \edef\umlmagic@rnk{\the\numexpr\umlmagic@rnk+1\relax}%
+      \edef\umlmagic@rp{\the\numexpr\umlmagic@rnk-1\relax}%
+      \edef\umlmagic@tmp{\noexpand\node[rotate=90,font=\noexpand\umlmagic@font]
+        at ($(umlmagic@xl |- umlmagic@lb\umlmagic@rp)!0.5!(umlmagic@xh |- umlmagic@lb\umlmagic@rnk)$)
+        {\noexpand\bfseries\unexpanded\expandafter{\umlmagic@rn}};}%
+      \umlmagic@tmp}%
+  \else
+    \path ([xshift=-6mm]umlmagic@all.west) coordinate(umlmagic@lb0);
+    \path ([xshift=6mm]umlmagic@all.east) coordinate(umlmagic@lb\umlmagic@cmrg);
+    \ifnum\umlmagic@cmrg>1
+      \foreach \umlmagic@i in {1,...,\umlmagic@last}{%
+        \pgfmathtruncatemacro\umlmagic@j{\umlmagic@i+1}%
+        \path ($(umlmagic@rg\umlmagic@i.east)!0.5!(umlmagic@rg\umlmagic@j.west)$) coordinate(umlmagic@lb\umlmagic@i);}%
+    \fi
+    \path ([yshift=-5mm]umlmagic@all.south) coordinate(umlmagic@yb);
+    \path ([yshift=6mm]umlmagic@all.north) coordinate(umlmagic@yt);
+    \path ([yshift=13.5mm]umlmagic@all.north) coordinate(umlmagic@yh);
+    \foreach \umlmagic@k in {1,...,\umlmagic@cmrg}{%
+      \pgfmathtruncatemacro\umlmagic@p{\umlmagic@k-1}%
+      \draw[uml line] (umlmagic@lb\umlmagic@p |- umlmagic@yb) rectangle (umlmagic@lb\umlmagic@k |- umlmagic@yh);
+      \draw[uml line] (umlmagic@lb\umlmagic@p |- umlmagic@yt) -- (umlmagic@lb\umlmagic@k |- umlmagic@yt);}%
+    \def\umlmagic@rnk{0}%
+    \@for\umlmagic@rn:=#3\do{%
+      \edef\umlmagic@rnk{\the\numexpr\umlmagic@rnk+1\relax}%
+      \edef\umlmagic@rp{\the\numexpr\umlmagic@rnk-1\relax}%
+      \edef\umlmagic@tmp{\noexpand\node[font=\noexpand\umlmagic@font]
+        at ($(umlmagic@lb\umlmagic@rp |- umlmagic@yt)!0.5!(umlmagic@lb\umlmagic@rnk |- umlmagic@yh)$)
+        {\noexpand\bfseries\unexpanded\expandafter{\umlmagic@rn}};}%
+      \umlmagic@tmp}%
+  \fi
+  \endgroup}
 %    \end{umlcode}
 % \iffalse
 %</library>
@@ -5790,12 +6161,12 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 # umlmagic - UML 2.5.1 diagrams with TikZ
 
 LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
-defined once, in a shared core, and every diagram type reuses it. Version 0.5.0 has the
+defined once, in a shared core, and every diagram type reuses it. Version 0.6.0 has the
 class diagram (with the examples of the OMG specification and the Jacobson stereotypes
 boundary, control and entity) and the use case diagram (actors, use cases, subject,
 include and extend, with the OMG examples), colour for every element and stereotypes defined
-by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), the package diagram (nesting, imports, merges, models and profiles) and the state machine diagram (states, regions, pseudostates, transitions, graphical transition symbols, protocol state machines); every new diagram type is a new
-minor version, and the complete UML is 1.0.0. Next: activity.
+by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), the package diagram (nesting, imports, merges, models and profiles) and the state machine diagram (states, regions, pseudostates, transitions, graphical transition symbols, protocol state machines) and the activity diagram (actions, control and object nodes, pins, flows, swimlanes, regions, exception handlers); every new diagram type is a new
+minor version, and the complete UML is 1.0.0. Next: component and composite structure.
 
 Web site: https://xexeo.github.io/uml-magic/
 
@@ -5920,8 +6291,8 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 \newcommand\lnsym[1]{\tikz[baseline=-0.6ex,uml diagram]\draw[#1] (0,0) -- (1.9,0);}
 \newcommand\cs[1]{\texttt{\textbackslash#1}}
 \begin{document}
-{\Large\textbf{umlmagic} \hfill quick reference \quad (class, use case, sequence, package and state machine diagrams)}\par\medskip
-\begin{multicols}{2}\small\raggedright\sloppy
+{\Large\textbf{umlmagic} \hfill quick reference \quad (class, use case, sequence, package, state machine and activity diagrams)}\par\medskip
+\begin{multicols}{2}\footnotesize\raggedright\sloppy
 \textbf{Classifiers} \texttt{[keys]\{name\}\{attributes\}\{operations\}}\par
 \cs{umlclass} \cs{umlabstractclass} \cs{umlactiveclass} \cs{umlinterface} \cs{umldatatype}
 \cs{umlenumeration} \cs{umlinstance} \cs{umlstereoclass} \cs{umlpackage} \cs{umlnote}
@@ -5950,6 +6321,14 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 \cs{SignalReceipt} \cs{SignalSend} \cs{Action} \cs{StateMachine}\par
 \cs{Transition}\texttt{\{A -> \textbar trigger [guard] / effect\textbar\ B\}} (\texttt{loop=below}, \texttt{offset=})\par
 \texttt{frame=\{stm Name\}} (any \texttt{umldiagram})\par\smallskip
+\textbf{Activity} (in \texttt{umldiagram})\par
+\cs{ActionNode} \cs{CallBehaviorAction} \cs{SendSignalAction} \cs{AcceptEventAction} \cs{AcceptTimeEvent}
+\cs{InitialNode} \cs{ActivityFinalNode} \cs{FlowFinalNode} \cs{DecisionNode} \cs{MergeNode} \cs{ForkNode} \cs{JoinNode}\par
+\cs{ObjectNode} \cs{CentralBuffer} \cs{DataStore} \cs{SignalObjectNode} \cs{ParameterNode}
+(\texttt{uml in state}, \texttt{uml annotation}) \cs{InputPin} \cs{OutputPin} \cs{Connector}\par
+\cs{ControlFlow} \cs{ObjectFlow} \cs{InterruptingEdge} \cs{ExceptionHandler}\texttt{\{A -> \textbar guard\textbar\ B\}}\par
+\cs{InterruptibleRegion} \cs{StructuredNode} \cs{LoopNode} \cs{ConditionalNode} \cs{ExpansionRegion}
+\cs{ActivityBorder} \cs{Swimlanes}\texttt{\{id\}\{names\}\{a,b\textbar c\}} \cs{Activity}\par\smallskip
 \textbf{Sequence diagram} (\texttt{umlsequence})\par
 \cs{Lifeline} \cs{Message}\texttt{\{a -> b\}\{text\}} (\texttt{->}, \texttt{->>}, \texttt{-{}-{}>})
 \cs{CombinedFragment} \cs{InteractionOperand} \cs{EndCombinedFragment}

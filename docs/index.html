@@ -36,7 +36,7 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 </header>
 <main>
 <h2>What it is</h2>
-<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>0.5.0</b> covers class, use case, sequence, package and state machine diagrams, with the examples of the OMG specification, plus the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
+<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>0.6.0</b> covers class, use case, sequence, package, state machine and activity diagrams, with the examples of the OMG specification, plus the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
 
 <h2>A short syntax, a safe one</h2>
 <p>Nodes chain automatically with an implicit cursor, relations are written as chains, and raw TikZ still works inside. The short commands exist only inside the <code>umldiagram</code> environment, so they never clash with beamer, amsmath or todonotes.</p>
@@ -94,6 +94,21 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 <div class="fig"><img src="ex-state-submachine.png" alt="Submachine state with an exit point"></div>
 <div class="fig"><img src="ex-state-pseudo.png" alt="Pseudostates and a choice"></div>
 <div class="fig"><img src="ex-state-graphic.png" alt="Graphical notation of a transition"></div>
+<h2>Activity diagrams</h2>
+<p>Actions, control and object nodes, pins, flows, swimlanes, interruptible and expansion regions, exception handlers and the activity border (OMG chapters 15 and 16).</p>
+<pre><code>\begin{umldiagram}[colors,frame={act Fulfil order}]
+  \InitialNode[at={(0,0)}]{i}{}
+  \ActionNode[at={(2.8,0)}]{reg}{Register Order}
+  \DecisionNode[at={(6.2,0)}]{d}{}
+  \ActionNode[at={(9.6,0)}]{ship}{Ship Order}
+  \ActionNode[at={(6.2,-2.6)}]{fix}{Restock Item}
+  \ControlFlow{i -&gt; reg}   \ControlFlow{reg -&gt; d}
+  \ControlFlow{d -&gt; |[in stock]| ship}   \ControlFlow{d -&gt; |[else]| fix}
+\end{umldiagram}</code></pre>
+<div class="fig"><img src="ex-activity-flow.png" alt="Activity with a decision and a merge"></div>
+<div class="fig"><img src="ex-activity-swim.png" alt="Swimlanes with fork and join"></div>
+<div class="fig"><img src="ex-activity-nodes.png" alt="Activity nodes"></div>
+<div class="fig"><img src="ex-activity-regions.png" alt="Interruptible region, expansion region and exception handler"></div>
 <h2>Jacobson stereotypes</h2>
 <pre><code>\begin{umldiagram}[LR,gap=2.4cm]
   \Actor{u}{User}  \Boundary{b}{LoginForm}

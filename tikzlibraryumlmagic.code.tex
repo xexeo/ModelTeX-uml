@@ -30,7 +30,7 @@
 \def\umlmagic@midname{umlmid}
 \def\umlmagic@nameat{}
 \def\umlmagic@mergetip{uml triangle}
-\def\umlmagic@kinds{class,interface,enumeration,datatype,instance,note,package,diamond,actor,usecase,subject,state}
+\def\umlmagic@kinds{class,interface,enumeration,datatype,instance,note,package,diamond,actor,usecase,subject,state,activity}
 \definecolor{umlcolor-class}{HTML}{DCE6F7}
 \definecolor{umlcolor-interface}{HTML}{DDF1E0}
 \definecolor{umlcolor-enumeration}{HTML}{FBE9C6}
@@ -43,6 +43,7 @@
 \definecolor{umlcolor-usecase}{HTML}{DDF1E0}
 \definecolor{umlcolor-subject}{HTML}{FFFFFF}
 \definecolor{umlcolor-state}{HTML}{FBEBCF}
+\definecolor{umlcolor-activity}{HTML}{DCEBF7}
 \def\umlmagic@setcolors#1{%
   \edef\umlmagic@tmp{#1}\def\umlmagic@true{true}%
   \@for\umlmagic@k:=\umlmagic@kinds\do{%
@@ -76,6 +77,11 @@
   uml end shift/.code={\def\umlmagic@eshift{#1}},
   uml vertical/.is if=umlmagic@vert,
   uml side name/.is if=umlmagic@sidename,
+  uml bolt/.is if=umlmagic@bolt,
+  uml boltmark/.style={rectangle,draw=none,fill=white,inner sep=0pt,minimum width=3.6mm,
+    minimum height=5.2mm,path picture={\coordinate (umlmagic@pc) at (path picture bounding box.center);
+      \draw[uml line] ([shift={(-0.9mm,2.1mm)}]umlmagic@pc) -- ([shift={(0.7mm,0.3mm)}]umlmagic@pc)
+        -- ([shift={(-0.7mm,-0.3mm)}]umlmagic@pc) -- ([shift={(0.9mm,-2.1mm)}]umlmagic@pc);}},
   uml loop/.store in=\umlmagic@loopdir,
   uml transition/.style={uml tips={}{uml open},uml end shift=3.5mm,uml side name},
   first horizontal/.is if=umlmagic@fh,
@@ -325,6 +331,7 @@
 \def\umlmagic@lp@below#1#2#3{\path (#1) -- (#2) node[uml label,midway,anchor=north,yshift=-8.8mm]{#3};}
 \def\umlmagic@lp@above#1#2#3{\path (#1) -- (#2) node[uml label,midway,anchor=south,yshift=8.8mm]{#3};}
 \newif\ifumlmagic@sidename
+\newif\ifumlmagic@bolt
 \def\umlmagic@name#1#2#3{%
   \umlmagic@isempty{#3}\else
     \ifx\umlmagic@nameat\@empty
@@ -350,6 +357,7 @@
 \NewDocumentCommand\umlrel{O{uml association} m m m}{%
   \begingroup\def\umlmagic@nameat{}\tikzset{#1}%
   \draw[#1] (#2) \umlmagic@route (#3);
+  \ifumlmagic@bolt\path (#2) -- (#3) node[midway,uml boltmark]{};\fi
   \umlmagic@name{#2}{#3}{#4}%
   \endgroup}
 \NewDocumentCommand\umlassoc{O{uml association} m m m m m m m}{%
@@ -686,6 +694,9 @@
 \def\umlmagic@dsl@style@extend{uml dependency}
 \def\umlmagic@dsl@style@link{uml link}
 \def\umlmagic@dsl@style@trans{uml transition}
+\def\umlmagic@dsl@style@flow{uml transition}
+\def\umlmagic@dsl@style@intr{uml transition,uml bolt}
+\def\umlmagic@dsl@style@exc{uml tips={}{},uml bolt,uml side name}
 \def\umlmagic@dsl@style@pimport{uml dependency,uml side name}
 \def\umlmagic@dsl@style@paccess{uml dependency,uml side name}
 \def\umlmagic@dsl@style@pmerge{uml dependency,uml side name}
@@ -1004,6 +1015,45 @@
   \DeclareDocumentCommand\SignalSend{O{} m m}{\umlmagic@dsl@emit\umlsignalsend{##1}{##2}{{##2}{##3}}}%
   \DeclareDocumentCommand\Action{O{} m m}{\umlmagic@dsl@emit\umlaction{##1}{##2}{{##2}{##3}}}%
   \DeclareDocumentCommand\Transition{O{} m}{\umlmagic@dsl@chain{trans}{##1}{##2}}%
+  \DeclareDocumentCommand\ActionNode{O{} m m}{\umlmagic@dsl@emit\umlactnode{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\CallBehaviorAction{O{} m m}{\umlmagic@dsl@emit\umlcallbehavior{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\SendSignalAction{O{} m m}{\umlmagic@dsl@emit\umlsignalsend{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\AcceptEventAction{O{} m m}{\umlmagic@dsl@emit\umlsignalreceipt{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\AcceptTimeEvent{O{} m}{\umlmagic@dsl@psd\umltimeevent{##1}{##2}}%
+  \DeclareDocumentCommand\InitialNode{O{} m}{\umlmagic@dsl@psd\umlinitial{##1}{##2}}%
+  \DeclareDocumentCommand\ActivityFinalNode{O{} m}{\umlmagic@dsl@psd\umlfinal{##1}{##2}}%
+  \DeclareDocumentCommand\FlowFinalNode{O{} m}{\umlmagic@dsl@psd\umlflowfinal{##1}{##2}}%
+  \DeclareDocumentCommand\DecisionNode{O{} m}{\umlmagic@dsl@psd\umldecisionnode{##1}{##2}}%
+  \DeclareDocumentCommand\MergeNode{O{} m}{\umlmagic@dsl@psd\umldecisionnode{##1}{##2}}%
+  \DeclareDocumentCommand\ForkNode{O{} m}{\umlmagic@dsl@psd\umlfork{##1}{##2}}%
+  \DeclareDocumentCommand\JoinNode{O{} m}{\umlmagic@dsl@psd\umlfork{##1}{##2}}%
+  \DeclareDocumentCommand\ObjectNode{O{} m m}{\umlmagic@dsl@emit\umlobjnode{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\ParameterNode{O{} m m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlobjnode{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\SignalObjectNode{O{} m m}{\umlmagic@dsl@emit\umlsigobject{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\CentralBuffer{O{} m m}{\umlmagic@dsl@emit\umlobjnode{uml keyword=centralBuffer,##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\DataStore{O{} m m}{\umlmagic@dsl@emit\umlobjnode{uml keyword=datastore,##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\InputPin{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlpin{##1}{##2}}%
+  \DeclareDocumentCommand\OutputPin{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlpin{##1}{##2}}%
+  \DeclareDocumentCommand\Connector{O{} m m}{\umlmagic@dsl@emit\umlconnector{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\InterruptibleRegion{O{} m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlgroup{##1}{##2}{{##2}{}{##3}}}%
+  \DeclareDocumentCommand\StructuredNode{O{} m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlgroup{##1}{##2}{{##2}{structured}{##3}}}%
+  \DeclareDocumentCommand\LoopNode{O{} m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlgroup{##1}{##2}{{##2}{loopNode}{##3}}}%
+  \DeclareDocumentCommand\ConditionalNode{O{} m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlgroup{##1}{##2}{{##2}{conditionalNode}{##3}}}%
+  \DeclareDocumentCommand\ExpansionRegion{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlgroup{uml expansion,##1}{##2}{{##2}{##3}{##4}}}%
+  \DeclareDocumentCommand\ActivityBorder{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlgroup{uml border,uml heading={##3},##1}{##2}{{##2}{}{##4}}}%
+  \DeclareDocumentCommand\Swimlanes{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlswimlanes{##1}{##2}{{##2}{##3}{##4}}}%
+  \DeclareDocumentCommand\ControlFlow{O{} m}{\umlmagic@dsl@chain{flow}{##1}{##2}}%
+  \DeclareDocumentCommand\ObjectFlow{O{} m}{\umlmagic@dsl@chain{flow}{##1}{##2}}%
+  \DeclareDocumentCommand\InterruptingEdge{O{} m}{\umlmagic@dsl@chain{intr}{##1}{##2}}%
+  \DeclareDocumentCommand\ExceptionHandler{O{} m}{\umlmagic@dsl@chain{exc}{##1}{##2}}%
+  \DeclareDocumentCommand\Activity{O{} m m}{\umlmagic@dsl@two\umlactivity{##1}{##2}{##3}}%
   \DeclareDocumentCommand\ProtocolTransition{O{} m}{\umlmagic@dsl@chain{trans}{##1}{##2}}%
 }
 \def\umlmagic@frametab#1#2{%
@@ -1247,6 +1297,156 @@
   \node[uml send,name={#2},#1]{\umlmagic@font #3};}
 \NewDocumentCommand\umlaction{O{} m m}{%
   \node[uml action,name={#2},#1]{\umlmagic@font #3};}
+\newif\ifumlmagic@obexp
+\tikzset{
+  uml in state/.code={}, uml annotation/.code={}, uml keyword/.code={}, uml heading/.code={},
+  uml pre/.code={}, uml post/.code={}, uml expansion/.code={},
+  uml activity/.style={uml box,rounded corners=3.2mm,fill=umlfill-activity,inner sep=2mm,
+    minimum height=8mm,minimum width=14mm,align=center},
+  uml object/.style={uml box,fill=umlfill-instance,inner sep=2mm,minimum height=7mm,
+    minimum width=12mm,align=center},
+  uml sigobject/.style={uml send,uml fillkind=instance},
+  uml pin/.style={rectangle,draw=black,line width=\umlmagic@lw,fill=white,minimum size=2.6mm,
+    inner sep=0pt,outer sep=0pt},
+  uml connector/.style={circle,draw=black,line width=\umlmagic@lw,fill=white,minimum size=4.8mm,
+    inner sep=0pt,outer sep=0pt,font=\umlmagic@labelfont},
+  uml flowfinal/.style={circle,draw=black,line width=\umlmagic@lw,fill=white,minimum size=5.4mm,
+    inner sep=0pt,outer sep=0pt,
+    path picture={\coordinate (umlmagic@pc) at (path picture bounding box.center);
+      \draw[uml line] ([shift={(-1.35mm,-1.35mm)}]umlmagic@pc) -- ([shift={(1.35mm,1.35mm)}]umlmagic@pc)
+        ([shift={(-1.35mm,1.35mm)}]umlmagic@pc) -- ([shift={(1.35mm,-1.35mm)}]umlmagic@pc);}},
+  uml decision/.style={uml choice,fill=umlfill-activity,minimum width=6.4mm,minimum height=6.4mm},
+  uml timeevent/.style={rectangle,draw=none,minimum width=4mm,minimum height=5mm,inner sep=0pt,
+    outer sep=0pt,
+    path picture={\coordinate (umlmagic@pc) at (path picture bounding box.center);
+      \draw[uml line,fill=white] ([shift={(-1.6mm,2.1mm)}]umlmagic@pc) -- ([shift={(1.6mm,2.1mm)}]umlmagic@pc)
+        -- ([shift={(-1.6mm,-2.1mm)}]umlmagic@pc) -- ([shift={(1.6mm,-2.1mm)}]umlmagic@pc) -- cycle;}},
+  uml group/.style={draw=black,dashed,line width=\umlmagic@lw,rounded corners=3.5mm,
+    inner xsep=3.5mm,inner ysep=5.2mm},
+  uml border/.style={solid,inner xsep=11mm,inner ysep=11mm}}
+\def\umlmagic@obscan#1#2{%
+  \def\umlmagic@obstate{}\def\umlmagic@obann{}\def\umlmagic@obkw{}\def\umlmagic@obhead{}%
+  \def\umlmagic@obpre{}\def\umlmagic@obpost{}\umlmagic@obexpfalse
+  \pgfkeys{/umlmagic/ob/.cd,
+    uml in state/.code={\def\umlmagic@obstate{##1}},
+    uml annotation/.code={\def\umlmagic@obann{##1}},
+    uml keyword/.code={\def\umlmagic@obkw{##1}},
+    uml heading/.code={\def\umlmagic@obhead{##1}},
+    uml pre/.code={\def\umlmagic@obpre{##1}},
+    uml post/.code={\def\umlmagic@obpost{##1}},
+    uml expansion/.code={\umlmagic@obexptrue},
+    .unknown/.code={},#1}}
+\def\umlmagic@obtext#1{%
+  \def\umlmagic@obl{}%
+  \ifx\umlmagic@obkw\@empty\else
+    \edef\umlmagic@obl{\noexpand\umlmagic@guil{\umlmagic@obkw}\noexpand\\}\fi
+  \edef\umlmagic@obl{\unexpanded\expandafter{\umlmagic@obl}\unexpanded{#1}}%
+  \ifx\umlmagic@obstate\@empty\else
+    \edef\umlmagic@obl{\unexpanded\expandafter{\umlmagic@obl}\noexpand\\\noexpand\relax[\umlmagic@obstate]}\fi
+  \umlmagic@font\begin{tabular}{@{}c@{}}\umlmagic@obl\end{tabular}}
+\NewDocumentCommand\umlobjnode{O{} m m}{%
+  \begingroup\umlmagic@obscan{#1}{#2}%
+  \edef\umlmagic@tmp{\noexpand\node[uml object,name={#2},\unexpanded{#1}]%
+    {\noexpand\umlmagic@obtext{\unexpanded{#3}}};}%
+  \umlmagic@tmp
+  \ifx\umlmagic@obann\@empty\else
+    \node[uml label,anchor=north] at (#2.south){\{\umlmagic@obann\}};\fi
+  \endgroup}
+\NewDocumentCommand\umlsigobject{O{} m m}{%
+  \node[uml sigobject,name={#2},#1]{\umlmagic@font #3};}
+\NewDocumentCommand\umlactnode{O{} m m}{%
+  \node[uml activity,name={#2},#1]{\umlmagic@font #3};}
+\NewDocumentCommand\umlcallbehavior{O{} m m}{%
+  \node[uml activity,name={#2},inner xsep=6.4mm,#1]{\umlmagic@font #3};
+  \coordinate (umlmagic@rk) at ([shift={(-3.4mm,1.2mm)}]#2.south east);
+  \draw[uml line] (umlmagic@rk) -- ++(0,2.6mm) ++(-1.5mm,0) -- ++(3mm,0)
+    ++(-3mm,0) -- ++(0,-1.4mm) ++(3mm,0) -- ++(0,1.4mm);}
+\NewDocumentCommand\umlconnector{O{} m m}{%
+  \node[uml connector,name={#2},#1]{#3};}
+\umlmagic@defpseudo{pin}{uml pin}
+\umlmagic@defpseudo{flowfinal}{uml flowfinal}
+\umlmagic@defpseudo{decisionnode}{uml decision}
+\umlmagic@defpseudo{timeevent}{uml timeevent}
+\NewDocumentCommand\umlactivity{O{} m m m}{%
+  \umlstereoclass[#1]{activity}{#2}{#3}{#4}}
+\def\umlmagic@grfit#1{%
+  \def\umlmagic@fitlist{}%
+  \@for\umlmagic@fk:=#1\do{\edef\umlmagic@fitlist{\umlmagic@fitlist(\umlmagic@fk)}}}
+\NewDocumentCommand\umlgroup{O{} m m m}{%
+  \begingroup\umlmagic@obscan{#1}{#2}\umlmagic@grfit{#4}%
+  \edef\umlmagic@tmp{\noexpand\node[uml group,fit=\umlmagic@fitlist,name={#2},\unexpanded{#1}]{};}%
+  \begin{pgfonlayer}{background}\umlmagic@tmp\end{pgfonlayer}%
+  \umlmagic@isempty{#3}\else
+    \node[uml label,anchor=north west,inner sep=1.4mm] at (#2.north west){\umlmagic@guil{#3}};\fi
+  \ifx\umlmagic@obhead\@empty\else
+    \node[anchor=north west,inner sep=1.6mm] at (#2.north west){\umlmagic@font\bfseries\umlmagic@obhead};\fi
+  \def\umlmagic@obpy{0pt}%
+  \ifx\umlmagic@obpre\@empty\else
+    \node[uml label,anchor=north east,inner sep=1.4mm] at (#2.north east)
+      {\umlmagic@guil{precondition} \umlmagic@obpre};\def\umlmagic@obpy{3.6mm}\fi
+  \ifx\umlmagic@obpost\@empty\else
+    \node[uml label,anchor=north east,inner sep=1.4mm] at ([yshift=-\umlmagic@obpy]#2.north east)
+      {\umlmagic@guil{postcondition} \umlmagic@obpost};\fi
+  \ifumlmagic@obexp
+    \node[uml pin] at ([yshift=1.3mm]#2.west){};\node[uml pin] at ([yshift=-1.3mm]#2.west){};
+    \node[uml pin] at ([yshift=1.3mm]#2.east){};\node[uml pin] at ([yshift=-1.3mm]#2.east){};
+  \fi
+  \endgroup}
+\NewDocumentCommand\umlswimlanes{O{} m m m}{%
+  \begingroup\umlmagic@stscan{#1}{#2}%
+  \def\umlmagic@fitlist{}\def\umlmagic@cmrg{0}%
+  \umlmagic@rgstep#4|\umlmagic@qend|%
+  \edef\umlmagic@tmp{\noexpand\path node[inner sep=0pt,fit=\umlmagic@fitlist,name=umlmagic@all]{};}%
+  \umlmagic@tmp
+  \pgfmathtruncatemacro\umlmagic@last{\umlmagic@cmrg-1}%
+  \ifumlmagic@ststacked
+    \path ([yshift=5mm]umlmagic@all.north) coordinate(umlmagic@lb0);
+    \path ([yshift=-5mm]umlmagic@all.south) coordinate(umlmagic@lb\umlmagic@cmrg);
+    \ifnum\umlmagic@cmrg>1
+      \foreach \umlmagic@i in {1,...,\umlmagic@last}{%
+        \pgfmathtruncatemacro\umlmagic@j{\umlmagic@i+1}%
+        \path ($(umlmagic@rg\umlmagic@i.south)!0.5!(umlmagic@rg\umlmagic@j.north)$) coordinate(umlmagic@lb\umlmagic@i);}%
+    \fi
+    \path ([xshift=6mm]umlmagic@all.east) coordinate(umlmagic@xr);
+    \path ([xshift=-6mm]umlmagic@all.west) coordinate(umlmagic@xh);
+    \path ([xshift=-13mm]umlmagic@all.west) coordinate(umlmagic@xl);
+    \foreach \umlmagic@k in {1,...,\umlmagic@cmrg}{%
+      \pgfmathtruncatemacro\umlmagic@p{\umlmagic@k-1}%
+      \draw[uml line] (umlmagic@xl |- umlmagic@lb\umlmagic@p) rectangle (umlmagic@xr |- umlmagic@lb\umlmagic@k);
+      \draw[uml line] (umlmagic@xl |- umlmagic@lb\umlmagic@p) rectangle (umlmagic@xh |- umlmagic@lb\umlmagic@k);}%
+    \def\umlmagic@rnk{0}%
+    \@for\umlmagic@rn:=#3\do{%
+      \edef\umlmagic@rnk{\the\numexpr\umlmagic@rnk+1\relax}%
+      \edef\umlmagic@rp{\the\numexpr\umlmagic@rnk-1\relax}%
+      \edef\umlmagic@tmp{\noexpand\node[rotate=90,font=\noexpand\umlmagic@font]
+        at ($(umlmagic@xl |- umlmagic@lb\umlmagic@rp)!0.5!(umlmagic@xh |- umlmagic@lb\umlmagic@rnk)$)
+        {\noexpand\bfseries\unexpanded\expandafter{\umlmagic@rn}};}%
+      \umlmagic@tmp}%
+  \else
+    \path ([xshift=-6mm]umlmagic@all.west) coordinate(umlmagic@lb0);
+    \path ([xshift=6mm]umlmagic@all.east) coordinate(umlmagic@lb\umlmagic@cmrg);
+    \ifnum\umlmagic@cmrg>1
+      \foreach \umlmagic@i in {1,...,\umlmagic@last}{%
+        \pgfmathtruncatemacro\umlmagic@j{\umlmagic@i+1}%
+        \path ($(umlmagic@rg\umlmagic@i.east)!0.5!(umlmagic@rg\umlmagic@j.west)$) coordinate(umlmagic@lb\umlmagic@i);}%
+    \fi
+    \path ([yshift=-5mm]umlmagic@all.south) coordinate(umlmagic@yb);
+    \path ([yshift=6mm]umlmagic@all.north) coordinate(umlmagic@yt);
+    \path ([yshift=13.5mm]umlmagic@all.north) coordinate(umlmagic@yh);
+    \foreach \umlmagic@k in {1,...,\umlmagic@cmrg}{%
+      \pgfmathtruncatemacro\umlmagic@p{\umlmagic@k-1}%
+      \draw[uml line] (umlmagic@lb\umlmagic@p |- umlmagic@yb) rectangle (umlmagic@lb\umlmagic@k |- umlmagic@yh);
+      \draw[uml line] (umlmagic@lb\umlmagic@p |- umlmagic@yt) -- (umlmagic@lb\umlmagic@k |- umlmagic@yt);}%
+    \def\umlmagic@rnk{0}%
+    \@for\umlmagic@rn:=#3\do{%
+      \edef\umlmagic@rnk{\the\numexpr\umlmagic@rnk+1\relax}%
+      \edef\umlmagic@rp{\the\numexpr\umlmagic@rnk-1\relax}%
+      \edef\umlmagic@tmp{\noexpand\node[font=\noexpand\umlmagic@font]
+        at ($(umlmagic@lb\umlmagic@rp |- umlmagic@yt)!0.5!(umlmagic@lb\umlmagic@rnk |- umlmagic@yh)$)
+        {\noexpand\bfseries\unexpanded\expandafter{\umlmagic@rn}};}%
+      \umlmagic@tmp}%
+  \fi
+  \endgroup}
 \umlsetkeyword{create}{create}
 \umlsetkeyword{destroy}{destroy}
 \newif\ifumlmagic@sq@act

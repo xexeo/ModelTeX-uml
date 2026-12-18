@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 - 2026-12-18
+- Activity diagram (OMG chapters 15 and 16): `ActionNode`, `CallBehaviorAction` (rake), `SendSignalAction`, `AcceptEventAction`, `AcceptTimeEvent` (hourglass).
+- Control nodes `InitialNode`, `ActivityFinalNode`, `FlowFinalNode`, `DecisionNode`, `MergeNode`, `ForkNode`, `JoinNode`; object nodes `ObjectNode` (states, annotations), `CentralBuffer`, `DataStore`, `SignalObjectNode`, `ParameterNode`; `InputPin`, `OutputPin`, `Connector`.
+- Flows `ControlFlow`, `ObjectFlow`, `InterruptingEdge` and `ExceptionHandler` (lightning bolt, key `uml bolt`).
+- Groups `InterruptibleRegion`, `StructuredNode`, `LoopNode`, `ConditionalNode`, `ExpansionRegion`, `ActivityBorder` (with pre- and postconditions) and `Swimlanes` (vertical or horizontal); `Activity` in class notation.
+- Colour kind `activity`; six new examples.
+
 ## 0.5.0 - 2026-12-18
 - State machine diagram (OMG chapter 14): `State` (name, internal compartment, invariant, name tab, decomposition icon), `CompositeState` (regions separated by `|`, dashed dividers, `uml stacked`, region names, internal behaviours), `SubmachineState`, `StateList`.
 - Pseudostates: `Initial`, `FinalState`, `Junction`, `Merge`, `Choice`, `ShallowHistory`, `DeepHistory`, `Terminate`, `Fork`, `Join`, `EntryPoint`, `ExitPoint`.
