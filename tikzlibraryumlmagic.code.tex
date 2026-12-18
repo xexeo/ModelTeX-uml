@@ -1034,6 +1034,15 @@
   \DeclareDocumentCommand\DataStore{O{} m m}{\umlmagic@dsl@emit\umlobjnode{uml keyword=datastore,##1}{##2}{{##2}{##3}}}%
   \DeclareDocumentCommand\InputPin{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlpin{##1}{##2}}%
   \DeclareDocumentCommand\OutputPin{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlpin{##1}{##2}}%
+  \DeclareDocumentCommand\ControlPin{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlpin{uml annotation=control,##1}{##2}}%
+  \DeclareDocumentCommand\ValuePin{O{} m m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlpin{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\Pin{O{} m}{\umlmagic@dsl@psd\umlpin{##1}{##2}}%
+  \DeclareDocumentCommand\ParameterSet{O{} m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlgroup{solid,rounded corners=0pt,inner xsep=0.9mm,inner ysep=0.9mm,##1}{##2}{{##2}{}{##3}}}%
+  \DeclareDocumentCommand\LocalPrecondition{O{} m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@emit\umlnote{##1}{##2}{{\umlmagic@guil{localPrecondition}\\ ##3}}}%
+  \DeclareDocumentCommand\LocalPostcondition{O{} m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@emit\umlnote{##1}{##2}{{\umlmagic@guil{localPostcondition}\\ ##3}}}%
   \DeclareDocumentCommand\Connector{O{} m m}{\umlmagic@dsl@emit\umlconnector{##1}{##2}{{##2}{##3}}}%
   \DeclareDocumentCommand\InterruptibleRegion{O{} m m}{%
     \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlgroup{##1}{##2}{{##2}{}{##3}}}%
@@ -1363,7 +1372,50 @@
     ++(-3mm,0) -- ++(0,-1.4mm) ++(3mm,0) -- ++(0,1.4mm);}
 \NewDocumentCommand\umlconnector{O{} m m}{%
   \node[uml connector,name={#2},#1]{#3};}
-\umlmagic@defpseudo{pin}{uml pin}
+\newif\ifumlmagic@pnstream
+\tikzset{uml pin arrow/.code={}, uml stream/.code={}, uml exception/.code={},
+  uml pinpic/.style={path picture={\coordinate (umlmagic@pc) at (path picture bounding box.center);
+    \draw[-{Stealth[length=1.3mm,width=1.1mm]},\umlmagic@pncol,line width=0.5pt]
+      ([shift={\umlmagic@pnp}]umlmagic@pc) -- ([shift={\umlmagic@pnq}]umlmagic@pc);}}}
+\def\umlmagic@pnd@right{\def\umlmagic@pnp{(-0.8mm,0)}\def\umlmagic@pnq{(0.35mm,0)}}
+\def\umlmagic@pnd@left{\def\umlmagic@pnp{(0.8mm,0)}\def\umlmagic@pnq{(-0.35mm,0)}}
+\def\umlmagic@pnd@up{\def\umlmagic@pnp{(0,-0.8mm)}\def\umlmagic@pnq{(0,0.35mm)}}
+\def\umlmagic@pnd@down{\def\umlmagic@pnp{(0,0.8mm)}\def\umlmagic@pnq{(0,-0.35mm)}}
+\def\umlmagic@ex@right{\draw[uml line] ([shift={(3.6mm,3mm)}]\umlmagic@stid.center) -- ++(-0.9mm,-1.8mm) -- ++(1.8mm,0) -- cycle;}
+\def\umlmagic@ex@left{\draw[uml line] ([shift={(-3.6mm,3mm)}]\umlmagic@stid.center) -- ++(-0.9mm,-1.8mm) -- ++(1.8mm,0) -- cycle;}
+\def\umlmagic@ex@above{\draw[uml line] ([shift={(2.2mm,5mm)}]\umlmagic@stid.center) -- ++(-0.9mm,-1.8mm) -- ++(1.8mm,0) -- cycle;}
+\def\umlmagic@ex@below{\draw[uml line] ([shift={(2.2mm,-3.2mm)}]\umlmagic@stid.center) -- ++(-0.9mm,-1.8mm) -- ++(1.8mm,0) -- cycle;}
+\def\umlmagic@pnscan#1#2{%
+  \umlmagic@obscan{#1}{#2}\umlmagic@psscan{#1}{#2}%
+  \def\umlmagic@pnarr{}\def\umlmagic@pnexc{}\umlmagic@pnstreamfalse
+  \pgfkeys{/umlmagic/pn/.cd,
+    uml pin arrow/.code={\def\umlmagic@pnarr{##1}},
+    uml stream/.code={\umlmagic@pnstreamtrue},
+    uml exception/.code={\def\umlmagic@pnexc{##1}},
+    .unknown/.code={},#1}}
+\def\umlmagic@addline#1{%
+  \ifx\umlmagic@obl\@empty\edef\umlmagic@obl{\unexpanded{#1}}%
+  \else\edef\umlmagic@obl{\unexpanded\expandafter{\umlmagic@obl}\noexpand\\\noexpand\relax\unexpanded{#1}}\fi}
+\NewDocumentCommand\umlpin{O{} m m}{%
+  \begingroup\umlmagic@pnscan{#1}{#2}%
+  \def\umlmagic@pncol{black}\ifumlmagic@pnstream\def\umlmagic@pncol{white}\fi
+  \ifx\umlmagic@pnarr\@empty\else\csname umlmagic@pnd@\umlmagic@pnarr\endcsname\fi
+  \edef\umlmagic@tmp{\noexpand\node[uml pin,\ifumlmagic@pnstream fill=black,\fi
+    \ifx\umlmagic@pnarr\@empty\else uml pinpic,\fi name={#2},\unexpanded{#1}]{};}%
+  \umlmagic@tmp
+  \def\umlmagic@obl{}%
+  \umlmagic@isempty{#3}\else\umlmagic@addline{#3}\fi
+  \ifx\umlmagic@obstate\@empty\else\umlmagic@addline{[\umlmagic@obstate]}\fi
+  \ifx\umlmagic@obann\@empty\else\umlmagic@addline{\{\umlmagic@obann\}}\fi
+  \ifx\umlmagic@obl\@empty\else
+    \expandafter\let\expandafter\umlmagic@pa\csname umlmagic@pa@\umlmagic@pspos\endcsname
+    \expandafter\let\expandafter\umlmagic@pb\csname umlmagic@pb@\umlmagic@pspos\endcsname
+    \edef\umlmagic@tmp{\noexpand\node[uml label,anchor=\umlmagic@pa] at (\umlmagic@stid.\umlmagic@pb)%
+      {\noexpand\begin{tabular}{@{}c@{}}\unexpanded\expandafter{\umlmagic@obl}\noexpand\end{tabular}};}%
+    \umlmagic@tmp
+  \fi
+  \ifx\umlmagic@pnexc\@empty\else\csname umlmagic@ex@\umlmagic@pnexc\endcsname\fi
+  \endgroup}
 \umlmagic@defpseudo{flowfinal}{uml flowfinal}
 \umlmagic@defpseudo{decisionnode}{uml decision}
 \umlmagic@defpseudo{timeevent}{uml timeevent}

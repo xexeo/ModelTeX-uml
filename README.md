@@ -1,7 +1,7 @@
 # umlmagic - UML 2.5.1 diagrams with TikZ
 
 LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
-defined once, in a shared core, and every diagram type reuses it. Version 0.6.0 has the
+defined once, in a shared core, and every diagram type reuses it. Version 0.6.1 has the
 class diagram (with the examples of the OMG specification and the Jacobson stereotypes
 boundary, control and entity) and the use case diagram (actors, use cases, subject,
 include and extend, with the OMG examples), colour for every element and stereotypes defined

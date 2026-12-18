@@ -80,6 +80,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
           \file{umlmagic-ex-act-objects.tex}{\from{umlmagic.dtx}{ex-act-objects}}
           \file{umlmagic-ex-act-regions.tex}{\from{umlmagic.dtx}{ex-act-regions}}
           \file{umlmagic-ex-act-params.tex}{\from{umlmagic.dtx}{ex-act-params}}
+          \file{umlmagic-ex-act-pins.tex}{\from{umlmagic.dtx}{ex-act-pins}}
           \file{umlmagic-ex-composite.tex}{\from{umlmagic.dtx}{ex-composite}}
           \file{umlmagic-ex-assocclass.tex}{\from{umlmagic.dtx}{ex-assocclass}}
           \file{umlmagic-ex-qualified.tex}{\from{umlmagic.dtx}{ex-qualified}}
@@ -105,7 +106,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \usepackage[hidelinks]{hyperref}
 \AtBeginDocument{\hypersetup{hidelinks}}
 \newcommand\TikZ{Ti\emph{k}Z}
-\def\umlmagicversion{0.6.0}
+\def\umlmagicversion{0.6.1}
 \def\umlmagicdate{2026/12/18}
 \DisableCrossrefs
 \setlength{\parindent}{0pt}
@@ -1150,7 +1151,8 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % \item[Actions] \cs{ActionNode}\marg{id}\marg{text}, \cs{CallBehaviorAction} (with the rake), \cs{SendSignalAction} and \cs{AcceptEventAction} (the pentagons of the state machine), and \cs{AcceptTimeEvent}\marg{id}\oarg{label} (the hourglass; the optional last group is the label put beside it).
 % \item[Control nodes] \cs{InitialNode}, \cs{ActivityFinalNode}, \cs{FlowFinalNode}, \cs{DecisionNode} and \cs{MergeNode} (the diamond, the condition written beside it, \texttt{uml pos=} chooses the side), and \cs{ForkNode} and \cs{JoinNode} (a bar; \texttt{uml horizontal} lays it down and \texttt{minimum width=} lengthens it). A \texttt{joinSpec} is the label of the join.
 % \item[Object nodes] \cs{ObjectNode}\marg{id}\marg{name:type}, with the keys \texttt{uml in state=}\meta{states} (the states in brackets under the name) and \texttt{uml annotation=}\meta{text} (the text in braces under the node, such as \texttt{upperBound=3, ordering=FIFO} or \texttt{stream}); \cs{CentralBuffer} and \cs{DataStore} (with their keywords); \cs{SignalObjectNode} (the pentagon); \cs{ParameterNode}, an object node that the diagram places on the border of the activity.
-% \item[Pins and connectors] \cs{InputPin} and \cs{OutputPin} are squares put on the border of an action with \texttt{at=\{(a.east)\}}; \cs{Connector}\marg{id}\marg{name} is the small circle that replaces a long edge.
+% \item[Pins] \cs{InputPin} and \cs{OutputPin}\oarg{keys}\marg{id}\marg{label} are squares put on the border of an action with \texttt{at=\{(a.east)\}}; the label (\texttt{name: type}) is written beside them, on the side given by \texttt{uml pos}. Keys: \texttt{uml pin arrow=right}, \texttt{left}, \texttt{up} or \texttt{down} (the arrow inside the square, toward the action for an input pin and away from it for an output pin); \texttt{uml stream} (the filled square of a streaming parameter, with the arrow in white); \texttt{uml in state=} (the state in brackets under the name); \texttt{uml annotation=} (the text in braces: \texttt{stream}, \texttt{nonstream}, \texttt{control}); \texttt{uml exception=}\meta{side} (the small triangle of an exception pin, on the side where the edge leaves). \cs{ControlPin} is a pin with \texttt{\{control\}}; \cs{ValuePin}\marg{id}\marg{value} writes the value beside the pin; \cs{Pin} is the standalone pin of figure 16.6, placed by the cursor or by \texttt{at} between two flows (\texttt{a -> p -> b}); \cs{ParameterSet}\marg{id}\marg{pins} draws the rectangle of a parameter set around the pins given. The effect of a parameter is the label of the flow, \texttt{\{input effect\}}. \cs{LocalPrecondition} and \cs{LocalPostcondition}\oarg{for=\meta{action}}\marg{id}\marg{constraint} are the notes of figure 16.3.
+% \item[Connectors] \cs{Connector}\marg{id}\marg{name} is the small circle that replaces a long edge.
 % \item[Flows] \cs{ControlFlow}\marg{A -> \textbar guard\textbar\ B} and \cs{ObjectFlow} draw the open arrow; the label is the guard in brackets, the weight \texttt{\{weight=n\}} or a keyword such as \guillemotleft multicast\guillemotright. \cs{InterruptingEdge} has the lightning bolt on a straight line, and \cs{ExceptionHandler}\marg{protected -> handlerinput} draws the bolt to the small square of the handler, with the type of the exception as label.
 % \item[Groups] drawn around nodes that already exist, given as a list: \cs{InterruptibleRegion}\marg{id}\marg{members}, \cs{StructuredNode}, \cs{LoopNode} and \cs{ConditionalNode} (with their keywords), \cs{ExpansionRegion}\marg{id}\marg{iterative, parallel or stream}\marg{members} (with the squares of the input and output collections), and \cs{ActivityBorder}\oarg{keys}\marg{id}\marg{name}\marg{members}, the round-cornered border of the activity, with \texttt{uml pre=} and \texttt{uml post=} for the pre- and postconditions. Parameter nodes are put on the border with \texttt{at=\{(id.west)\}}.
 % \item[Swimlanes] \cs{Swimlanes}\marg{id}\marg{names}\marg{lists} draws the partitions around the members of each lane; the lists are separated by a bar, as the regions of a composite state, \texttt{a,b\textbar c,d}. The lanes are vertical, or horizontal with \texttt{uml stacked}. The alternative notation, the name of the partition in parentheses over the name of the node, is plain text in the node.
@@ -1270,6 +1272,40 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \ExceptionHandler{chg -> |PaymentError| hp}
 \end{umldiagram}
 %</ex-act-regions>
+% \fi
+% \umlexample{act-pins}{Pin notations: names, arrows, streaming, exception, standalone, value and control pins, parameter sets and local conditions (OMG, figures 16.3 to 16.6 and 16.19 to 16.23)}
+% \iffalse
+%<*ex-act-pins>
+\begin{umldiagram}[colors,straight]
+  \ActionNode[at={(0,0)},minimum width=24mm]{a1}{Fill Order}
+  \InputPin[at={(a1.west)},uml pin arrow=right,uml pos=left]{i1}{order: Order}
+  \OutputPin[at={(a1.east)},uml pin arrow=right,uml pos=right]{o1}{filled}
+  \ActionNode[at={(7.8,0)},minimum width=24mm]{a2}{Ship Order}
+  \InputPin[at={(a2.west)},uml stream,uml pin arrow=right,uml annotation=stream,uml pos=left]{i2}{lines}
+  \OutputPin[at={(a2.east)},uml stream,uml in state=shipped,uml pos=right]{o2}{parcel}
+  \ActionNode[at={(15.4,0)},minimum width=24mm]{a3}{Charge Card}
+  \OutputPin[at={(a3.east)},uml exception=right,uml pos=below]{o3}{error}
+  \ActionNode[at={(19.8,0)},minimum width=20mm]{h}{Notify}
+  \InputPin[at={(h.west)}]{ih}{}
+  \ObjectFlow{o3 -> ih}
+  \ActionNode[at={(0,-3.2)}]{b1}{Pack}
+  \Pin[at={(3.2,-3.2)},uml pos=above]{sp}{Parcel}
+  \ActionNode[at={(6.4,-3.2)}]{b2}{Label}
+  \ObjectFlow{b1 -> sp -> b2}
+  \ActionNode[at={(11,-3.2)},minimum width=24mm]{ad}{Add}
+  \ValuePin[at={(ad.west)},uml pos=left]{vp}{5}
+  \ControlPin[at={(ad.east)},uml pos=right]{cp}{}
+  \ActionNode[at={(3,-7)},minimum height=26mm,minimum width=24mm]{c}{Process}
+  \InputPin[at={([yshift=6mm]c.west)}]{p1}{}
+  \InputPin[at={([yshift=3.4mm]c.west)}]{p2}{}
+  \InputPin[at={([yshift=-5mm]c.west)}]{p3}{}
+  \ParameterSet{ps1}{p1,p2}
+  \ParameterSet{ps2}{p3}
+  \ActionNode[at={(10,-6.8)}]{d}{Dispense Drink}
+  \LocalPrecondition[for=d,at={(10,-4.8)}]{lp}{coin inserted}
+  \LocalPostcondition[for=d,at={(10,-8.9)}]{lq}{drink dispensed}
+\end{umldiagram}
+%</ex-act-pins>
 % \fi
 % \umlexample{act-params}{An activity with its border, parameter nodes, pre- and postconditions, and the class notation (OMG, figures 15.2 and 15.3)}
 % \iffalse
@@ -2833,6 +2869,15 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \DeclareDocumentCommand\DataStore{O{} m m}{\umlmagic@dsl@emit\umlobjnode{uml keyword=datastore,##1}{##2}{{##2}{##3}}}%
   \DeclareDocumentCommand\InputPin{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlpin{##1}{##2}}%
   \DeclareDocumentCommand\OutputPin{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlpin{##1}{##2}}%
+  \DeclareDocumentCommand\ControlPin{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlpin{uml annotation=control,##1}{##2}}%
+  \DeclareDocumentCommand\ValuePin{O{} m m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlpin{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\Pin{O{} m}{\umlmagic@dsl@psd\umlpin{##1}{##2}}%
+  \DeclareDocumentCommand\ParameterSet{O{} m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlgroup{solid,rounded corners=0pt,inner xsep=0.9mm,inner ysep=0.9mm,##1}{##2}{{##2}{}{##3}}}%
+  \DeclareDocumentCommand\LocalPrecondition{O{} m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@emit\umlnote{##1}{##2}{{\umlmagic@guil{localPrecondition}\\ ##3}}}%
+  \DeclareDocumentCommand\LocalPostcondition{O{} m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@emit\umlnote{##1}{##2}{{\umlmagic@guil{localPostcondition}\\ ##3}}}%
   \DeclareDocumentCommand\Connector{O{} m m}{\umlmagic@dsl@emit\umlconnector{##1}{##2}{{##2}{##3}}}%
   \DeclareDocumentCommand\InterruptibleRegion{O{} m m}{%
     \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlgroup{##1}{##2}{{##2}{}{##3}}}%
@@ -3202,7 +3247,50 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
     ++(-3mm,0) -- ++(0,-1.4mm) ++(3mm,0) -- ++(0,1.4mm);}
 \NewDocumentCommand\umlconnector{O{} m m}{%
   \node[uml connector,name={#2},#1]{#3};}
-\umlmagic@defpseudo{pin}{uml pin}
+\newif\ifumlmagic@pnstream
+\tikzset{uml pin arrow/.code={}, uml stream/.code={}, uml exception/.code={},
+  uml pinpic/.style={path picture={\coordinate (umlmagic@pc) at (path picture bounding box.center);
+    \draw[-{Stealth[length=1.3mm,width=1.1mm]},\umlmagic@pncol,line width=0.5pt]
+      ([shift={\umlmagic@pnp}]umlmagic@pc) -- ([shift={\umlmagic@pnq}]umlmagic@pc);}}}
+\def\umlmagic@pnd@right{\def\umlmagic@pnp{(-0.8mm,0)}\def\umlmagic@pnq{(0.35mm,0)}}
+\def\umlmagic@pnd@left{\def\umlmagic@pnp{(0.8mm,0)}\def\umlmagic@pnq{(-0.35mm,0)}}
+\def\umlmagic@pnd@up{\def\umlmagic@pnp{(0,-0.8mm)}\def\umlmagic@pnq{(0,0.35mm)}}
+\def\umlmagic@pnd@down{\def\umlmagic@pnp{(0,0.8mm)}\def\umlmagic@pnq{(0,-0.35mm)}}
+\def\umlmagic@ex@right{\draw[uml line] ([shift={(3.6mm,3mm)}]\umlmagic@stid.center) -- ++(-0.9mm,-1.8mm) -- ++(1.8mm,0) -- cycle;}
+\def\umlmagic@ex@left{\draw[uml line] ([shift={(-3.6mm,3mm)}]\umlmagic@stid.center) -- ++(-0.9mm,-1.8mm) -- ++(1.8mm,0) -- cycle;}
+\def\umlmagic@ex@above{\draw[uml line] ([shift={(2.2mm,5mm)}]\umlmagic@stid.center) -- ++(-0.9mm,-1.8mm) -- ++(1.8mm,0) -- cycle;}
+\def\umlmagic@ex@below{\draw[uml line] ([shift={(2.2mm,-3.2mm)}]\umlmagic@stid.center) -- ++(-0.9mm,-1.8mm) -- ++(1.8mm,0) -- cycle;}
+\def\umlmagic@pnscan#1#2{%
+  \umlmagic@obscan{#1}{#2}\umlmagic@psscan{#1}{#2}%
+  \def\umlmagic@pnarr{}\def\umlmagic@pnexc{}\umlmagic@pnstreamfalse
+  \pgfkeys{/umlmagic/pn/.cd,
+    uml pin arrow/.code={\def\umlmagic@pnarr{##1}},
+    uml stream/.code={\umlmagic@pnstreamtrue},
+    uml exception/.code={\def\umlmagic@pnexc{##1}},
+    .unknown/.code={},#1}}
+\def\umlmagic@addline#1{%
+  \ifx\umlmagic@obl\@empty\edef\umlmagic@obl{\unexpanded{#1}}%
+  \else\edef\umlmagic@obl{\unexpanded\expandafter{\umlmagic@obl}\noexpand\\\noexpand\relax\unexpanded{#1}}\fi}
+\NewDocumentCommand\umlpin{O{} m m}{%
+  \begingroup\umlmagic@pnscan{#1}{#2}%
+  \def\umlmagic@pncol{black}\ifumlmagic@pnstream\def\umlmagic@pncol{white}\fi
+  \ifx\umlmagic@pnarr\@empty\else\csname umlmagic@pnd@\umlmagic@pnarr\endcsname\fi
+  \edef\umlmagic@tmp{\noexpand\node[uml pin,\ifumlmagic@pnstream fill=black,\fi
+    \ifx\umlmagic@pnarr\@empty\else uml pinpic,\fi name={#2},\unexpanded{#1}]{};}%
+  \umlmagic@tmp
+  \def\umlmagic@obl{}%
+  \umlmagic@isempty{#3}\else\umlmagic@addline{#3}\fi
+  \ifx\umlmagic@obstate\@empty\else\umlmagic@addline{[\umlmagic@obstate]}\fi
+  \ifx\umlmagic@obann\@empty\else\umlmagic@addline{\{\umlmagic@obann\}}\fi
+  \ifx\umlmagic@obl\@empty\else
+    \expandafter\let\expandafter\umlmagic@pa\csname umlmagic@pa@\umlmagic@pspos\endcsname
+    \expandafter\let\expandafter\umlmagic@pb\csname umlmagic@pb@\umlmagic@pspos\endcsname
+    \edef\umlmagic@tmp{\noexpand\node[uml label,anchor=\umlmagic@pa] at (\umlmagic@stid.\umlmagic@pb)%
+      {\noexpand\begin{tabular}{@{}c@{}}\unexpanded\expandafter{\umlmagic@obl}\noexpand\end{tabular}};}%
+    \umlmagic@tmp
+  \fi
+  \ifx\umlmagic@pnexc\@empty\else\csname umlmagic@ex@\umlmagic@pnexc\endcsname\fi
+  \endgroup}
 \umlmagic@defpseudo{flowfinal}{uml flowfinal}
 \umlmagic@defpseudo{decisionnode}{uml decision}
 \umlmagic@defpseudo{timeevent}{uml timeevent}
@@ -6161,7 +6249,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 # umlmagic - UML 2.5.1 diagrams with TikZ
 
 LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
-defined once, in a shared core, and every diagram type reuses it. Version 0.6.0 has the
+defined once, in a shared core, and every diagram type reuses it. Version 0.6.1 has the
 class diagram (with the examples of the OMG specification and the Jacobson stereotypes
 boundary, control and entity) and the use case diagram (actors, use cases, subject,
 include and extend, with the OMG examples), colour for every element and stereotypes defined
@@ -6325,7 +6413,9 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 \cs{ActionNode} \cs{CallBehaviorAction} \cs{SendSignalAction} \cs{AcceptEventAction} \cs{AcceptTimeEvent}
 \cs{InitialNode} \cs{ActivityFinalNode} \cs{FlowFinalNode} \cs{DecisionNode} \cs{MergeNode} \cs{ForkNode} \cs{JoinNode}\par
 \cs{ObjectNode} \cs{CentralBuffer} \cs{DataStore} \cs{SignalObjectNode} \cs{ParameterNode}
-(\texttt{uml in state}, \texttt{uml annotation}) \cs{InputPin} \cs{OutputPin} \cs{Connector}\par
+(\texttt{uml in state}, \texttt{uml annotation}) \cs{Connector}\par
+\cs{InputPin} \cs{OutputPin} \cs{ControlPin} \cs{ValuePin} \cs{Pin} \cs{ParameterSet}
+(\texttt{uml pin arrow}, \texttt{uml stream}, \texttt{uml exception}) \cs{LocalPrecondition} \cs{LocalPostcondition}\par
 \cs{ControlFlow} \cs{ObjectFlow} \cs{InterruptingEdge} \cs{ExceptionHandler}\texttt{\{A -> \textbar guard\textbar\ B\}}\par
 \cs{InterruptibleRegion} \cs{StructuredNode} \cs{LoopNode} \cs{ConditionalNode} \cs{ExpansionRegion}
 \cs{ActivityBorder} \cs{Swimlanes}\texttt{\{id\}\{names\}\{a,b\textbar c\}} \cs{Activity}\par\smallskip

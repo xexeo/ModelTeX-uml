@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 - 2026-12-18
+- Pins (OMG clause 16): arrow inside the pin (`uml pin arrow`), streaming pins (`uml stream`, filled), exception pins (`uml exception`), annotations `{stream}`, `{control}` and `[state]`, `ControlPin`, `ValuePin`, standalone `Pin`, `ParameterSet`.
+- `LocalPrecondition` and `LocalPostcondition` notes attached to an action.
+- One new example (`act-pins`).
+
 ## 0.6.0 - 2026-12-18
 - Activity diagram (OMG chapters 15 and 16): `ActionNode`, `CallBehaviorAction` (rake), `SendSignalAction`, `AcceptEventAction`, `AcceptTimeEvent` (hourglass).
 - Control nodes `InitialNode`, `ActivityFinalNode`, `FlowFinalNode`, `DecisionNode`, `MergeNode`, `ForkNode`, `JoinNode`; object nodes `ObjectNode` (states, annotations), `CentralBuffer`, `DataStore`, `SignalObjectNode`, `ParameterNode`; `InputPin`, `OutputPin`, `Connector`.
