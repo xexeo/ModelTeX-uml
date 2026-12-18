@@ -30,7 +30,7 @@
 \def\umlmagic@midname{umlmid}
 \def\umlmagic@nameat{}
 \def\umlmagic@mergetip{uml triangle}
-\def\umlmagic@kinds{class,interface,enumeration,datatype,instance,note,package,diamond,actor,usecase,subject,state,activity,component,part}
+\def\umlmagic@kinds{class,interface,enumeration,datatype,instance,note,package,diamond,actor,usecase,subject,state,activity,component,part,node,artifact}
 \definecolor{umlcolor-class}{HTML}{DCE6F7}
 \definecolor{umlcolor-interface}{HTML}{DDF1E0}
 \definecolor{umlcolor-enumeration}{HTML}{FBE9C6}
@@ -46,6 +46,8 @@
 \definecolor{umlcolor-activity}{HTML}{DCEBF7}
 \definecolor{umlcolor-component}{HTML}{E8E2F5}
 \definecolor{umlcolor-part}{HTML}{F4F6FB}
+\definecolor{umlcolor-node}{HTML}{E4EEDA}
+\definecolor{umlcolor-artifact}{HTML}{FFF3D1}
 \def\umlmagic@setcolors#1{%
   \edef\umlmagic@tmp{#1}\def\umlmagic@true{true}%
   \@for\umlmagic@k:=\umlmagic@kinds\do{%
@@ -407,6 +409,8 @@
 \umlsetkeyword{merge}{merge}
 \umlsetkeyword{apply}{apply}
 \umlsetkeyword{profile}{profile}
+\umlsetkeyword{deploy}{deploy}
+\umlsetkeyword{manifest}{manifest}
 \umlsetkeyword{extension points}{extension points}
 \def\umlmagic@usecaseext{}
 \usetikzlibrary{fit,backgrounds}
@@ -711,6 +715,12 @@
 \def\umlmagic@dsl@auto@usage{\umlkw{use}}
 \def\umlmagic@dsl@auto@include{\umlkw{include}}
 \def\umlmagic@dsl@auto@extend{\umlkw{extend}}
+\def\umlmagic@dsl@style@deploy{uml dependency}
+\def\umlmagic@dsl@style@manifest{uml dependency}
+\def\umlmagic@dsl@auto@deploy{\umlkw{deploy}}
+\def\umlmagic@dsl@auto@manifest{\umlkw{manifest}}
+\def\umlmagic@dsl@guil@deploy{}
+\def\umlmagic@dsl@guil@manifest{}
 \def\umlmagic@dsl@guil@dep{}
 \def\umlmagic@dsl@guil@usage{}
 \def\umlmagic@dsl@guil@include{}
@@ -1018,6 +1028,16 @@
   \DeclareDocumentCommand\SignalSend{O{} m m}{\umlmagic@dsl@emit\umlsignalsend{##1}{##2}{{##2}{##3}}}%
   \DeclareDocumentCommand\Action{O{} m m}{\umlmagic@dsl@emit\umlaction{##1}{##2}{{##2}{##3}}}%
   \DeclareDocumentCommand\Transition{O{} m}{\umlmagic@dsl@chain{trans}{##1}{##2}}%
+  \DeclareDocumentCommand\Node{O{} m m O{}}{\umlmagic@dsl@emit\umlnode{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\Device{O{} m m O{}}{\umlmagic@dsl@emit\umlnode{uml keyword=device,##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\ExecutionEnvironment{O{} m m O{}}{\umlmagic@dsl@emit\umlnode{uml keyword=executionEnvironment,##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\Artifact{O{} m m O{}}{\umlmagic@dsl@emit\umlartifact{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\DeploymentSpecification{O{} m m O{}}{\umlmagic@dsl@emit\umlartifact{uml keyword=deployment spec,##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\NodeFit{O{} m m m}{%
+    \umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@emit\umlnodefit{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\Deploy{O{} m}{\umlmagic@dsl@chain{deploy}{##1}{##2}}%
+  \DeclareDocumentCommand\Manifestation{O{} m}{\umlmagic@dsl@chain{manifest}{##1}{##2}}%
+  \DeclareDocumentCommand\CommunicationPath{O{} m}{\umlmagic@dsl@chain{assoc}{##1}{##2}}%
   \DeclareDocumentCommand\Component{O{} m m}{\umlmagic@dsl@emit\umlcomponent{##1}{##2}{{##3}}}%
   \DeclareDocumentCommand\Part{O{} m m}{\umlmagic@dsl@one\umlpart{##1}{##2}{##3}}%
   \DeclareDocumentCommand\Port{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlport{##1}{##2}}%
@@ -1690,6 +1710,56 @@
   \edef\umlmagic@tmp{\noexpand\node[uml collab,fit=(umlmagic@all)(umlmagic@hn),inner xsep=7mm,
     inner ysep=4mm,name={\umlmagic@obid},\unexpanded{#1}]{};}%
   \begin{pgfonlayer}{background}\umlmagic@tmp\end{pgfonlayer}%
+  \endgroup}
+\pgfdeclarelayer{umlmagic@mid}
+\pgfsetlayers{background,umlmagic@mid,main}
+\def\umlmagic@cubedepth{2.6mm}
+\def\umlmagic@fitlayer#1{%
+  \def\umlmagic@lay{umlmagic@mid}%
+  \@for\umlmagic@ci:=#1\do{\expandafter\ifx\csname umlmagic@isfit@\umlmagic@ci\endcsname\relax\else
+    \def\umlmagic@lay{background}\fi}}
+\def\umlmagic@cube#1{%
+  \path[uml line,fill=umlfill-ob]
+    (#1.north west) -- ([shift={(\umlmagic@cubedepth,\umlmagic@cubedepth)}]#1.north west)
+    -- ([shift={(\umlmagic@cubedepth,\umlmagic@cubedepth)}]#1.north east)
+    -- ([shift={(\umlmagic@cubedepth,-\umlmagic@cubedepth)}]#1.south east)
+    -- (#1.south east) -- (#1.north east) -- cycle;
+  \draw[uml line] (#1.north east) -- ([shift={(\umlmagic@cubedepth,\umlmagic@cubedepth)}]#1.north east);}
+\def\umlmagic@docicon#1{%
+  \draw[uml line,fill=white] ([shift={(-5.4mm,-1.4mm)}]#1.north east) -- ++(2.2mm,0) -- ++(0.8mm,-0.8mm)
+    -- ++(0,-2.4mm) -- ++(-3mm,0) -- cycle;
+  \draw[uml line] ([shift={(-3.2mm,-1.4mm)}]#1.north east) -- ++(0,-0.8mm) -- ++(0.8mm,0);}
+\NewDocumentCommand\umlnode{O{} m m}{%
+  \begingroup\def\umlmagic@obfk{node}\umlmagic@obscan{#1}{#2}%
+  \edef\umlmagic@tmp{\noexpand\node[uml part,fill=umlfill-ob,name={\umlmagic@obid},minimum width=22mm,
+    minimum height=14mm,\unexpanded{#1}]{\noexpand\umlmagic@partext{\unexpanded{#2}}{\unexpanded{#3}}};}%
+  \umlmagic@tmp
+  \umlmagic@cube{\umlmagic@obid}%
+  \endgroup}
+\NewDocumentCommand\umlnodefit{O{} m m}{%
+  \begingroup\def\umlmagic@obfk{node}\umlmagic@obscan{#1}{#2}\umlmagic@grfit{#3}%
+  \edef\umlmagic@tmp{\noexpand\path node[inner sep=0pt,fit=\umlmagic@fitlist,name=umlmagic@all]{};}%
+  \umlmagic@tmp
+  \ifx\umlmagic@obkw\@empty
+    \node[anchor=south west,inner xsep=2mm,inner ysep=1.2mm,name=umlmagic@hn]
+      at ([shift={(-3mm,2.5mm)}]umlmagic@all.north west){\umlmagic@font\bfseries #2};
+  \else
+    \node[anchor=south west,inner xsep=2mm,inner ysep=1.2mm,name=umlmagic@hn]
+      at ([shift={(-3mm,2.5mm)}]umlmagic@all.north west){\umlmagic@font\begin{tabular}{@{}l@{}}\umlmagic@guil{\umlmagic@obkw}\\\bfseries #2\end{tabular}};
+  \fi
+  \edef\umlmagic@tmp{\noexpand\node[uml box,fill=umlfill-ob,inner xsep=4mm,inner ysep=3mm,
+    fit=(umlmagic@all)(umlmagic@hn),name={\umlmagic@obid},\unexpanded{#1}]{};}%
+  \umlmagic@fitlayer{#3}%
+  \begin{pgfonlayer}{\umlmagic@lay}\umlmagic@tmp\umlmagic@cube{\umlmagic@obid}\end{pgfonlayer}%
+  \expandafter\xdef\csname umlmagic@isfit@\umlmagic@obid\endcsname{1}%
+  \endgroup}
+\NewDocumentCommand\umlartifact{O{} m m}{%
+  \begingroup\def\umlmagic@obfk{artifact}\umlmagic@obscan{#1}{#2}%
+  \ifx\umlmagic@obkw\@empty\def\umlmagic@obkw{artifact}\fi
+  \edef\umlmagic@tmp{\noexpand\node[uml part,fill=umlfill-ob,name={\umlmagic@obid},minimum width=22mm,
+    minimum height=10mm,inner xsep=6mm,\unexpanded{#1}]{\noexpand\umlmagic@partext{\unexpanded{#2}}{\unexpanded{#3}}};}%
+  \umlmagic@tmp
+  \umlmagic@docicon{\umlmagic@obid}%
   \endgroup}
 \umlsetkeyword{create}{create}
 \umlsetkeyword{destroy}{destroy}

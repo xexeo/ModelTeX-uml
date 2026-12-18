@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 - 2026-12-18
+- Deployment diagram (OMG clause 19): `Node`, `Device`, `ExecutionEnvironment` (cube with depth), `NodeFit` (a node drawn around artifacts and nested nodes), `Artifact` (page icon), `DeploymentSpecification`.
+- Relations `Deploy` and `Manifestation` (dashed arrows with their keywords) and `CommunicationPath`.
+- Colour kinds `node` and `artifact`; four new examples.
+
 ## 0.7.1 - 2026-12-18
 - Manual: the surface-syntax section now documents `colors`, `straight`, `frame=`, `Comment`, `loop=` and `offset=`.
 - Site: the structure example image was added to the component section.

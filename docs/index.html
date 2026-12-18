@@ -36,7 +36,7 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 </header>
 <main>
 <h2>What it is</h2>
-<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>0.7.1</b> covers class, use case, sequence, package, state machine, activity, component and composite structure diagrams, with the examples of the OMG specification, plus the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
+<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>0.8.0</b> covers class, use case, sequence, package, state machine, activity, component, composite structure and deployment diagrams, with the examples of the OMG specification, plus the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
 
 <h2>A short syntax, a safe one</h2>
 <p>Nodes chain automatically with an implicit cursor, relations are written as chains, and raw TikZ still works inside. The short commands exist only inside the <code>umldiagram</code> environment, so they never clash with beamer, amsmath or todonotes.</p>
@@ -125,6 +125,18 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 <div class="fig"><img src="ex-component-notation.png" alt="Component notations"></div>
 <div class="fig"><img src="ex-component-structure.png" alt="A class with internal structure"></div>
 <div class="fig"><img src="ex-component-collab.png" alt="Collaborations"></div>
+<h2>Deployment</h2>
+<p>Nodes drawn as cubes, devices, execution environments, artifacts, deployment specifications and communication paths (OMG clause 19).</p>
+<pre><code>\begin{umldiagram}[colors,straight,frame={dep Network}]
+  \Artifact[at={(0.5,0)}]{a}{app.ear}
+  \NodeFit[uml keyword=device]{app}{:AppServer}{a}
+  \Device[at={(10,0)}]{dbs}{:DBServer}
+  \CommunicationPath{app -- |JDBC| dbs}
+\end{umldiagram}</code></pre>
+<div class="fig"><img src="ex-deployment-nodes.png" alt="Nested nodes"></div>
+<div class="fig"><img src="ex-deployment-network.png" alt="Network topology"></div>
+<div class="fig"><img src="ex-deployment-artifacts.png" alt="Deployed artifacts"></div>
+<div class="fig"><img src="ex-deployment-spec.png" alt="Deployment specification"></div>
 <h2>Jacobson stereotypes</h2>
 <pre><code>\begin{umldiagram}[LR,gap=2.4cm]
   \Actor{u}{User}  \Boundary{b}{LoginForm}
