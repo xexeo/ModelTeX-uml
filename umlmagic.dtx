@@ -90,6 +90,8 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
           \file{umlmagic-ex-dep-artifacts.tex}{\from{umlmagic.dtx}{ex-dep-artifacts}}
           \file{umlmagic-ex-dep-paths.tex}{\from{umlmagic.dtx}{ex-dep-paths}}
           \file{umlmagic-ex-dep-spec.tex}{\from{umlmagic.dtx}{ex-dep-spec}}
+          \file{umlmagic-ex-comm-basic.tex}{\from{umlmagic.dtx}{ex-comm-basic}}
+          \file{umlmagic-ex-comm-order.tex}{\from{umlmagic.dtx}{ex-comm-order}}
           \file{umlmagic-ex-composite.tex}{\from{umlmagic.dtx}{ex-composite}}
           \file{umlmagic-ex-assocclass.tex}{\from{umlmagic.dtx}{ex-assocclass}}
           \file{umlmagic-ex-qualified.tex}{\from{umlmagic.dtx}{ex-qualified}}
@@ -115,7 +117,7 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 \usepackage[hidelinks]{hyperref}
 \AtBeginDocument{\hypersetup{hidelinks}}
 \newcommand\TikZ{Ti\emph{k}Z}
-\def\umlmagicversion{0.8.0}
+\def\umlmagicversion{0.9.0}
 \def\umlmagicdate{2026/12/18}
 \DisableCrossrefs
 \setlength{\parindent}{0pt}
@@ -179,8 +181,9 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 % 5 & State machine & 0.5.0 & states, regions, pseudostates, transitions, protocol\\
 % 6 & Activity & 0.6.0, 0.6.1 & actions, control and object nodes, flows, partitions, regions\\
 % 7 & Component and composite structure & 0.7.0, 0.7.1 & components, ports, ball and socket, parts, collaborations\\
-% 8 & Deployment & \textbf{0.8.0} & nodes (3D box), artifacts\\
-% 9 & Communication, timing, interaction overview & planned & numbered messages, time axes\\
+% 8 & Deployment & 0.8.0 & nodes (3D box), artifacts\\
+% 9 & Communication & \textbf{0.9.0} & lifelines linked by connectors, numbered messages\\
+% 10 & Timing and interaction overview & planned & time axes, overview of interactions\\
 % \bottomrule
 % \end{tabular}
 % \caption{Phases of the package.}
@@ -1513,6 +1516,57 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \Deploy{a -> n}
 \end{umldiagram}
 %</ex-dep-spec>
+% \fi
+%
+% \section{Communication diagrams (phase 9)}\label{sec:comm}
+% A communication diagram is a \texttt{umldiagram} in which the interaction is read from the connectors. The frame is \texttt{frame=\{comm Name\}}. The names follow the OMG model (clauses 17.3, 17.4 and 17.9).
+%
+% \begin{description}
+% \item[\cs{Lifeline}\oarg{keys}\marg{id}\marg{name : Type}] a lifeline, a rectangle with the colour of the instances. It is placed with \texttt{at} or by the cursor, as any node.
+% \item[\cs{PartConnector}\marg{A -- B}] the connector that carries the messages; \cs{Association} draws the same line.
+% \item[\cs{Message}\oarg{keys}\marg{from}\marg{to}\marg{label}] a message from one lifeline to another: a small arrow beside the connector, in the direction of the message, with the label written along it. The label is the sequence expression of clause 17.9.1.3, for instance \texttt{1.2.1:}, \texttt{1b.1:}, \texttt{1.1*[i := 1..n]:} or \texttt{2[x > y]:}, followed by the signature. Keys: \texttt{uml side=left} (default) or \texttt{right}, the side of the line seen in the direction of the message, so that a message and its reply fall on opposite sides; \texttt{uml slot=}\meta{n}, to stack several messages on the same side; \texttt{uml pos=}\meta{fraction}, the place along the line; \texttt{uml async} for the open arrow of an asynchronous message and \texttt{uml reply} for the dashed line of a reply.
+% \end{description}
+% Found and lost messages (a dot instead of a lifeline) are not implemented.
+%
+% \umlexample{comm-basic}{Messages sent concurrently from a part to two instances, and the numbering of the nested messages (OMG, figure 17.26)}
+% \iffalse
+%<*ex-comm-basic>
+\begin{umldiagram}[colors,straight,frame={comm Figure 17.26}]
+  \Lifeline[at={(0,0)}]{r}{:r}
+  \Lifeline[at={(8,2.6)}]{s1}{s[1] : S}
+  \Lifeline[at={(8,-2.6)}]{s2}{s[2] : S}
+  \Lifeline[at={(16,-2.6)}]{t}{:T}
+  \PartConnector{r -- s1}
+  \PartConnector{r -- s2}
+  \PartConnector{s1 -- s2}
+  \PartConnector{s2 -- t}
+  \Message{r}{s1}{1a: m1()}
+  \Message{r}{s2}{1b: m3()}
+  \Message{s2}{t}{1b.1: m4()}
+  \Message[uml reply]{t}{s2}{1b.1.1: m5()}
+  \Message[uml side=right]{s1}{s2}{2: m2()}
+\end{umldiagram}
+%</ex-comm-basic>
+% \fi
+% \umlexample{comm-order}{Branches, iterations, replies and several messages on one connector}
+% \iffalse
+%<*ex-comm-order>
+\begin{umldiagram}[colors,straight]
+  \Lifeline[at={(0,0)}]{c}{c : Customer}
+  \Lifeline[at={(9,0)}]{o}{o : Order}
+  \Lifeline[at={(18,0)}]{l}{l : OrderLine}
+  \Lifeline[at={(9,-4.4)}]{p}{p : Payment}
+  \PartConnector{c -- o}
+  \PartConnector{o -- l}
+  \PartConnector{o -- p}
+  \Message{c}{o}{1: place(items)}
+  \Message[uml reply]{o}{c}{1.4: confirmation}
+  \Message{o}{l}{1.1*[i := 1..n]: add(item[i])}
+  \Message[uml reply]{l}{o}{1.1.1: ok}
+  \Message{o}{p}{1.2[total > 0]: charge(total)}
+  \Message[uml async]{p}{o}{1.3: paid()}
+\end{umldiagram}
+%</ex-comm-order>
 % \fi
 %
 % \section{Models from other tools}\label{sec:xmi}
@@ -3064,6 +3118,8 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
   \DeclareDocumentCommand\Deploy{O{} m}{\umlmagic@dsl@chain{deploy}{##1}{##2}}%
   \DeclareDocumentCommand\Manifestation{O{} m}{\umlmagic@dsl@chain{manifest}{##1}{##2}}%
   \DeclareDocumentCommand\CommunicationPath{O{} m}{\umlmagic@dsl@chain{assoc}{##1}{##2}}%
+  \DeclareDocumentCommand\Lifeline{O{} m m}{\umlmagic@dsl@emit\umlcommlifeline{##1}{##2}{{##3}}}%
+  \DeclareDocumentCommand\Message{O{} m m m}{\umlcommsg[##1]{##2}{##3}{##4}}%
   \DeclareDocumentCommand\Component{O{} m m}{\umlmagic@dsl@emit\umlcomponent{##1}{##2}{{##3}}}%
   \DeclareDocumentCommand\Part{O{} m m}{\umlmagic@dsl@one\umlpart{##1}{##2}{##3}}%
   \DeclareDocumentCommand\Port{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlport{##1}{##2}}%
@@ -3875,6 +3931,51 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
     minimum height=10mm,inner xsep=6mm,\unexpanded{#1}]{\noexpand\umlmagic@partext{\unexpanded{#2}}{\unexpanded{#3}}};}%
   \umlmagic@tmp
   \umlmagic@docicon{\umlmagic@obid}%
+  \endgroup}
+%    \end{umlcode}
+% \iffalse
+%</library>
+% \fi
+% \subsection{Communication diagrams}\label{sec:impl-comm}
+%
+% A communication diagram is a set of lifeline boxes joined by connectors; a message is a small arrow drawn \emph{beside} a connector, with its label (the sequence expression and the signature) next to the arrow. The arrow is computed from the centres of the two lifelines: its middle is on the line between them (at the fraction \texttt{uml pos}), it is parallel to it and shifted perpendicularly, to the left or the right of the direction of the message, by a distance that grows with the slot number, so that several messages on one connector stack up. The label is turned along the line, never upside down.
+% \iffalse
+%<*library>
+% \fi
+%    \begin{umlcode}[style=umltex]
+\NewDocumentCommand\umlcommlifeline{O{} m}{%
+  \begingroup\def\umlmagic@obfk{instance}\umlmagic@obscan{#1}{#2}%
+  \edef\umlmagic@tmp{\noexpand\node[uml box,fill=umlfill-ob,minimum width=20mm,minimum height=8mm,
+    align=center,name={\umlmagic@obid},\unexpanded{#1}]{\noexpand\umlmagic@font\unexpanded{#2}};}%
+  \umlmagic@tmp
+  \endgroup}
+\NewDocumentCommand\umlcommsg{O{} m m m}{%
+  \begingroup
+  \def\umlmagic@cmside{left}\def\umlmagic@cmslot{1}\def\umlmagic@cmpos{0.5}
+  \def\umlmagic@cmtip{Triangle[length=2.2mm,width=1.8mm]}\def\umlmagic@cmdash{}%
+  \pgfkeys{/umlmagic/cm/.cd,
+    uml side/.code={\def\umlmagic@cmside{##1}},
+    uml slot/.store in=\umlmagic@cmslot,
+    uml pos/.store in=\umlmagic@cmpos,
+    uml async/.code={\def\umlmagic@cmtip{Straight Barb[length=2.2mm,width=2mm]}},
+    uml reply/.code={\def\umlmagic@cmdash{dashed}},
+    .unknown/.code={},#1}%
+  \def\umlmagic@cmang{90}\def\umlmagic@tmpa{right}%
+  \ifx\umlmagic@cmside\umlmagic@tmpa\def\umlmagic@cmang{-90}\fi
+  \edef\umlmagic@cmo{\the\dimexpr2.4mm+5.4mm*\numexpr\umlmagic@cmslot-1\relax\relax}%
+  \edef\umlmagic@cml{\the\dimexpr\umlmagic@cmo+3.2mm\relax}%
+  \pgfmathanglebetweenpoints{\pgfpointanchor{#2}{center}}{\pgfpointanchor{#3}{center}}%
+  \pgfmathparse{mod(\pgfmathresult+90,180)-90}\let\umlmagic@cma\pgfmathresult
+  \coordinate (umlmagic@cM) at ($(#2)!\umlmagic@cmpos!(#3)$);
+  \coordinate (umlmagic@cT) at ($(umlmagic@cM)!4mm!(#3)$);
+  \coordinate (umlmagic@cU) at ($(umlmagic@cM)!4mm!(#2)$);
+  \coordinate (umlmagic@cQ2) at ($(umlmagic@cT)!\umlmagic@cmo!\umlmagic@cmang:(#3)$);
+  \coordinate (umlmagic@cQ1) at ($(umlmagic@cU)!\umlmagic@cmo!\umlmagic@cmang:(#3)$);
+  \edef\umlmagic@tmp{\noexpand\draw[uml line,-{\umlmagic@cmtip},\umlmagic@cmdash] (umlmagic@cQ1) -- (umlmagic@cQ2);}%
+  \umlmagic@tmp
+  \edef\umlmagic@tmp{\noexpand\node[uml label,inner sep=0.6mm,rotate=\umlmagic@cma] at
+    ($(umlmagic@cM)!\umlmagic@cml!\umlmagic@cmang:(#3)$) {\unexpanded{#4}};}%
+  \umlmagic@tmp
   \endgroup}
 %    \end{umlcode}
 % \iffalse
@@ -6742,12 +6843,12 @@ GENERATED FILE: do not edit; change umlmagic.dtx instead.
 # umlmagic - UML 2.5.1 diagrams with TikZ
 
 LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
-defined once, in a shared core, and every diagram type reuses it. Version 0.8.0 has the
+defined once, in a shared core, and every diagram type reuses it. Version 0.9.0 has the
 class diagram (with the examples of the OMG specification and the Jacobson stereotypes
 boundary, control and entity) and the use case diagram (actors, use cases, subject,
 include and extend, with the OMG examples), colour for every element and stereotypes defined
-by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), the package diagram (nesting, imports, merges, models and profiles) and the state machine diagram (states, regions, pseudostates, transitions, graphical transition symbols, protocol state machines) and the activity diagram (actions, control and object nodes, pins, flows, swimlanes, regions, exception handlers, pins), and the component and composite structure diagram (components, ports, provided and required interfaces, parts, connectors, collaborations), and the deployment diagram (nodes, devices, execution environments, artifacts, deployment specifications, communication paths); every new diagram type is a new
-minor version, and the complete UML is 1.0.0. Next: communication.
+by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), the package diagram (nesting, imports, merges, models and profiles) and the state machine diagram (states, regions, pseudostates, transitions, graphical transition symbols, protocol state machines) and the activity diagram (actions, control and object nodes, pins, flows, swimlanes, regions, exception handlers, pins), and the component and composite structure diagram (components, ports, provided and required interfaces, parts, connectors, collaborations), and the deployment diagram (nodes, devices, execution environments, artifacts, deployment specifications, communication paths), and the communication diagram (lifelines, connectors, numbered messages); every new diagram type is a new
+minor version, and the complete UML is 1.0.0. Next: timing and interaction overview.
 
 Web site: https://xexeo.github.io/uml-magic/
 
@@ -6872,7 +6973,7 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 \newcommand\lnsym[1]{\tikz[baseline=-0.6ex,uml diagram]\draw[#1] (0,0) -- (1.9,0);}
 \newcommand\cs[1]{\texttt{\textbackslash#1}}
 \begin{document}
-{\Large\textbf{umlmagic} \hfill quick reference \quad (class, use case, sequence, package, state, activity, component, structure and deployment)}\par\medskip
+{\Large\textbf{umlmagic} \hfill quick reference \quad (class, use case, sequence, package, state, activity, component, structure, deployment and communication)}\par\medskip
 \begin{multicols}{2}\scriptsize\raggedright\sloppy
 \textbf{Classifiers} \texttt{[keys]\{name\}\{attributes\}\{operations\}}\par
 \cs{umlclass} \cs{umlabstractclass} \cs{umlactiveclass} \cs{umlinterface} \cs{umldatatype}
@@ -6923,6 +7024,9 @@ Copy-Item umlmagic.sty, tikzlibraryumlmagic.code.tex, umlmagic.lua, uml2tikz.py3
 \cs{Node} \cs{Device} \cs{ExecutionEnvironment}\texttt{\{id\}\{:name\}[list]} \cs{NodeFit}\texttt{\{id\}\{name\}\{members\}}\par
 \cs{Artifact} \cs{DeploymentSpecification}\texttt{\{id\}\{name\}[list]}
 \cs{Deploy} \cs{Manifestation} \cs{CommunicationPath}\par\smallskip
+\textbf{Communication} (in \texttt{umldiagram})\par
+\cs{Lifeline}\texttt{\{id\}\{n : T\}} \cs{PartConnector}\texttt{\{a -- b\}}
+\cs{Message}\texttt{\{a\}\{b\}\{1.1: m()\}} (\texttt{uml side}, \texttt{uml slot}, \texttt{uml pos}, \texttt{uml async}, \texttt{uml reply})\par\smallskip
 \textbf{Sequence diagram} (\texttt{umlsequence})\par
 \cs{Lifeline} \cs{Message}\texttt{\{a -> b\}\{text\}} (\texttt{->}, \texttt{->>}, \texttt{-{}-{}>})
 \cs{CombinedFragment} \cs{InteractionOperand} \cs{EndCombinedFragment}

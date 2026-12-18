@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0 - 2026-12-18
+- Communication diagram (OMG clause 17.9): `Lifeline` boxes, connectors with `PartConnector`, and `Message`, a small arrow beside the connector with the sequence expression as label (keys `uml side`, `uml slot`, `uml pos`, `uml async`, `uml reply`).
+- Two new examples; found and lost messages are not implemented.
+
 ## 0.8.0 - 2026-12-18
 - Deployment diagram (OMG clause 19): `Node`, `Device`, `ExecutionEnvironment` (cube with depth), `NodeFit` (a node drawn around artifacts and nested nodes), `Artifact` (page icon), `DeploymentSpecification`.
 - Relations `Deploy` and `Manifestation` (dashed arrows with their keywords) and `CommunicationPath`.

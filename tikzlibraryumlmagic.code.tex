@@ -1038,6 +1038,8 @@
   \DeclareDocumentCommand\Deploy{O{} m}{\umlmagic@dsl@chain{deploy}{##1}{##2}}%
   \DeclareDocumentCommand\Manifestation{O{} m}{\umlmagic@dsl@chain{manifest}{##1}{##2}}%
   \DeclareDocumentCommand\CommunicationPath{O{} m}{\umlmagic@dsl@chain{assoc}{##1}{##2}}%
+  \DeclareDocumentCommand\Lifeline{O{} m m}{\umlmagic@dsl@emit\umlcommlifeline{##1}{##2}{{##3}}}%
+  \DeclareDocumentCommand\Message{O{} m m m}{\umlcommsg[##1]{##2}{##3}{##4}}%
   \DeclareDocumentCommand\Component{O{} m m}{\umlmagic@dsl@emit\umlcomponent{##1}{##2}{{##3}}}%
   \DeclareDocumentCommand\Part{O{} m m}{\umlmagic@dsl@one\umlpart{##1}{##2}{##3}}%
   \DeclareDocumentCommand\Port{O{} m}{\umlmagic@dsl@noadvtrue\umlmagic@dsl@noautotrue\umlmagic@dsl@psd\umlport{##1}{##2}}%
@@ -1760,6 +1762,40 @@
     minimum height=10mm,inner xsep=6mm,\unexpanded{#1}]{\noexpand\umlmagic@partext{\unexpanded{#2}}{\unexpanded{#3}}};}%
   \umlmagic@tmp
   \umlmagic@docicon{\umlmagic@obid}%
+  \endgroup}
+\NewDocumentCommand\umlcommlifeline{O{} m}{%
+  \begingroup\def\umlmagic@obfk{instance}\umlmagic@obscan{#1}{#2}%
+  \edef\umlmagic@tmp{\noexpand\node[uml box,fill=umlfill-ob,minimum width=20mm,minimum height=8mm,
+    align=center,name={\umlmagic@obid},\unexpanded{#1}]{\noexpand\umlmagic@font\unexpanded{#2}};}%
+  \umlmagic@tmp
+  \endgroup}
+\NewDocumentCommand\umlcommsg{O{} m m m}{%
+  \begingroup
+  \def\umlmagic@cmside{left}\def\umlmagic@cmslot{1}\def\umlmagic@cmpos{0.5}
+  \def\umlmagic@cmtip{Triangle[length=2.2mm,width=1.8mm]}\def\umlmagic@cmdash{}%
+  \pgfkeys{/umlmagic/cm/.cd,
+    uml side/.code={\def\umlmagic@cmside{##1}},
+    uml slot/.store in=\umlmagic@cmslot,
+    uml pos/.store in=\umlmagic@cmpos,
+    uml async/.code={\def\umlmagic@cmtip{Straight Barb[length=2.2mm,width=2mm]}},
+    uml reply/.code={\def\umlmagic@cmdash{dashed}},
+    .unknown/.code={},#1}%
+  \def\umlmagic@cmang{90}\def\umlmagic@tmpa{right}%
+  \ifx\umlmagic@cmside\umlmagic@tmpa\def\umlmagic@cmang{-90}\fi
+  \edef\umlmagic@cmo{\the\dimexpr2.4mm+5.4mm*\numexpr\umlmagic@cmslot-1\relax\relax}%
+  \edef\umlmagic@cml{\the\dimexpr\umlmagic@cmo+3.2mm\relax}%
+  \pgfmathanglebetweenpoints{\pgfpointanchor{#2}{center}}{\pgfpointanchor{#3}{center}}%
+  \pgfmathparse{mod(\pgfmathresult+90,180)-90}\let\umlmagic@cma\pgfmathresult
+  \coordinate (umlmagic@cM) at ($(#2)!\umlmagic@cmpos!(#3)$);
+  \coordinate (umlmagic@cT) at ($(umlmagic@cM)!4mm!(#3)$);
+  \coordinate (umlmagic@cU) at ($(umlmagic@cM)!4mm!(#2)$);
+  \coordinate (umlmagic@cQ2) at ($(umlmagic@cT)!\umlmagic@cmo!\umlmagic@cmang:(#3)$);
+  \coordinate (umlmagic@cQ1) at ($(umlmagic@cU)!\umlmagic@cmo!\umlmagic@cmang:(#3)$);
+  \edef\umlmagic@tmp{\noexpand\draw[uml line,-{\umlmagic@cmtip},\umlmagic@cmdash] (umlmagic@cQ1) -- (umlmagic@cQ2);}%
+  \umlmagic@tmp
+  \edef\umlmagic@tmp{\noexpand\node[uml label,inner sep=0.6mm,rotate=\umlmagic@cma] at
+    ($(umlmagic@cM)!\umlmagic@cml!\umlmagic@cmang:(#3)$) {\unexpanded{#4}};}%
+  \umlmagic@tmp
   \endgroup}
 \umlsetkeyword{create}{create}
 \umlsetkeyword{destroy}{destroy}

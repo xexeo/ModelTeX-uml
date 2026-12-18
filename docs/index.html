@@ -36,7 +36,7 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 </header>
 <main>
 <h2>What it is</h2>
-<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>0.8.0</b> covers class, use case, sequence, package, state machine, activity, component, composite structure and deployment diagrams, with the examples of the OMG specification, plus the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
+<p>One LaTeX package where every UML symbol is defined once and reused by all diagram types. Version <b>0.9.0</b> covers class, use case, sequence, package, state machine, activity, component, composite structure, deployment and communication diagrams, with the examples of the OMG specification, plus the Jacobson stereotypes (boundary, control, entity). Each new diagram type is a new minor version; the complete UML is <b>1.0.0</b>.</p>
 
 <h2>A short syntax, a safe one</h2>
 <p>Nodes chain automatically with an implicit cursor, relations are written as chains, and raw TikZ still works inside. The short commands exist only inside the <code>umldiagram</code> environment, so they never clash with beamer, amsmath or todonotes.</p>
@@ -137,6 +137,17 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 <div class="fig"><img src="ex-deployment-network.png" alt="Network topology"></div>
 <div class="fig"><img src="ex-deployment-artifacts.png" alt="Deployed artifacts"></div>
 <div class="fig"><img src="ex-deployment-spec.png" alt="Deployment specification"></div>
+<h2>Communication</h2>
+<p>Lifelines joined by connectors; the messages are small arrows beside the connectors, numbered with the sequence expression (OMG clause 17.9).</p>
+<pre><code>\begin{umldiagram}[colors,straight]
+  \Lifeline[at={(0,0)}]{c}{c : Customer}
+  \Lifeline[at={(9,0)}]{o}{o : Order}
+  \PartConnector{c -- o}
+  \Message{c}{o}{1: place(items)}
+  \Message[uml reply]{o}{c}{1.4: confirmation}
+\end{umldiagram}</code></pre>
+<div class="fig"><img src="ex-comm-basic.png" alt="Numbered messages"></div>
+<div class="fig"><img src="ex-comm-order.png" alt="Branches and iterations"></div>
 <h2>Jacobson stereotypes</h2>
 <pre><code>\begin{umldiagram}[LR,gap=2.4cm]
   \Actor{u}{User}  \Boundary{b}{LoginForm}
