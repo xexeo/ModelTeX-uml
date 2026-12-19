@@ -1,0 +1,12 @@
+\documentclass{article}
+\usepackage{umlmagic}
+
+% UML 2.5.1, clause 11.5 (Associations).
+% A class diagram uses a filled diamond at the composite end.
+\begin{document}
+\begin{umldiagram}[LR]
+  \Class{Order}{Pedido}{\umlpri\ numero : Integer}{}
+  \Class{Line}{Item do pedido}{\umlpri\ quantidade : Integer}{}
+  \relate[mult 1={1},mult 2={1..*},role 2={itens}]{Order *-- Line}
+\end{umldiagram}
+\end{document}
