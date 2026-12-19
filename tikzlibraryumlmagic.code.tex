@@ -1,3 +1,25 @@
+%%
+%% This is file `tikzlibraryumlmagic.code.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% umlmagic.dtx  (with options: `library')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from tikzlibraryumlmagic.code.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file umlmagic.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
 \usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
 \newif\ifumlmagic@sa \umlmagic@satrue
 \newif\ifumlmagic@so \umlmagic@sotrue
@@ -811,6 +833,13 @@
   \ifx\umlmagic@dsl@loopx\@empty\else
     \edef\umlmagic@dsl@rt{\umlmagic@dsl@rt,uml loop=\umlmagic@dsl@loopx}\fi
   \umlmagic@dsl@vertfalse}
+\def\umlmagic@dsl@a@n{north}\def\umlmagic@dsl@a@s{south}\def\umlmagic@dsl@a@e{east}\def\umlmagic@dsl@a@w{west}
+\def\umlmagic@dsl@a@ne{north east}\def\umlmagic@dsl@a@nw{north west}
+\def\umlmagic@dsl@a@se{south east}\def\umlmagic@dsl@a@sw{south west}
+\def\umlmagic@dsl@split#1#2{\expandafter\umlmagic@dsl@spl\expandafter#1\expandafter#2#1..\@nil}
+\def\umlmagic@dsl@spl#1#2#3.#4.#5\@nil{\def#1{#3}\def\umlmagic@tmpb{#4}%
+  \ifx\umlmagic@tmpb\@empty\def#2{}\else
+    \@ifundefined{umlmagic@dsl@a@#4}{\def#2{#4}}{\expandafter\let\expandafter#2\csname umlmagic@dsl@a@#4\endcsname}\fi}
 \def\umlmagic@dsl@hop#1#2#3#4#5{%
   \edef\umlmagic@dsl@kind{#1}%
   \ifx\umlmagic@dsl@kind\umlmagic@dsl@kdefault\let\umlmagic@dsl@kind\umlmagic@dsl@defkind\else
@@ -828,6 +857,8 @@
     \let\umlmagic@dsl@rs\umlmagic@dsl@ra \let\umlmagic@dsl@ms\umlmagic@dsl@ma
     \let\umlmagic@dsl@re\umlmagic@dsl@rb \let\umlmagic@dsl@me\umlmagic@dsl@mb
   \fi
+  \umlmagic@dsl@split\umlmagic@dsl@s\umlmagic@dsl@usa
+  \umlmagic@dsl@split\umlmagic@dsl@e\umlmagic@dsl@uea
   \def\umlmagic@dsl@lbl{#5}%
   \ifx\umlmagic@dsl@lbl\@empty\let\umlmagic@dsl@lbl\umlmagic@dsl@name\fi
   \expandafter\ifx\csname umlmagic@dsl@auto@\umlmagic@dsl@kind\endcsname\relax\else
@@ -844,6 +875,8 @@
     \umlmagic@dsl@selfloop
   \else
     \umlmagic@dsl@anchors
+    \ifx\umlmagic@dsl@usa\@empty\else\edef\umlmagic@dsl@sa{\umlmagic@dsl@s.\umlmagic@dsl@usa}\fi
+    \ifx\umlmagic@dsl@uea\@empty\else\edef\umlmagic@dsl@ea{\umlmagic@dsl@e.\umlmagic@dsl@uea}\fi
     \ifx\umlmagic@dsl@offset\@empty\else
       \ifumlmagic@dsl@vert\def\umlmagic@dsl@ov{xshift}\else\def\umlmagic@dsl@ov{yshift}\fi
       \edef\umlmagic@dsl@sa{[\umlmagic@dsl@ov=\umlmagic@dsl@offset]\umlmagic@dsl@sa}%
@@ -2437,3 +2470,6 @@
     -- ([yshift=2.2mm]umlmagic@itab.south east) -- ([xshift=-2.2mm]umlmagic@itab.south east)
     -- (umlmagic@itab.south west);
   \endgroup}
+\endinput
+%%
+%% End of file `tikzlibraryumlmagic.code.tex'.

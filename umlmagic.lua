@@ -1,3 +1,25 @@
+%%
+%% This is file `umlmagic.lua',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% umlmagic.dtx  (with options: `lua')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from umlmagic.lua.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file umlmagic.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
 local M = {}
 
 local VIS = {public = "\\umlpub", private = "\\umlpri", protected = "\\umlpro",
@@ -1310,3 +1332,6 @@ if not umlmagic_loaded_by_tex and arg and arg[0] and arg[0]:match("umlmagic%.lua
   os.exit(main(arg))
 end
 return M
+\endinput
+%%
+%% End of file `umlmagic.lua'.
