@@ -1,3 +1,5 @@
+![uml-magic logo](docs/logo.png)
+
 # umlmagic - UML 2.5.1 diagrams with TikZ
 
 LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
