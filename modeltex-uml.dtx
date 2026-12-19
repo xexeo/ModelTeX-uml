@@ -140,6 +140,12 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4pt plus 1pt}
 \usepackage{modeltex-uml-doc}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\scriptsize,breaklines,breakanywhere,tabsize=4,frame=leftline,
+   framerule=0.6pt,rulecolor=\color{gray!40},xleftmargin=2em}
 \begin{document}
 \DocInput{modeltex-uml.dtx}
 \end{document}
@@ -239,7 +245,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \end{tikzpicture}}
 % \end{center}
 %
-% \begin{verbatim}
+% \begin{modeltexmanualexample}
 % \usepackage[colors]{modeltex-uml}
 % ...
 % \begin{tikzpicture}[uml diagram]
@@ -249,7 +255,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \umlreal{Order.east}{Billable.west}
 % \umlassoc[uml composition,uml vertical]{Order.south}{Line.north}{}{}{lines}{1..*}{}
 % \end{tikzpicture}
-% \end{verbatim}
+% \end{modeltexmanualexample}
 %
 % Classifiers are \TikZ\ nodes named by the \texttt{name} key (the class name by default), so
 % every relation is an ordinary path between anchors of the nodes, and every \TikZ\ operation
@@ -271,7 +277,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \end{umldiagram}}
 % \end{center}
 %
-% \begin{verbatim}
+% \begin{modeltexmanualexample}
 % \begin{umldiagram}[LR,gap=2.4cm]
 %   \Class{Order}{Order}{\umlpri\ date : Date}{\umlpub\ total() : Real}
 %   \Class{Line}{OrderLine}{\umlpub\ quantity : Integer}{}
@@ -279,7 +285,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 %   \relate[role 2=lines,mult 2={1..*}]{Order -> Line}
 %   \Realization{Order -> Bill}
 % \end{umldiagram}
-% \end{verbatim}
+% \end{modeltexmanualexample}
 %
 % The operators are: \verb|--| association, \verb|->| directed association, \verb|<->| both ends navigable, \verb|-x| non-navigable end, \verb|o--| and \verb|*--| aggregation and composition (the diamond is at the first element),
 % \verb|--o| and \verb|--*| the same with the diamond at the last element, \verb|-|\verb|>| generalization and \verb|<|\verb+|-+ its reverse, \verb|.|\verb+|>+ realization, \verb|..>| dependency, \verb|..| a dashed link. The commands \cs{Association}, \cs{Generalization}, \cs{Realization}, \cs{Dependency}, \cs{Usage}, \cs{Include} and \cs{Extend}
@@ -772,10 +778,10 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % The fill of any element is a key: \texttt{fill} on boxes and use cases, \texttt{uml fill} on every node (also on notes, actors and the Jacobson icons), and \texttt{color} inside \texttt{umldiagram} (\verb|\Class[color=red!20]|, \verb|\Association[color=blue]| for the line). \cs{umlsetcolor}\marg{kind}\marg{colour} changes the colour of a whole kind (\texttt{class}, \texttt{interface}, \texttt{note}, \ldots).
 %
 % A stereotype is declared in one line:
-% \begin{verbatim}
+% \begin{modeltexmanualexample}
 % \declarestereotype[color=red,stereotypename=company]{class}{company}
 % \company{supp}{Supplier}   % node name, then the text
-% \end{verbatim}
+% \end{modeltexmanualexample}
 % The keys are \texttt{color}, \texttt{line color}, \texttt{stereotypename} (the keyword between guillemets; empty for none) and \texttt{local} (the command exists only inside \texttt{umldiagram}). The base is \texttt{class}, \texttt{interface}, \texttt{datatype}, \texttt{enumeration}, \texttt{package}, \texttt{instance}, \texttt{actor}, \texttt{usecase}, \texttt{boundary}, \texttt{control} or \texttt{entity}. The new command takes \oarg{keys}\marg{node name}\marg{text} and, for classes, two optional groups for attributes and operations; inside \texttt{umldiagram} it also takes part in the cursor. The key \texttt{st=}\meta{name} applies a stereotype to any element. The four archetypes of \emph{UML in Color} are predeclared, as local commands (so that \cs{Description} does not clash with document classes): \texttt{MomentInterval} (pink), \texttt{Role} (yellow), \texttt{PartyPlaceThing} (green) and \texttt{Description} (blue).
 % \umlexample{color}{Archetypes in colour, a user stereotype and coloured elements}
 % \iffalse
@@ -1894,20 +1900,20 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 %
 % \subsection{Using the reader}
 %
-% \begin{verbatim}
+% \begin{modeltexmanualexample}
 % \includeuml[max width=\linewidth]{model.xmi}
 % \includeuml[diagram=Billing,scale=0.9]{model.xmi}
-% \end{verbatim}
+% \end{modeltexmanualexample}
 %
 % The keys are \texttt{diagram} (the name of a package whose members form the diagram; by
 % default the whole model), \texttt{width}, \texttt{max width} and \texttt{scale}. A diagram wider than
 % the line is reduced to fit, unless \texttt{scale} is given. From the command line:
 %
-% \begin{verbatim}
+% \begin{modeltexmanualexample}
 % texlua modeltex-uml.lua model.xmi out.tex --diagram Billing
 % python uml2tikz.py3 model.xmi -o out.tex
 % texlua modeltex-uml.lua model.xmi --cache    % writes model.umlcache.tex
-% \end{verbatim}
+% \end{modeltexmanualexample}
 %
 % \subsection{What is read}
 %
@@ -1973,11 +1979,11 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 %
 % To fix a position, add to a classifier an extension element with coordinates in millimetres:
 %
-% \begin{verbatim}
+% \begin{modeltexmanualexample}
 % <packagedElement xmi:type="uml:Class" xmi:id="Order" name="Order">
 %   <xmi:Extension extender="modeltex-uml"><layout x="0" y="-40"/></xmi:Extension>
 % </packagedElement>
-% \end{verbatim}
+% \end{modeltexmanualexample}
 %
 % \subsection{An example}
 %
@@ -2198,11 +2204,11 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \begin{description}
 % \item[Names with a prefix.] Every internal name begins with \texttt{modeltexuml@}; the \texttt{@} is a letter only while the package is read, so users cannot clash with or call them by accident. A short name such as \cs{Class} exists only inside the environment, and is defined at its beginning by \cs{modeltexuml@dsl@activate}, so that it is local to the diagram and does not exist in the rest of the document.
 % \item[\cs{edef} with \cs{noexpand} and \cs{unexpanded}.] A node is often built from text that has to be expanded (the name of the node, kept in a macro) and text that must not be (the keys and contents the user wrote, which may contain macros of their own):
-% \begin{verbatim}
+% \begin{modeltexmanualexample}
 % \edef\modeltexuml@tmp{\noexpand\node[name={\modeltexuml@obid},\unexpanded{#1}]
 %     {\noexpand\modeltexuml@font\unexpanded{#2}};}%
 % \modeltexuml@tmp
-% \end{verbatim}
+% \end{modeltexmanualexample}
 % The first line fixes the values that are known now and freezes the rest; the second runs the result. The alternative, expanding \texttt{\#1}, would run user macros too early and break any command with a fragile argument.
 % \item[\cs{begingroup} and a scratch macro.] A command works inside a group, stores intermediate values in macros of its own name (\cs{modeltexuml@tmp}, \cs{modeltexuml@gl}) and ends the group, so nothing leaks to the next command and the macros need no unique names.
 % \item[\cs{csname} dispatch.] \cs{csname modeltexuml@pa@\textbackslash modeltexuml@pspos\textbackslash endcsname} chooses a definition by the value of a macro: it is a \texttt{switch} without a chain of \cs{ifx}. With \cs{expandafter}\cs{let} the chosen meaning is copied to a fixed name.
@@ -2234,7 +2240,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*package>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 % modeltex-uml -- UML 2.5.1 diagrams with TikZ
 % GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 \NeedsTeXFormat{LaTeX2e}
@@ -2294,7 +2300,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
     \PackageWarning{modeltexuml}{cache file `\modeltexuml@cachefile' not found; run
       texlua modeltex-uml.lua #2 --cache}}%
   \endgroup}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</package>
 % \fi
@@ -2310,7 +2316,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
 \newif\ifmodeltexuml@sa \modeltexuml@satrue
 \newif\ifmodeltexuml@so \modeltexuml@sotrue
@@ -2344,7 +2350,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 \def\modeltexuml@nameat{}
 \def\modeltexuml@mergetip{uml triangle}
 \def\modeltexuml@kinds{class,interface,enumeration,datatype,instance,note,package,diamond,actor,usecase,subject,state,activity,component,part,node,artifact}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -2353,7 +2359,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \definecolor{umlcolor-class}{HTML}{DCE6F7}
 \definecolor{umlcolor-interface}{HTML}{DDF1E0}
 \definecolor{umlcolor-enumeration}{HTML}{FBE9C6}
@@ -2388,7 +2394,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
   font/.store in=\modeltexuml@font,
   label font/.store in=\modeltexuml@labelfont,
   line width/.store in=\modeltexuml@lw}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -2398,7 +2404,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \tikzset{
   uml open/.tip={Straight Barb[length=2.8mm,width=2.6mm]},
   uml triangle/.tip={Triangle[open,length=3.6mm,width=3.4mm]},
@@ -2407,7 +2413,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
   uml filled diamond/.tip={Diamond[length=5.2mm,width=3.2mm]},
   uml cross/.tip={Rays[n=4,length=2.2mm]},
   uml dot/.tip={Circle[length=1.9mm]}}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -2419,7 +2425,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \tikzset{
   uml line/.style={draw=black,line width=\modeltexuml@lw,rounded corners=0pt},
   uml tips/.style 2 args={uml line,arrows={#1-#2}},
@@ -2501,7 +2507,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
         \p2=(path picture bounding box.north east) in
         (\x2-3.2mm,\y2) -- (\x2-3.2mm,\y2-3.2mm) -- (\x2,\y2-3.2mm);}},
   uml diagram/.style={>=stealth}}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -2510,7 +2516,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \NewDocumentCommand\umlreading{O{0}}{\tikz[baseline=-0.6ex]\fill[rotate=#1] (0,0.55ex) -- (0,-0.55ex) -- (1.1ex,0) -- cycle;}
 \def\modeltexuml@guil#1{\guillemotleft\,#1\,\guillemotright}
 \def\modeltexuml@lines#1{\begin{tabular}[t]{@{}l@{}}#1\end{tabular}}
@@ -2524,7 +2530,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 \def\umlstatic#1{\underline{#1}}
 \def\umlabs#1{\textit{#1}}
 \def\umlhead#1{\textit{\modeltexuml@labelfont #1}}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -2536,7 +2542,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \def\modeltexuml@maxw#1{\ifdim\wd#1>\modeltexuml@w\modeltexuml@w=\wd#1\relax\fi}
 \def\modeltexuml@isempty#1{\if\relax\detokenize{#1}\relax}
 \def\modeltexuml@compartment#1#2{%
@@ -2581,7 +2587,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
       xshift=3mm,yshift=-1mm] at (#5.north east){\modeltexuml@labelfont\modeltexuml@template};%
   \fi
   \endgroup}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -2590,7 +2596,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \NewDocumentCommand\umlclass{O{} m m m}{%
   \modeltexuml@node{#1}{class}{}{\modeltexuml@fmtclass}{#2}{#3}{#4}}
 \NewDocumentCommand\umlabstractclass{O{} m m m}{%
@@ -2609,7 +2615,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
   \modeltexuml@node{#1}{instance}{}{\modeltexuml@fmtinstance}{#2}{#3}{}}
 \NewDocumentCommand\umlstereoclass{O{} m m m m}{%
   \modeltexuml@node{#1}{class}{#2}{\modeltexuml@fmtclass}{#3}{#4}{#5}}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -2618,7 +2624,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \NewDocumentCommand\umlnote{O{} m}{%
   \node[uml note,#1]{\modeltexuml@font\begin{tabular}[t]{@{}l@{}}#2\end{tabular}\hspace{3.2mm}};}
 \NewDocumentCommand\umlassocdiamond{O{} m}{%
@@ -2686,7 +2692,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
       -- (modeltexuml@own.south |- modeltexuml@bus);}%
   \draw[uml line] (modeltexuml@own.south) -- (modeltexuml@own.south |- modeltexuml@bus);
   \endgroup}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -2697,7 +2703,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \def\modeltexuml@dir#1#2{%
   \path (#1) coordinate(modeltexuml@c1) (#2) coordinate(modeltexuml@c2);
   \path let \p1=(modeltexuml@c1),\p2=(modeltexuml@c2) in \pgfextra{%
@@ -2786,7 +2792,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
   \modeltexuml@opt{#3}{uml end role}{#6}\modeltexuml@opt{#3}{uml end mult}{#7}
   \modeltexuml@name{#2}{#3}{#8}%
   \endgroup}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -2796,7 +2802,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \NewDocumentCommand\umlgen{O{} m m}{\umlrel[uml generalization,#1]{#2}{#3}{}}
 \NewDocumentCommand\umlreal{O{} m m}{\umlrel[uml realization,#1]{#2}{#3}{}}
 \NewDocumentCommand\umldep{O{} m m m}{%
@@ -2816,7 +2822,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
   \endgroup}
 \NewDocumentCommand\umlassocclass{O{} m m}{%
   \draw[uml link,#1] (#2) -- (#3);}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -2841,7 +2847,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \def\umlkw#1{\csname modeltexuml@kw@#1\endcsname}
 \def\umlsetkeyword#1#2{\expandafter\def\csname modeltexuml@kw@#1\endcsname{#2}}
 \umlsetkeyword{interface}{interface}
@@ -2900,7 +2906,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
   \modeltexuml@tmp
   \node[uml label,font=\modeltexuml@font\bfseries,anchor=north west,inner sep=2pt]
     at ([xshift=2mm,yshift=-1.5mm]#2.north west){#3};}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -2908,7 +2914,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \NewDocumentCommand\umlusecasebox{O{} m m m}{%
   \modeltexuml@isempty{#4}%
     \umlclass[name={#2},#1]{#3\kern5mm }{}{}%
@@ -2924,7 +2930,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
     \draw (0,1.1mm) circle (0.5mm) (0,0.6mm) -- (0,-0.6mm) (-0.8mm,0.2mm) -- (0.8mm,0.2mm)
       (0,-0.6mm) -- (-0.7mm,-1.6mm) (0,-0.6mm) -- (0.7mm,-1.6mm);
   \end{scope}}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -2932,7 +2938,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \definecolor{umlcoad-mi}{HTML}{F7B9C8}
 \definecolor{umlcoad-role}{HTML}{FFF29A}
 \definecolor{umlcoad-ppt}{HTML}{B9E6B3}
@@ -3016,7 +3022,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 \declarestereotype[color=umlcoad-role,stereotypename={role},local]{class}{Role}
 \declarestereotype[color=umlcoad-ppt,stereotypename={party, place or thing},local]{class}{PartyPlaceThing}
 \declarestereotype[color=umlcoad-desc,stereotypename={description},local]{class}{Description}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -3024,7 +3030,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \tikzset{
   uml boundary/.style={uml actor,uml fillkind=class,path picture={%
       \path[uml line,fill=umlfill-this] let \p1=(path picture bounding box.north) in
@@ -3046,7 +3052,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
   \node[uml control,name={#2},#1]{\rule{0pt}{9.5mm}\\ #3};}
 \NewDocumentCommand\umlentity{O{} m m}{%
   \node[uml entity,name={#2},#1]{\rule{0pt}{9.5mm}\\ #3};}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -3054,7 +3060,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \newsavebox\modeltexuml@dsl@box
 \newif\ifmodeltexuml@dsl@fit
 \newif\ifmodeltexuml@dsl@placed
@@ -3679,7 +3685,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 \tikzset{uml dsl/.style={uml diagram,
   execute at begin picture={\modeltexuml@dsl@haslastfalse\def\modeltexuml@dsl@dir{right}%
     \modeltexuml@dsl@activate}}}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -3691,7 +3697,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \newif\ifmodeltexuml@sttab
 \newif\ifmodeltexuml@sticon
 \newif\ifmodeltexuml@ststacked
@@ -3785,7 +3791,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
   \endgroup}
 \NewDocumentCommand\umlstatemachine{O{} m m m}{%
   \umlstereoclass[#1]{statemachine}{#2}{#3}{#4}}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -3793,7 +3799,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \def\modeltexuml@rgnodes#1{%
   \edef\modeltexuml@cmrg{\the\numexpr\modeltexuml@cmrg+1\relax}%
   \def\modeltexuml@gl{}\@for\modeltexuml@fk:=#1\do{\edef\modeltexuml@gl{\modeltexuml@gl(\modeltexuml@fk)}}%
@@ -3863,7 +3869,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
   \fi\fi
   \modeltexuml@rgseps
   \endgroup}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -3871,7 +3877,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \def\modeltexuml@pa@below{north}\def\modeltexuml@pb@below{south}
 \def\modeltexuml@pa@above{south}\def\modeltexuml@pb@above{north}
 \def\modeltexuml@pa@left{east}\def\modeltexuml@pb@left{west}
@@ -3917,7 +3923,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
   \node[uml send,name={#2},#1]{\modeltexuml@font #3};}
 \NewDocumentCommand\umlaction{O{} m m}{%
   \node[uml action,name={#2},#1]{\modeltexuml@font #3};}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -3931,7 +3937,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \newif\ifmodeltexuml@obexp
 \def\modeltexuml@obfk{class}
 \tikzset{
@@ -4054,7 +4060,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 \modeltexuml@defpseudo{timeevent}{uml timeevent}
 \NewDocumentCommand\umlactivity{O{} m m m}{%
   \umlstereoclass[#1]{activity}{#2}{#3}{#4}}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -4062,7 +4068,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \def\modeltexuml@grfit#1{%
   \def\modeltexuml@fitlist{}%
   \@for\modeltexuml@fk:=#1\do{\edef\modeltexuml@fitlist{\modeltexuml@fitlist(\modeltexuml@fk)}}}
@@ -4141,7 +4147,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
       \modeltexuml@tmp}%
   \fi
   \endgroup}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -4151,7 +4157,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \tikzset{
   uml dir/.code={}, uml provided/.code={}, uml required/.code={}, uml realizations/.code={},
   uml artifacts/.code={}, uml mult/.code={},
@@ -4226,7 +4232,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
   \ifx\modeltexuml@obmult\@empty\else
     \node[uml label,anchor=north east,inner sep=1.2mm] at (\modeltexuml@obid.north east){\modeltexuml@obmult};\fi
   \endgroup}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -4234,7 +4240,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \def\modeltexuml@ifv@ball@right{(6.8mm,0)}\def\modeltexuml@ifv@ball@left{(-6.8mm,0)}
 \def\modeltexuml@ifv@ball@up{(0,6.8mm)}\def\modeltexuml@ifv@ball@down{(0,-6.8mm)}
 \def\modeltexuml@ifv@socket@right{(7.7mm,0)}\def\modeltexuml@ifv@socket@left{(-7.7mm,0)}
@@ -4292,7 +4298,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
   \modeltexuml@isempty{#4}\else
     \path (#2) -- (#3) node[midway,uml label,above,yshift=2.6mm]{#4};\fi
   \endgroup}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -4300,7 +4306,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \NewDocumentCommand\umlstructure{O{} m m}{%
   \begingroup\modeltexuml@obscan{#1}{#2}\modeltexuml@grfit{#3}%
   \ifx\modeltexuml@obhead\@empty\def\modeltexuml@obhead{internal structure}\fi
@@ -4332,7 +4338,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
     inner ysep=4mm,name={\modeltexuml@obid},\unexpanded{#1}]{};}%
   \begin{pgfonlayer}{background}\modeltexuml@tmp\end{pgfonlayer}%
   \endgroup}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -4342,7 +4348,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \pgfdeclarelayer{modeltexuml@mid}
 \pgfsetlayers{background,modeltexuml@mid,main}
 \def\modeltexuml@cubedepth{2.6mm}
@@ -4402,7 +4408,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
   \modeltexuml@tmp
   \modeltexuml@docicon{\modeltexuml@obid}%
   \endgroup}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -4412,7 +4418,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \NewDocumentCommand\umlcommlifeline{O{} m}{%
   \begingroup\def\modeltexuml@obfk{instance}\modeltexuml@obscan{#1}{#2}%
   \edef\modeltexuml@tmp{\noexpand\node[uml box,fill=umlfill-ob,minimum width=20mm,minimum height=8mm,
@@ -4447,7 +4453,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
     ($(modeltexuml@cM)!\modeltexuml@cml!\modeltexuml@cmang:(#3)$) {\unexpanded{#4}};}%
   \modeltexuml@tmp
   \endgroup}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -4457,7 +4463,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \NewDocumentCommand\umlinstvalue{O{} m m}{%
   \begingroup\def\modeltexuml@obfk{instance}\modeltexuml@obscan{#1}{#2}%
   \edef\modeltexuml@tmp{\noexpand\node[uml box,fill=umlfill-ob,align=center,inner xsep=3mm,inner ysep=1.6mm,
@@ -4466,7 +4472,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
     \unexpanded{#3}\noexpand\end{tabular}};}%
   \modeltexuml@tmp
   \endgroup}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -4476,7 +4482,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \tikzset{
   uml bstate/.style={draw=black,line width=\modeltexuml@lw,rounded corners=1mm,minimum width=5mm,
     minimum height=3.4mm,inner sep=0pt,fill=white}}
@@ -4567,7 +4573,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
   \endgroup}
 \NewDocumentCommand\umlnodeinstance{O{} m m}{\umlnode[#1]{\modeltexuml@fmtinstance{#2}}{#3}}
 \NewDocumentCommand\umlartifactinstance{O{} m m}{\umlartifact[#1]{\modeltexuml@fmtinstance{#2}}{#3}}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -4577,7 +4583,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \NewDocumentCommand\umlprofilefit{O{} m m}{%
   \begingroup\def\modeltexuml@pkgkw{\umlkw{profile}}\umlpackagefit[#1]{#2}{#3}\endgroup}
 \NewDocumentCommand\umlstereoicon{O{} m m}{%
@@ -4587,7 +4593,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
     \noexpand\bfseries\unexpanded{#2}\noexpand\end{tabular}};}%
   \modeltexuml@tmp
   \endgroup}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -4599,7 +4605,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \umlsetkeyword{create}{create}
 \umlsetkeyword{destroy}{destroy}
 \newif\ifmodeltexuml@sq@act
@@ -4642,7 +4648,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
   color/.code={\edef\modeltexuml@dsl@x{draw={#1}}\modeltexuml@dsl@push\modeltexuml@sq@extra\modeltexuml@dsl@x},
   .unknown/.code={\modeltexuml@dsl@unknown\modeltexuml@sq@extra{#1}},
 }
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -4650,7 +4656,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \def\modeltexuml@sq@head@box#1#2#3#4{%
   \node[uml box,uml fillkind=class,fill=umlfill-class,minimum height=7mm,inner xsep=3mm,
     anchor=\modeltexuml@sq@anch,name={#1},at={(\modeltexuml@sq@hx cm,#4 cm)},#2]{\modeltexuml@font #3};}
@@ -4686,7 +4692,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
     \modeltexuml@sq@head{#2}{\modeltexuml@sq@shape}{\modeltexuml@sq@nx}{#3}{0}%
     \pgfmathsetmacro\modeltexuml@sq@y{min(\modeltexuml@sq@y,-(\modeltexuml@sq@h+0.8))}%
   \fi}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -4694,7 +4700,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \def\modeltexuml@sq@bar#1#2#3#4{%
   \pgfmathsetmacro\modeltexuml@sq@bxa{#1+0.15*(#4-1)-0.15}%
   \pgfmathsetmacro\modeltexuml@sq@bxb{#1+0.15*(#4-1)+0.15}%
@@ -4719,7 +4725,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
     \ifnum#2>0 \pgfmathsetmacro\modeltexuml@sq@e{\modeltexuml@sq@e+0.15*\modeltexuml@sq@n}%
     \else \pgfmathsetmacro\modeltexuml@sq@e{\modeltexuml@sq@e-0.15}\fi
   \fi}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -4727,7 +4733,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \def\modeltexuml@sq@parse#1 #2 #3\relax{\def\modeltexuml@sq@from{#1}\def\modeltexuml@sq@o{#2}\def\modeltexuml@sq@to{#3}}
 \def\modeltexuml@sq@o@sync{->}
 \def\modeltexuml@sq@o@async{->>}
@@ -4802,7 +4808,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
     ([shift={(-2.2mm,2.2mm)}]\modeltexuml@sq@xv cm,\modeltexuml@sq@y cm)
       -- ([shift={(2.2mm,-2.2mm)}]\modeltexuml@sq@xv cm,\modeltexuml@sq@y cm);
   \modeltexuml@sq@set{end@#1}{\modeltexuml@sq@y}}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -4810,7 +4816,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \def\modeltexuml@sq@fd{0}
 \def\modeltexuml@sq@pentagon#1#2#3{%
   \node[uml box,anchor=north west,inner xsep=2mm,inner ysep=1mm,fill=white,name=modeltexuml@sq@pg]
@@ -4885,7 +4891,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
   \umlnote[#1,name=modeltexuml@sq@cn,anchor=west,at={(\modeltexuml@sq@xc cm,\modeltexuml@sq@y cm)}]{#3}%
   \draw[uml link] (\modeltexuml@sq@xv cm,\modeltexuml@sq@y cm) -- (modeltexuml@sq@cn.west);
   \modeltexuml@sq@advance{1.0}}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -4893,7 +4899,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \def\modeltexuml@sq@finish{%
   \pgfmathsetmacro\modeltexuml@sq@ye{\modeltexuml@sq@y+\modeltexuml@sq@step-0.5}%
   \@for\modeltexuml@sq@id:=\modeltexuml@sq@list\do{%
@@ -4951,7 +4957,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
     \fi
     \endgroup
   }
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -4963,7 +4969,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \pgfqkeys{/modeltexuml/tm/env}{
   unit/.store in=\modeltexuml@tm@unit,
   frame/.store in=\modeltexuml@tm@frame,
@@ -5139,7 +5145,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
     -- ([yshift=2.2mm]modeltexuml@itab.south east) -- ([xshift=-2.2mm]modeltexuml@itab.south east)
     -- (modeltexuml@itab.south west);
   \endgroup}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</library>
 % \fi
@@ -5166,7 +5172,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*lua>
 % \fi
-%    \begin{umlcode}[style=umllua]
+%    \begin{modeltexmanualcode}
 local M = {}
 
 local VIS = {public = "\\umlpub", private = "\\umlpri", protected = "\\umlpro",
@@ -5229,7 +5235,7 @@ local function sorted(list, key)
   end
   return out
 end
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</lua>
 % \fi
@@ -5237,7 +5243,7 @@ end
 % \iffalse
 %<*lua>
 % \fi
-%    \begin{umlcode}[style=umllua]
+%    \begin{modeltexmanualcode}
 -- XML reader: elements, attributes, text, entities, comments, CDATA, prolog.
 local ENT = {lt = "<", gt = ">", amp = "&", quot = '"', apos = "'"}
 
@@ -5350,7 +5356,7 @@ local function walk(node, fn)
   fn(node)
   for _, c in ipairs(node.children) do walk(c, fn) end
 end
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</lua>
 % \fi
@@ -5358,7 +5364,7 @@ end
 % \iffalse
 %<*lua>
 % \fi
-%    \begin{umlcode}[style=umllua]
+%    \begin{modeltexmanualcode}
 local function type_name(m, node)
   local t = get(node, "type")
   if t and m.byid[t] then return get(m.byid[t], "name", "") end
@@ -5433,7 +5439,7 @@ local function fmt_oper(m, o)
   if get(o, "isAbstract") == "true" then txt = "\\umlabs{" .. txt .. "}" end
   return (VIS[get(o, "visibility", "public")] or "\\umlpub") .. " " .. txt
 end
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</lua>
 % \fi
@@ -5441,7 +5447,7 @@ end
 % \iffalse
 %<*lua>
 % \fi
-%    \begin{umlcode}[style=umllua]
+%    \begin{modeltexmanualcode}
 local function make_box(m, e)
   local b = {id = get(e, "id"), kind = KINDS[get(e, "xtype")], name = get(e, "name", "")}
   b.abstract = get(e, "isAbstract") == "true"
@@ -5482,7 +5488,7 @@ local function assoc_ends(m, a)
   end
   return ends
 end
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</lua>
 % \fi
@@ -5490,7 +5496,7 @@ end
 % \iffalse
 %<*lua>
 % \fi
-%    \begin{umlcode}[style=umllua]
+%    \begin{modeltexmanualcode}
 function M.build(root, which)
   local m = {byid = {}, warn = {}, owner = {}}
   walk(root, function(n) if get(n, "id") then m.byid[get(n, "id")] = n end end)
@@ -5620,7 +5626,7 @@ function M.build(root, which)
   end
   return m
 end
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</lua>
 % \fi
@@ -5628,7 +5634,7 @@ end
 % \iffalse
 %<*lua>
 % \fi
-%    \begin{umlcode}[style=umllua]
+%    \begin{modeltexmanualcode}
 local function vis_len(s)
   s = s:gsub("\\%a+ *", "x")
   s = s:gsub("\\.", "x")
@@ -5735,7 +5741,7 @@ local function split_row(row, size)
   parts[#parts + 1] = cur
   return parts
 end
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</lua>
 % \fi
@@ -5743,7 +5749,7 @@ end
 % \iffalse
 %<*lua>
 % \fi
-%    \begin{umlcode}[style=umllua]
+%    \begin{modeltexmanualcode}
 local function layout(m)
   local ids = m.order
   local down, up, nb = {}, {}, {}
@@ -5847,7 +5853,7 @@ local function layout(m)
   end
   return pos, rows, n
 end
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</lua>
 % \fi
@@ -5855,7 +5861,7 @@ end
 % \iffalse
 %<*lua>
 % \fi
-%    \begin{umlcode}[style=umllua]
+%    \begin{modeltexmanualcode}
 -- Visits the permutations of 1..n in lexicographic order, one array reused
 -- for all of them (the next permutation is computed in place), so the memory
 -- is O(n) instead of the O(n * n!) of a list of all permutations. The visitor
@@ -6320,7 +6326,7 @@ function Router:render(p)
   self:check(p, pts)
   return {sa = sa, ea = ea, opt = opt, vert = p.vert, s = p.s, kind = p.kind, nm = nm}
 end
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</lua>
 % \fi
@@ -6328,7 +6334,7 @@ end
 % \iffalse
 %<*lua>
 % \fi
-%    \begin{umlcode}[style=umllua]
+%    \begin{modeltexmanualcode}
 local function wrap(text, width)
   local lines, cur = {}, ""
   for _, w in ipairs(split(text)) do
@@ -6504,7 +6510,7 @@ function M.write(m)
   L[#L + 1] = "\\end{tikzpicture}"
   return table.concat(L, "\n") .. "\n"
 end
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</lua>
 % \fi
@@ -6512,7 +6518,7 @@ end
 % \iffalse
 %<*lua>
 % \fi
-%    \begin{umlcode}[style=umllua]
+%    \begin{modeltexmanualcode}
 local function read_all(path)
   local f = assert(io.open(path, "rb"))
   local s = f:read("*a")
@@ -6560,7 +6566,7 @@ if not modeltexuml_loaded_by_tex and arg and arg[0] and arg[0]:match("modeltexum
   os.exit(main(arg))
 end
 return M
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</lua>
 % \fi
@@ -6574,7 +6580,7 @@ return M
 % \iffalse
 %<*converter>
 % \fi
-%    \begin{umlcode}[style=umlpy]
+%    \begin{modeltexmanualcode}
 #!/usr/bin/env python3
 import itertools
 import sys
@@ -6648,7 +6654,7 @@ class Model:
 
 class Box:
     pass
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</converter>
 % \fi
@@ -6656,7 +6662,7 @@ class Box:
 % \iffalse
 %<*converter>
 % \fi
-%    \begin{umlcode}[style=umlpy]
+%    \begin{modeltexmanualcode}
 def type_name(m, node):
     t = node.get("type")
     if t in m.byid:
@@ -6742,7 +6748,7 @@ def fmt_oper(m, o):
     if o.get("isAbstract") == "true":
         txt = "\\umlabs{" + txt + "}"
     return VIS.get(o.get("visibility", "public"), "\\umlpub") + " " + txt
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</converter>
 % \fi
@@ -6750,7 +6756,7 @@ def fmt_oper(m, o):
 % \iffalse
 %<*converter>
 % \fi
-%    \begin{umlcode}[style=umlpy]
+%    \begin{modeltexmanualcode}
 def make_box(m, e):
     b = Box()
     b.id, b.kind, b.name = e.get("id"), KINDS[e.get("xtype")], e.get("name", "")
@@ -6890,7 +6896,7 @@ def build(root, which=None):
                 tg = [host.get("id")]
             m.notes.append((body, tg))
     return m
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</converter>
 % \fi
@@ -6898,7 +6904,7 @@ def build(root, which=None):
 % \iffalse
 %<*converter>
 % \fi
-%    \begin{umlcode}[style=umlpy]
+%    \begin{modeltexmanualcode}
 def vis_len(s):
     n, i = 0, 0
     while i < len(s):
@@ -7052,7 +7058,7 @@ def layout(m):
         if m.boxes[i].hx is not None:
             pos[i] = (m.boxes[i].hx, m.boxes[i].hy, pos[i][2], pos[i][3])
     return pos, rows
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</converter>
 % \fi
@@ -7060,7 +7066,7 @@ def layout(m):
 % \iffalse
 %<*converter>
 % \fi
-%    \begin{umlcode}[style=umlpy]
+%    \begin{modeltexmanualcode}
 def labw(e):
     """Width reserved for the name and the multiplicity written at an end of an association."""
     n = max(len(e["name"]), len(e["mult"]))
@@ -7431,7 +7437,7 @@ def tip_text(t):
 
 def shift_of(t):
     return max([SHIFT[x] for x in t] + [1.0])
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</converter>
 % \fi
@@ -7439,7 +7445,7 @@ def shift_of(t):
 % \iffalse
 %<*converter>
 % \fi
-%    \begin{umlcode}[style=umlpy]
+%    \begin{modeltexmanualcode}
 def wrap(text, width):
     lines, cur = [], ""
     for w in text.split():
@@ -7607,7 +7613,7 @@ def main(argv):
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv))
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</converter>
 % \fi
@@ -7620,7 +7626,7 @@ if __name__ == "__main__":
 % \iffalse
 %<*docaux>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 % modeltex-uml-doc.sty -- macros used only by the modeltex-uml manual
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{modeltex-uml-doc}[2026/12/17 macros of the modeltexuml manual]
@@ -7651,7 +7657,7 @@ if __name__ == "__main__":
 \def\MacroFont{\fontencoding\encodingdefault\fontfamily\ttdefault
   \fontseries\mddefault\fontshape\updefault\scriptsize}
 \renewcommand*\l@subsection{\@dottedtocline{2}{1.5em}{2.9em}}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</docaux>
 % \fi
@@ -7659,7 +7665,7 @@ if __name__ == "__main__":
 % \iffalse
 %<*bib>
 % \fi
-%    \begin{umlcode}[style=umlplain]
+%    \begin{modeltexmanualcode}
 @manual{omguml,
   author = {{Object Management Group}},
   title = {{OMG} Unified Modeling Language ({OMG UML}), Version 2.5.1},
@@ -7687,7 +7693,7 @@ if __name__ == "__main__":
   year = {2021},
   url = {https://www.ctan.org/pkg/doc}
 }
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</bib>
 % \fi
@@ -7699,7 +7705,7 @@ if __name__ == "__main__":
 % \iffalse
 %<*ins>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 %% modeltex-uml.ins -- classic installation: latex modeltex-uml.ins (or lualatex; not plain tex)
 \input docstrip.tex
 \keepsilent
@@ -7720,7 +7726,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
           \file{uml2tikz.py3}{\from{modeltex-uml.dtx}{converter}}
           \file{modeltex-uml.bib}{\from{modeltex-uml.dtx}{bib}}}
 \endbatchfile
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</ins>
 % \fi
@@ -7728,7 +7734,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*readme>
 % \fi
-%    \begin{umlcode}[style=umlplain]
+%    \begin{modeltexmanualcode}
 # modeltexuml - UML 2.5.1 diagrams with TikZ
 
 LaTeX package for drawing UML 2.5.1 diagrams with TikZ. Every symbol of the language is
@@ -7789,7 +7795,7 @@ License: LPPL 1.3c. Author: Geraldo Xexeo (PESC/COPPE/UFRJ).
 
 AI model: Claude Sonnet 5.5 (claude-sonnet-5-5), through Claude Code. Date: 2026-12-17.
 Human author responsible: Geraldo Xexeo. Review by the human author: pending.
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</readme>
 % \fi
@@ -7802,7 +7808,7 @@ Human author responsible: Geraldo Xexeo. Review by the human author: pending.
 % \iffalse
 %<*overleafqr>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \begingroup
 \input docstrip.tex
 \keepsilent
@@ -7813,23 +7819,23 @@ Human author responsible: Geraldo Xexeo. Review by the human author: pending.
           \file{modeltex-uml-quickref.tex}{\from{modeltex-uml.dtx}{quickref}}}
 \endgroup
 \input{modeltex-uml-quickref.tex}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</overleafqr>
 % \fi
 % \iffalse
 %<*main>
 % \fi
-%    \begin{umlcode}[style=umlplain]
+%    \begin{modeltexmanualcode}
 \input{modeltex-uml.dtx}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</main>
 % \fi
 % \iffalse
 %<*makedist>
 % \fi
-%    \begin{umlcode}[style=umlplain]
+%    \begin{modeltexmanualcode}
 # Builds the manual and the quick reference and collects the files in dist\
 $ErrorActionPreference = 'Stop'
 lualatex modeltex-uml.dtx
@@ -7839,7 +7845,7 @@ lualatex modeltex-uml.dtx
 lualatex modeltex-uml-quickref.tex
 New-Item -ItemType Directory -Force dist | Out-Null
 Copy-Item modeltex-uml.sty, tikzlibrarymodeltex-uml.code.tex, modeltex-uml.lua, uml2tikz.py3, modeltex-uml.pdf, modeltex-uml-quickref.pdf dist
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</makedist>
 % \fi
@@ -7849,7 +7855,7 @@ Copy-Item modeltex-uml.sty, tikzlibrarymodeltex-uml.code.tex, modeltex-uml.lua, 
 % \iffalse
 %<*quickref>
 % \fi
-%    \begin{umlcode}[style=umltex]
+%    \begin{modeltexmanualcode}
 \documentclass[a4paper,landscape,9pt]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -7991,7 +7997,7 @@ Copy-Item modeltex-uml.sty, tikzlibrarymodeltex-uml.code.tex, modeltex-uml.lua, 
 {\scriptsize Declaration of AI use: written by Claude Sonnet 5.5 (claude-sonnet-5-5), through Claude Code, on 2026-12-18;
 human author responsible: Geraldo Xex\'eo; review by the author pending.}
 \end{document}
-%    \end{umlcode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</quickref>
 % \fi
