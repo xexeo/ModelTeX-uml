@@ -341,6 +341,10 @@
 \newif\ifumlmagic@sidename
 \newif\ifumlmagic@bolt
 \def\umlmagic@name#1#2#3{%
+  \bmagicIfLabelGiven{\umlmagic@name@user{#1}{#2}{#3}}{\umlmagic@name@auto{#1}{#2}{#3}}}
+\def\umlmagic@name@user#1#2#3{%
+  \umlmagic@isempty{#3}\else\edef\umlmagic@tmp{\noexpand\path (#1) -- (#2) node[uml label,\bmagicLabelKeys]{\unexpanded{#3}};}\umlmagic@tmp\fi}
+\def\umlmagic@name@auto#1#2#3{%
   \umlmagic@isempty{#3}\else
     \ifx\umlmagic@nameat\@empty
      \ifx\umlmagic@loopdir\@empty
@@ -665,6 +669,7 @@
   color/.code={\edef\umlmagic@dsl@x{draw={#1}}\umlmagic@dsl@push\umlmagic@dsl@extra\umlmagic@dsl@x},
   .unknown/.code={\umlmagic@dsl@unknown\umlmagic@dsl@extra{#1}},
 }
+\bmagicLabelInstall{/umlmagic/dsl/rel}
 \def\umlmagic@dsl@call#1#2{#1[#2]}
 \def\umlmagic@dsl@emit#1#2#3#4{%
   \umlmagic@dsl@placedfalse\umlmagic@dsl@abstractfalse
@@ -892,7 +897,9 @@
     \def \umlmagic@dsl@extra {}
     \def \umlmagic@dsl@alias {}
     \def \umlmagic@dsl@loop {} \def \umlmagic@dsl@offset {}
+    \bmagicLabelReset
     \pgfqkeys { /umlmagic/dsl/rel } {#2}
+
     \tl_set:Nn \l__umlmagic_chain_tl { ~ #3 ~ }
     \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~<|.~ } { \__umlmagic_mark:nn {real}{1} }
     \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~.|>~ } { \__umlmagic_mark:nn {real}{0} }
@@ -912,6 +919,7 @@
     \tl_replace_all:Nnn \l__umlmagic_chain_tl { ~..~ } { \__umlmagic_mark:nn {link}{0} }
     \exp_after:wN \__umlmagic_first:w \l__umlmagic_chain_tl
       \__umlmagic_mark:nn {END}{} \q_stop
+    \bmagicLabelReset
   }
 \cs_new_protected:Npn \__umlmagic_first:w #1 \__umlmagic_mark:nn #2 #3 #4 \q_stop
   {
@@ -1982,6 +1990,8 @@
   color/.code={\edef\umlmagic@dsl@x{uml fill={#1}}\umlmagic@dsl@push\umlmagic@sq@nx\umlmagic@dsl@x},
   .unknown/.code={\umlmagic@dsl@unknown\umlmagic@sq@nx{#1}},
 }
+%% the keys label pos, label at, label align and label rotate come from base-magic
+\bmagicLabelInstall{/umlmagic/sq/msg}
 \pgfqkeys{/umlmagic/sq/msg}{
   activate/.code={\umlmagic@sq@acttrue},
   deactivate/.code={\umlmagic@sq@deacttrue},
@@ -2056,7 +2066,7 @@
 \def\umlmagic@sq@advance#1{\pgfmathsetmacro\umlmagic@sq@y{\umlmagic@sq@y-(#1)}}
 \def\umlmagic@sq@message#1#2#3{%
   \umlmagic@sq@actfalse\umlmagic@sq@deactfalse\umlmagic@sq@createfalse\umlmagic@sq@destroyfalse
-  \def\umlmagic@sq@extra{}%
+  \def\umlmagic@sq@extra{}\bmagicLabelReset%
   \pgfqkeys{/umlmagic/sq/msg}{#1}%
   \umlmagic@sq@parse#2\relax
   \ifx\umlmagic@sq@o\umlmagic@sq@o@sync\def\umlmagic@sq@sty{arrows={-uml filled triangle}}\else
@@ -2094,7 +2104,20 @@
       \umlmagic@sq@edge{\umlmagic@sq@to}{\umlmagic@sq@nd}%
       \edef\umlmagic@sq@ea{(\umlmagic@sq@e cm,\umlmagic@sq@y cm)}%
     \fi
-    \edef\umlmagic@sq@path{(\umlmagic@sq@sx cm,\umlmagic@sq@y cm) -- node[uml label,midway,above]{\unexpanded{#3}}
+    %% a message that crosses other lifelines: the label stays beside the sender,
+    %% inside the first gap, so no dashed lifeline runs through the text
+    \pgfmathtruncatemacro\umlmagic@sq@far{abs(\umlmagic@sq@xb-\umlmagic@sq@xa)>1.5*\umlmagic@sq@gap ? 1 : 0}%
+    \ifnum\umlmagic@sq@far=1
+      \ifnum\umlmagic@sq@d>0 \def\umlmagic@sq@lpos{pos=0,anchor=south west,xshift=2mm}\else
+        \def\umlmagic@sq@lpos{pos=0,anchor=south east,xshift=-2mm}\fi
+    \else\def\umlmagic@sq@lpos{midway,above}\fi
+    \bmagicIfLabelGiven{%
+      \bmagicIfLabelPos{w}{%
+        \ifnum\umlmagic@sq@d>0 \def\umlmagic@sq@lpos{pos=0,anchor=south west,xshift=2mm}\else\def\umlmagic@sq@lpos{pos=1,anchor=south west,xshift=2mm}\fi}{%
+      \bmagicIfLabelPos{e}{%
+        \ifnum\umlmagic@sq@d>0 \def\umlmagic@sq@lpos{pos=1,anchor=south east,xshift=-2mm}\else\def\umlmagic@sq@lpos{pos=0,anchor=south east,xshift=-2mm}\fi}{%
+        \edef\umlmagic@sq@lpos{\bmagicLabelKeys}}}}{}
+    \edef\umlmagic@sq@path{(\umlmagic@sq@sx cm,\umlmagic@sq@y cm) -- node[uml label,\umlmagic@sq@lpos]{\unexpanded{#3}}
       \umlmagic@sq@ea;}%
     \expandafter\umlmagic@sq@run\expandafter{\umlmagic@sq@path}%
     \ifumlmagic@sq@deact\umlmagic@sq@actend{\umlmagic@sq@from}{\umlmagic@sq@y}\fi
@@ -2191,7 +2214,7 @@
       {\let\umlmagic@sq@t\umlmagic@sq@ye}%
       {\umlmagic@sq@get\umlmagic@sq@t{end@\umlmagic@sq@id}}%
     \umlmagic@sq@get\umlmagic@sq@xv{x@\umlmagic@sq@id}%
-    \draw[uml lifeline] (\umlmagic@sq@id.south) -- (\umlmagic@sq@xv cm,\umlmagic@sq@t cm);}%
+    \begin{pgfonlayer}{background}\draw[uml lifeline] (\umlmagic@sq@id.south) -- (\umlmagic@sq@xv cm,\umlmagic@sq@t cm);\end{pgfonlayer}}%
   \umlmagic@sq@bars
   \ifx\umlmagic@sq@frame\@empty\else
     \pgfmathsetmacro\umlmagic@sq@b{\umlmagic@sq@lx+1.2}%
