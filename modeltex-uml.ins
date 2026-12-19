@@ -1,0 +1,20 @@
+%% modeltex-uml.ins -- classic installation: latex modeltex-uml.ins (or lualatex; not plain tex)
+\input docstrip.tex
+\keepsilent
+\askforoverwritefalse
+\preamble
+
+modeltexuml -- UML 2.5.1 diagrams with TikZ
+Copyright (C) 2026 Geraldo Xexéo <xexeo@ufrj.br>
+Distributed under the LaTeX Project Public License, version 1.3c or later.
+GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
+
+\endpreamble
+\generate{\file{modeltex-uml-quickref.tex}{\from{modeltex-uml.dtx}{quickref}}}
+\nopreamble\nopostamble
+\generate{\file{modeltex-uml.sty}{\from{modeltex-uml.dtx}{package}}
+          \file{tikzlibrarymodeltex-uml.code.tex}{\from{modeltex-uml.dtx}{library}}
+          \file{modeltex-uml.lua}{\from{modeltex-uml.dtx}{lua}}
+          \file{uml2tikz.py3}{\from{modeltex-uml.dtx}{converter}}
+          \file{modeltex-uml.bib}{\from{modeltex-uml.dtx}{bib}}}
+\endbatchfile

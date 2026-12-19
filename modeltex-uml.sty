@@ -1,0 +1,57 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-uml}[2026/12/19 v1.0.2 UML 2.5.1 diagrams with TikZ]
+\RequirePackage{tikz}
+\RequirePackage{graphicx}
+\RequirePackage{modeltex-base}
+\newif\ifmodeltexuml@colors
+\DeclareOption{colors}{\modeltexuml@colorstrue}
+\DeclareOption{nocolors}{\modeltexuml@colorsfalse}
+\ProcessOptions\relax
+\usetikzlibrary{modeltex-uml}
+\ifmodeltexuml@colors\umlset{colors}\fi
+\newsavebox\modeltexuml@fitbox
+\def\umlfit#1{%
+  \sbox\modeltexuml@fitbox{#1}%
+  \ifdim\wd\modeltexuml@fitbox>\linewidth
+    \resizebox{\linewidth}{!}{\usebox\modeltexuml@fitbox}%
+  \else\usebox\modeltexuml@fitbox\fi}
+\pgfkeys{/modeltexuml/inc/.is family,/modeltexuml/inc/.cd,
+  diagram/.store in=\modeltexuml@incdiagram,
+  width/.store in=\modeltexuml@incw,
+  max width/.store in=\modeltexuml@incmaxw,
+  scale/.store in=\modeltexuml@incscale,
+  cache/.store in=\modeltexuml@inccache}
+\def\modeltexuml@place{%
+  \sbox\modeltexuml@fitbox{\begingroup\catcode`\%=14\relax\input{\modeltexuml@cachefile}\endgroup}%
+  \ifx\modeltexuml@incscale\@empty
+    \ifx\modeltexuml@incw\@empty
+      \ifx\modeltexuml@incmaxw\@empty
+        \umlfit{\usebox\modeltexuml@fitbox}%
+      \else
+        \ifdim\wd\modeltexuml@fitbox>\modeltexuml@incmaxw
+          \resizebox{\modeltexuml@incmaxw}{!}{\usebox\modeltexuml@fitbox}%
+        \else\usebox\modeltexuml@fitbox\fi
+      \fi
+    \else\resizebox{\modeltexuml@incw}{!}{\usebox\modeltexuml@fitbox}\fi
+  \else\scalebox{\modeltexuml@incscale}{\usebox\modeltexuml@fitbox}\fi}
+\NewDocumentCommand\includeuml{O{} m}{%
+  \begingroup
+  \def\modeltexuml@incdiagram{}\def\modeltexuml@incw{}\def\modeltexuml@incmaxw{}%
+  \def\modeltexuml@incscale{}\def\modeltexuml@inccache{}%
+  \pgfkeys{/modeltexuml/inc/.cd,#1}%
+  \filename@parse{#2}%
+  \ifx\modeltexuml@inccache\@empty
+    \edef\modeltexuml@cachefile{\filename@base\ifx\modeltexuml@incdiagram\@empty\else-\modeltexuml@incdiagram\fi.umlcache.tex}%
+  \else
+    \edef\modeltexuml@cachefile{\modeltexuml@inccache}%
+  \fi
+  \ifdefined\directlua
+    \directlua{modeltexuml_loaded_by_tex = true
+      dofile(kpse.find_file("modeltex-uml.lua") or "modeltex-uml.lua")
+      modeltexuml.cache("\luaescapestring{#2}", "\luaescapestring{\modeltexuml@incdiagram}",
+        "\luaescapestring{\modeltexuml@cachefile}")}%
+  \fi
+  \IfFileExists{\modeltexuml@cachefile}{\modeltexuml@place}{%
+    \PackageWarning{modeltexuml}{cache file `\modeltexuml@cachefile' not found; run
+      texlua modeltex-uml.lua #2 --cache}}%
+  \endgroup}

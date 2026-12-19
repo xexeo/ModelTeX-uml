@@ -1,0 +1,2450 @@
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
+\newif\ifmodeltexuml@sa \modeltexuml@satrue
+\newif\ifmodeltexuml@so \modeltexuml@sotrue
+\newif\ifmodeltexuml@hideattr
+\newif\ifmodeltexuml@hideops
+\newif\ifmodeltexuml@active
+\newif\ifmodeltexuml@vert
+\newif\ifmodeltexuml@fwd
+\newif\ifmodeltexuml@fwdx
+\newif\ifmodeltexuml@fwdy
+\newif\ifmodeltexuml@fh
+\newif\ifmodeltexuml@lh
+\newif\ifmodeltexuml@topr
+\newif\ifmodeltexuml@sider
+\newif\ifmodeltexuml@vo
+\newif\ifmodeltexuml@showempty
+\newdimen\modeltexuml@w
+\newdimen\modeltexuml@pad \modeltexuml@pad=4pt
+\newsavebox\modeltexuml@bn
+\newsavebox\modeltexuml@ba
+\newsavebox\modeltexuml@bo
+\newsavebox\modeltexuml@all
+\def\modeltexuml@lw{0.6pt}
+\def\modeltexuml@font{\sffamily\footnotesize}
+\def\modeltexuml@labelfont{\sffamily\scriptsize}
+\def\modeltexuml@sshift{1mm}
+\def\modeltexuml@eshift{1mm}
+\def\modeltexuml@route{--}
+\def\modeltexuml@template{}
+\def\modeltexuml@midname{umlmid}
+\def\modeltexuml@nameat{}
+\def\modeltexuml@mergetip{uml triangle}
+\def\modeltexuml@kinds{class,interface,enumeration,datatype,instance,note,package,diamond,actor,usecase,subject,state,activity,component,part,node,artifact}
+\definecolor{umlcolor-class}{HTML}{DCE6F7}
+\definecolor{umlcolor-interface}{HTML}{DDF1E0}
+\definecolor{umlcolor-enumeration}{HTML}{FBE9C6}
+\definecolor{umlcolor-datatype}{HTML}{EDE3F6}
+\definecolor{umlcolor-instance}{HTML}{E4EEF2}
+\definecolor{umlcolor-note}{HTML}{FFFFFF}
+\definecolor{umlcolor-package}{HTML}{F3E1E1}
+\definecolor{umlcolor-diamond}{HTML}{F1F1F1}
+\definecolor{umlcolor-actor}{HTML}{E4EEF2}
+\definecolor{umlcolor-usecase}{HTML}{DDF1E0}
+\definecolor{umlcolor-subject}{HTML}{FFFFFF}
+\definecolor{umlcolor-state}{HTML}{FBEBCF}
+\definecolor{umlcolor-activity}{HTML}{DCEBF7}
+\definecolor{umlcolor-component}{HTML}{E8E2F5}
+\definecolor{umlcolor-part}{HTML}{F4F6FB}
+\definecolor{umlcolor-node}{HTML}{E4EEDA}
+\definecolor{umlcolor-artifact}{HTML}{FFF3D1}
+\def\modeltexuml@setcolors#1{%
+  \edef\modeltexuml@tmp{#1}\def\modeltexuml@true{true}%
+  \@for\modeltexuml@k:=\modeltexuml@kinds\do{%
+    \ifx\modeltexuml@tmp\modeltexuml@true
+      \colorlet{umlfill-\modeltexuml@k}{umlcolor-\modeltexuml@k}%
+    \else
+      \colorlet{umlfill-\modeltexuml@k}{white}%
+    \fi}}
+\modeltexuml@setcolors{false}
+\pgfkeys{/modeltexuml/.is family}
+\def\umlset#1{\pgfkeys{/modeltexuml/.cd,#1}}
+\pgfkeys{/modeltexuml/.cd,
+  colors/.code={\modeltexuml@setcolors{#1}},
+  colors/.default=true,
+  font/.store in=\modeltexuml@font,
+  label font/.store in=\modeltexuml@labelfont,
+  line width/.store in=\modeltexuml@lw}
+\tikzset{
+  uml open/.tip={Straight Barb[length=2.8mm,width=2.6mm]},
+  uml triangle/.tip={Triangle[open,length=3.6mm,width=3.4mm]},
+  uml filled triangle/.tip={Triangle[length=2.6mm,width=2.4mm]},
+  uml diamond/.tip={Diamond[open,length=5.2mm,width=3.2mm]},
+  uml filled diamond/.tip={Diamond[length=5.2mm,width=3.2mm]},
+  uml cross/.tip={Rays[n=4,length=2.2mm]},
+  uml dot/.tip={Circle[length=1.9mm]}}
+\tikzset{
+  uml line/.style={draw=black,line width=\modeltexuml@lw,rounded corners=0pt},
+  uml tips/.style 2 args={uml line,arrows={#1-#2}},
+  route/.code={\def\modeltexuml@route{#1}},
+  uml start shift/.code={\def\modeltexuml@sshift{#1}},
+  uml end shift/.code={\def\modeltexuml@eshift{#1}},
+  uml vertical/.is if=modeltexuml@vert,
+  uml side name/.is if=modeltexuml@sidename,
+  uml bolt/.is if=modeltexuml@bolt,
+  uml boltmark/.style={rectangle,draw=none,fill=white,inner sep=0pt,minimum width=3.6mm,
+    minimum height=5.2mm,path picture={\coordinate (modeltexuml@pc) at (path picture bounding box.center);
+      \draw[uml line] ([shift={(-0.9mm,2.1mm)}]modeltexuml@pc) -- ([shift={(0.7mm,0.3mm)}]modeltexuml@pc)
+        -- ([shift={(-0.7mm,-0.3mm)}]modeltexuml@pc) -- ([shift={(0.9mm,-2.1mm)}]modeltexuml@pc);}},
+  uml loop/.store in=\modeltexuml@loopdir,
+  uml transition/.style={uml tips={}{uml open},uml end shift=3.5mm,uml side name},
+  first horizontal/.is if=modeltexuml@fh,
+  last horizontal/.is if=modeltexuml@lh,
+  uml top route/.is if=modeltexuml@topr,
+  uml side route/.is if=modeltexuml@sider,
+  uml generalization/.style={uml tips={}{uml triangle},uml end shift=4.5mm},
+  uml realization/.style={uml generalization,dashed},
+  uml dependency/.style={uml tips={}{uml open},dashed,uml end shift=3.5mm},
+  uml extension/.style={uml tips={}{uml filled triangle},uml end shift=4.5mm},
+  uml association/.style={uml line},
+  uml directed association/.style={uml tips={}{uml open},uml end shift=3.5mm},
+  uml aggregation/.style={uml tips={uml diamond}{},uml start shift=6mm},
+  uml composition/.style={uml tips={uml filled diamond}{},uml start shift=6mm},
+  uml nonnavigable/.style={uml tips={}{uml cross},uml end shift=3mm},
+  uml owned start/.style={uml tips={uml dot}{},uml start shift=2.8mm},
+  uml owned end/.style={uml tips={}{uml dot},uml end shift=2.8mm},
+  uml link/.style={uml line,dashed},
+  uml label/.style={font=\modeltexuml@labelfont,inner sep=1.4pt,fill=none,
+    text=black,outer sep=0pt},
+  uml name/.style={uml label,midway,above},
+  uml stereotype/.style={uml label,midway,below},
+  uml start role/.code={\ifmodeltexuml@vert
+      \ifmodeltexuml@fwd\tikzset{uml label,anchor=south west,yshift=\modeltexuml@sshift,xshift=0.8mm}%
+      \else\tikzset{uml label,anchor=north west,yshift=-\modeltexuml@sshift,xshift=0.8mm}\fi
+    \else
+      \ifmodeltexuml@fwd\tikzset{uml label,anchor=south west,xshift=\modeltexuml@sshift,yshift=0.4mm}%
+      \else\tikzset{uml label,anchor=south east,xshift=-\modeltexuml@sshift,yshift=0.4mm}\fi\fi},
+  uml start mult/.code={\ifmodeltexuml@vert
+      \ifmodeltexuml@fwd\tikzset{uml label,anchor=south east,yshift=\modeltexuml@sshift,xshift=-0.8mm}%
+      \else\tikzset{uml label,anchor=north east,yshift=-\modeltexuml@sshift,xshift=-0.8mm}\fi
+    \else
+      \ifmodeltexuml@fwd\tikzset{uml label,anchor=north west,xshift=\modeltexuml@sshift,yshift=-0.4mm}%
+      \else\tikzset{uml label,anchor=north east,xshift=-\modeltexuml@sshift,yshift=-0.4mm}\fi\fi},
+  uml end role/.code={\ifmodeltexuml@vert
+      \ifmodeltexuml@fwd\tikzset{uml label,anchor=north west,yshift=-\modeltexuml@eshift,xshift=0.8mm}%
+      \else\tikzset{uml label,anchor=south west,yshift=\modeltexuml@eshift,xshift=0.8mm}\fi
+    \else
+      \ifmodeltexuml@fwd\tikzset{uml label,anchor=south east,xshift=-\modeltexuml@eshift,yshift=0.4mm}%
+      \else\tikzset{uml label,anchor=south west,xshift=\modeltexuml@eshift,yshift=0.4mm}\fi\fi},
+  uml end mult/.code={\ifmodeltexuml@vert
+      \ifmodeltexuml@fwd\tikzset{uml label,anchor=north east,yshift=-\modeltexuml@eshift,xshift=-0.8mm}%
+      \else\tikzset{uml label,anchor=south east,yshift=\modeltexuml@eshift,xshift=-0.8mm}\fi
+    \else
+      \ifmodeltexuml@fwd\tikzset{uml label,anchor=north east,xshift=-\modeltexuml@eshift,yshift=-0.4mm}%
+      \else\tikzset{uml label,anchor=north west,xshift=\modeltexuml@eshift,yshift=-0.4mm}\fi\fi},
+  uml box/.style={draw=black,line width=\modeltexuml@lw,inner sep=0pt,outer sep=0pt,
+    anchor=center,align=left,font=\modeltexuml@font},
+  hide attributes/.is if=modeltexuml@hideattr,
+  hide operations/.is if=modeltexuml@hideops,
+  show empty/.is if=modeltexuml@showempty,
+  active/.is if=modeltexuml@active,
+  template/.store in=\modeltexuml@template,
+  mid/.store in=\modeltexuml@midname,
+  name at/.store in=\modeltexuml@nameat,
+  merge tip/.store in=\modeltexuml@mergetip,
+  uml qualifier/.style={uml box,font=\modeltexuml@labelfont,inner sep=2.4pt,fill=white},
+  uml assoc diamond/.style={uml box,diamond,aspect=1.4,minimum width=7mm,
+    minimum height=5mm,fill=umlfill-diamond},
+  uml note/.style={uml fillkind=note,uml box,draw=none,inner sep=4pt,fill=none,
+    path picture={%
+      \path[uml line,fill=umlfill-this] let \p1=(path picture bounding box.south west),
+        \p2=(path picture bounding box.north east) in
+        (\x1,\y1) -- (\x1,\y2) -- (\x2-3.2mm,\y2) -- (\x2,\y2-3.2mm) -- (\x2,\y1) -- cycle;
+      \path[uml line] let \p1=(path picture bounding box.south west),
+        \p2=(path picture bounding box.north east) in
+        (\x2-3.2mm,\y2) -- (\x2-3.2mm,\y2-3.2mm) -- (\x2,\y2-3.2mm);}},
+  uml diagram/.style={>=stealth}}
+\NewDocumentCommand\umlreading{O{0}}{\tikz[baseline=-0.6ex]\fill[rotate=#1] (0,0.55ex) -- (0,-0.55ex) -- (1.1ex,0) -- cycle;}
+\def\modeltexuml@guil#1{\guillemotleft\,#1\,\guillemotright}
+\def\modeltexuml@lines#1{\begin{tabular}[t]{@{}l@{}}#1\end{tabular}}
+\def\modeltexuml@fmtclass#1{\textbf{#1}}
+\def\modeltexuml@fmtabstract#1{\textbf{\textit{#1}}}
+\def\modeltexuml@fmtinstance#1{\underline{\textbf{#1}}}
+\def\umlpub{+}
+\def\umlpri{\ensuremath{-}}
+\def\umlpro{\#}
+\def\umlpkg{\textasciitilde}
+\def\umlstatic#1{\underline{#1}}
+\def\umlabs#1{\textit{#1}}
+\def\umlhead#1{\textit{\modeltexuml@labelfont #1}}
+\def\modeltexuml@maxw#1{\ifdim\wd#1>\modeltexuml@w\modeltexuml@w=\wd#1\relax\fi}
+\def\modeltexuml@isempty#1{\if\relax\detokenize{#1}\relax}
+\def\modeltexuml@compartment#1#2{%
+  \modeltexuml@isempty{#2}\ifmodeltexuml@showempty
+    \hrule width\dimen0 height\modeltexuml@lw\kern3pt\hbox to\dimen0{}\kern3pt
+  \fi\else
+    \hrule width\dimen0 height\modeltexuml@lw
+    \kern3pt\hbox to\dimen0{\kern\modeltexuml@pad\box#1\hss}\kern3pt
+  \fi}
+\def\modeltexuml@node#1#2#3#4#5#6#7{%
+  \begingroup
+  \modeltexuml@hideattrfalse\modeltexuml@hideopsfalse\modeltexuml@activefalse
+  \modeltexuml@showemptyfalse\def\modeltexuml@template{}\def\modeltexuml@kwd{}%
+  \tikzset{#1}%
+  \def\modeltexuml@stk{#3}\modeltexuml@isempty{#3}\let\modeltexuml@stk\modeltexuml@kwd\fi
+  \ifmodeltexuml@active\modeltexuml@pad=7pt\fi
+  \pgfinterruptpicture
+  \modeltexuml@font
+  \expandafter\modeltexuml@isempty\expandafter{\modeltexuml@stk}\sbox\modeltexuml@bn{\begin{tabular}{@{}c@{}}#4{#5}\end{tabular}}%
+  \else\sbox\modeltexuml@bn{\begin{tabular}{@{}c@{}}\modeltexuml@guil{\modeltexuml@stk}\\[-1pt]#4{#5}\end{tabular}}\fi
+  \modeltexuml@w=\wd\modeltexuml@bn
+  \modeltexuml@isempty{#6}\else\ifmodeltexuml@sa\ifmodeltexuml@hideattr\else
+    \sbox\modeltexuml@ba{\modeltexuml@lines{#6}}\modeltexuml@maxw\modeltexuml@ba
+  \fi\fi\fi
+  \modeltexuml@isempty{#7}\else\ifmodeltexuml@so\ifmodeltexuml@hideops\else
+    \sbox\modeltexuml@bo{\modeltexuml@lines{#7}}\modeltexuml@maxw\modeltexuml@bo
+  \fi\fi\fi
+  \ifdim\modeltexuml@w<10mm\modeltexuml@w=10mm\fi
+  \dimen0=\dimexpr\modeltexuml@w+2\modeltexuml@pad\relax
+  \global\setbox\modeltexuml@all=\vbox{\offinterlineskip
+    \kern3pt\hbox to\dimen0{\hss\box\modeltexuml@bn\hss}\kern3pt
+    \ifmodeltexuml@hideattr\else\modeltexuml@compartment\modeltexuml@ba{#6}\fi
+    \ifmodeltexuml@hideops\else\modeltexuml@compartment\modeltexuml@bo{#7}\fi}%
+  \endpgfinterruptpicture
+  \node[uml box,fill=umlfill-#2,name={#5},#1]{\copy\modeltexuml@all};%
+  \ifmodeltexuml@active
+    \path let \p1=(#5.north west),\p2=(#5.south east) in
+      [uml line] (\x1+1.6mm,\y1) -- (\x1+1.6mm,\y2) (\x2-1.6mm,\y1) -- (\x2-1.6mm,\y2);%
+  \fi
+  \expandafter\modeltexuml@isempty\expandafter{\modeltexuml@template}\else
+    \node[uml box,dashed,fill=white,inner sep=2.2pt,anchor=south east,
+      xshift=3mm,yshift=-1mm] at (#5.north east){\modeltexuml@labelfont\modeltexuml@template};%
+  \fi
+  \endgroup}
+\NewDocumentCommand\umlclass{O{} m m m}{%
+  \modeltexuml@node{#1}{class}{}{\modeltexuml@fmtclass}{#2}{#3}{#4}}
+\NewDocumentCommand\umlabstractclass{O{} m m m}{%
+  \modeltexuml@node{#1}{class}{}{\modeltexuml@fmtabstract}{#2}{#3}{#4}}
+\NewDocumentCommand\umlactiveclass{O{} m m m}{%
+  \modeltexuml@node{#1,active}{class}{}{\modeltexuml@fmtclass}{#2}{#3}{#4}}
+\NewDocumentCommand\umlinterface{O{} m m m}{%
+  \modeltexuml@node{#1}{interface}{interface}{\modeltexuml@fmtclass}{#2}{#3}{#4}}
+\NewDocumentCommand\umldatatype{O{} m m m}{%
+  \modeltexuml@node{#1}{datatype}{dataType}{\modeltexuml@fmtclass}{#2}{#3}{#4}}
+\NewDocumentCommand\umlprimitive{O{} m}{%
+  \modeltexuml@node{#1}{datatype}{primitive}{\modeltexuml@fmtclass}{#2}{}{}}
+\NewDocumentCommand\umlenumeration{O{} m m}{%
+  \modeltexuml@node{#1}{enumeration}{enumeration}{\modeltexuml@fmtclass}{#2}{#3}{}}
+\NewDocumentCommand\umlinstance{O{} m m}{%
+  \modeltexuml@node{#1}{instance}{}{\modeltexuml@fmtinstance}{#2}{#3}{}}
+\NewDocumentCommand\umlstereoclass{O{} m m m m}{%
+  \modeltexuml@node{#1}{class}{#2}{\modeltexuml@fmtclass}{#3}{#4}{#5}}
+\NewDocumentCommand\umlnote{O{} m}{%
+  \node[uml note,#1]{\modeltexuml@font\begin{tabular}[t]{@{}l@{}}#2\end{tabular}\hspace{3.2mm}};}
+\NewDocumentCommand\umlassocdiamond{O{} m}{%
+  \node[uml assoc diamond,name={#2},#1]{};}
+\NewDocumentCommand\umlqualifier{O{} m m}{%
+  \node[uml qualifier,name={#2},#1]{\modeltexuml@labelfont\modeltexuml@lines{#3}};}
+\def\modeltexuml@pkgkw{}
+\def\modeltexuml@pkghead#1{\begin{tabular}{@{}c@{}}%
+  \ifx\modeltexuml@pkgkw\@empty\else\modeltexuml@guil{\modeltexuml@pkgkw}\\[-1pt]\fi
+  \textbf{#1}\end{tabular}}
+\def\modeltexuml@pkgscan#1#2{%
+  \def\modeltexuml@pkgid{#2}\colorlet{umlfill-pk}{umlfill-package}%
+  \pgfkeys{/modeltexuml/pkg/.cd,
+    name/.code={\def\modeltexuml@pkgid{##1}},
+    uml fill/.code={\colorlet{umlfill-pk}{##1}},
+    fill/.code={\colorlet{umlfill-pk}{##1}},
+    .unknown/.code={},#1}}
+\NewDocumentCommand\umlpackage{O{} m m}{%
+  \begingroup\modeltexuml@pkgscan{#1}{#2}%
+  \modeltexuml@isempty{#3}%
+    \node[uml box,fill=umlfill-pk,name={#2},minimum width=20mm,minimum height=10mm,
+      align=center,#1]{\modeltexuml@pkghead{#2}};%
+    \node[uml box,fill=umlfill-pk,anchor=south west,minimum width=7mm,
+      minimum height=4mm] at (\modeltexuml@pkgid.north west){};%
+  \else
+    \node[uml box,fill=umlfill-pk,name={#2},inner sep=4pt,minimum width=24mm,
+      minimum height=12mm,#1]{\begin{tabular}[t]{@{}l@{}}#3\end{tabular}};%
+    \node[uml box,fill=umlfill-pk,anchor=south west,inner xsep=4pt,
+      minimum height=4.6mm] at (\modeltexuml@pkgid.north west){\modeltexuml@pkghead{#2}};%
+  \fi
+  \endgroup}
+\NewDocumentCommand\umlpackagefit{O{} m m}{%
+  \begingroup\modeltexuml@pkgscan{#1}{#2}%
+  \def\modeltexuml@fitlist{}%
+  \@for\modeltexuml@fk:=#3\do{\edef\modeltexuml@fitlist{\modeltexuml@fitlist(\modeltexuml@fk)}}%
+  \edef\modeltexuml@tmp{\noexpand\node[uml box,fill=umlfill-pk,inner xsep=4mm,inner ysep=4mm,%
+    fit=\modeltexuml@fitlist,name={#2},\unexpanded{#1}]{};}%
+  \begin{pgfonlayer}{background}%
+    \modeltexuml@tmp
+    \node[uml box,fill=umlfill-pk,anchor=south west,inner xsep=4pt,
+      minimum height=4.6mm] at (\modeltexuml@pkgid.north west){\modeltexuml@pkghead{#2}};%
+  \end{pgfonlayer}%
+  \endgroup}
+\def\modeltexuml@modelmark#1{%
+  \draw[uml line,fill=white] ([shift={(-4.4mm,-3.6mm)}]#1.north east) -- ++(2.8mm,0)
+    -- ++(-1.4mm,2.4mm) -- cycle;}
+\NewDocumentCommand\umlmodel{O{} m m}{%
+  \begingroup\modeltexuml@pkgscan{#1}{#2}\umlpackage[#1]{#2}{#3}%
+  \modeltexuml@modelmark{\modeltexuml@pkgid}\endgroup}
+\NewDocumentCommand\umlmodelfit{O{} m m}{%
+  \begingroup\modeltexuml@pkgscan{#1}{#2}\umlpackagefit[#1]{#2}{#3}%
+  \modeltexuml@modelmark{\modeltexuml@pkgid}\endgroup}
+\NewDocumentCommand\umlprofile{O{} m m}{%
+  \begingroup\def\modeltexuml@pkgkw{\umlkw{profile}}\umlpackage[#1]{#2}{#3}\endgroup}
+\NewDocumentCommand\umlowns{O{} m m}{%
+  \begingroup\tikzset{#1}%
+  \foreach \modeltexuml@c in {#3}{\xdef\modeltexuml@lastchild{\modeltexuml@c}\breakforeach}%
+  \node[circle,uml line,fill=white,inner sep=0pt,minimum size=3.6mm,anchor=north,
+    name=modeltexuml@own] at (#2.south){};%
+  \draw[uml line] (modeltexuml@own.west) -- (modeltexuml@own.east)
+    (modeltexuml@own.north) -- (modeltexuml@own.south);
+  \path (modeltexuml@own.south) -- (\modeltexuml@lastchild.north) coordinate[midway](modeltexuml@bus);
+  \foreach \modeltexuml@c in {#3}{%
+    \draw[uml line] (\modeltexuml@c.north) -- (\modeltexuml@c.north |- modeltexuml@bus)
+      -- (modeltexuml@own.south |- modeltexuml@bus);}%
+  \draw[uml line] (modeltexuml@own.south) -- (modeltexuml@own.south |- modeltexuml@bus);
+  \endgroup}
+\def\modeltexuml@dir#1#2{%
+  \path (#1) coordinate(modeltexuml@c1) (#2) coordinate(modeltexuml@c2);
+  \path let \p1=(modeltexuml@c1),\p2=(modeltexuml@c2) in \pgfextra{%
+    \ifdim\x2>\x1 \global\modeltexuml@fwdxtrue\else\global\modeltexuml@fwdxfalse\fi
+    \ifdim\y2>\y1 \global\modeltexuml@fwdytrue\else\global\modeltexuml@fwdyfalse\fi};}
+\def\modeltexuml@setstart{%
+  \ifmodeltexuml@sider
+    \modeltexuml@vertfalse\global\modeltexuml@fwdtrue
+  \else
+  \ifmodeltexuml@topr
+    \modeltexuml@verttrue\global\modeltexuml@fwdtrue
+  \else
+    \ifmodeltexuml@fh\modeltexuml@vertfalse\else
+      \ifmodeltexuml@vo\modeltexuml@verttrue\else\modeltexuml@vertfalse\fi\fi
+    \ifmodeltexuml@vert
+      \ifmodeltexuml@fwdy\global\modeltexuml@fwdtrue\else\global\modeltexuml@fwdfalse\fi
+    \else
+      \ifmodeltexuml@fwdx\global\modeltexuml@fwdtrue\else\global\modeltexuml@fwdfalse\fi
+    \fi
+  \fi\fi}
+\def\modeltexuml@setend{%
+  \ifmodeltexuml@sider
+    \modeltexuml@vertfalse\global\modeltexuml@fwdfalse
+  \else
+  \ifmodeltexuml@topr
+    \modeltexuml@verttrue\global\modeltexuml@fwdfalse
+  \else
+    \ifmodeltexuml@lh\modeltexuml@vertfalse\else
+      \ifmodeltexuml@vo\modeltexuml@verttrue\else\modeltexuml@vertfalse\fi\fi
+    \ifmodeltexuml@vert
+      \ifmodeltexuml@fwdy\global\modeltexuml@fwdtrue\else\global\modeltexuml@fwdfalse\fi
+    \else
+      \ifmodeltexuml@fwdx\global\modeltexuml@fwdtrue\else\global\modeltexuml@fwdfalse\fi
+    \fi
+  \fi\fi}
+\def\modeltexuml@opt#1#2#3{\modeltexuml@isempty{#3}\else\path (#1) node[#2]{#3};\fi}
+\def\modeltexuml@nameat@{}
+\def\modeltexuml@loopdir{}
+\def\modeltexuml@lp@right#1#2#3{\path (#1) -- (#2) node[uml label,midway,anchor=west,xshift=8.8mm]{#3};}
+\def\modeltexuml@lp@left#1#2#3{\path (#1) -- (#2) node[uml label,midway,anchor=east,xshift=-8.8mm]{#3};}
+\def\modeltexuml@lp@below#1#2#3{\path (#1) -- (#2) node[uml label,midway,anchor=north,yshift=-8.8mm]{#3};}
+\def\modeltexuml@lp@above#1#2#3{\path (#1) -- (#2) node[uml label,midway,anchor=south,yshift=8.8mm]{#3};}
+\newif\ifmodeltexuml@sidename
+\newif\ifmodeltexuml@bolt
+\def\modeltexuml@name#1#2#3{%
+  \modeltexIfLabelGiven{\modeltexuml@name@user{#1}{#2}{#3}}{\modeltexuml@name@auto{#1}{#2}{#3}}}
+\def\modeltexuml@name@user#1#2#3{%
+  \modeltexuml@isempty{#3}\else\edef\modeltexuml@tmp{\noexpand\path (#1) -- (#2) node[uml label,\modeltexLabelKeys]{\unexpanded{#3}};}\modeltexuml@tmp\fi}
+\def\modeltexuml@name@auto#1#2#3{%
+  \modeltexuml@isempty{#3}\else
+    \ifx\modeltexuml@nameat\@empty
+     \ifx\modeltexuml@loopdir\@empty
+      \ifmodeltexuml@sidename
+        \ifmodeltexuml@fh
+          \path (#1) -- (#2 |- #1) node[uml label,midway,above]{#3};%
+        \else\ifmodeltexuml@vert
+          \path (#1) -- (#2) node[uml label,midway,anchor=west,xshift=1.2mm]{#3};%
+        \else
+          \path (#1) -- (#2) node[uml name]{#3};%
+        \fi\fi
+      \else
+        \path (#1) -- (#2) node[uml name]{#3};%
+      \fi
+     \else
+      \csname modeltexuml@lp@\modeltexuml@loopdir\endcsname{#1}{#2}{#3}%
+     \fi
+    \else
+      \path (\modeltexuml@nameat) node[uml label,anchor=south]{#3};%
+    \fi
+  \fi}
+\NewDocumentCommand\umlrel{O{uml association} m m m}{%
+  \begingroup\def\modeltexuml@nameat{}\tikzset{#1}%
+  \draw[#1] (#2) \modeltexuml@route (#3);
+  \ifmodeltexuml@bolt\path (#2) -- (#3) node[midway,uml boltmark]{};\fi
+  \modeltexuml@name{#2}{#3}{#4}%
+  \endgroup}
+\NewDocumentCommand\umlassoc{O{uml association} m m m m m m m}{%
+  \begingroup\def\modeltexuml@nameat{}\def\modeltexuml@midname{umlmid}%
+  \modeltexuml@fhfalse\modeltexuml@lhfalse\modeltexuml@toprfalse\modeltexuml@siderfalse\tikzset{#1}%
+  \draw[#1] (#2) \modeltexuml@route (#3) coordinate[midway](\modeltexuml@midname);
+  \ifmodeltexuml@vert\modeltexuml@votrue\else\modeltexuml@vofalse\fi
+  \modeltexuml@dir{#2}{#3}
+  \modeltexuml@setstart
+  \modeltexuml@opt{#2}{uml start role}{#4}\modeltexuml@opt{#2}{uml start mult}{#5}
+  \modeltexuml@setend
+  \modeltexuml@opt{#3}{uml end role}{#6}\modeltexuml@opt{#3}{uml end mult}{#7}
+  \modeltexuml@name{#2}{#3}{#8}%
+  \endgroup}
+\NewDocumentCommand\umlgen{O{} m m}{\umlrel[uml generalization,#1]{#2}{#3}{}}
+\NewDocumentCommand\umlreal{O{} m m}{\umlrel[uml realization,#1]{#2}{#3}{}}
+\NewDocumentCommand\umldep{O{} m m m}{%
+  \modeltexuml@isempty{#4}\umlrel[uml dependency,#1]{#2}{#3}{}%
+  \else\umlrel[uml dependency,#1]{#2}{#3}{\modeltexuml@guil{#4}}\fi}
+\NewDocumentCommand\umlgenset{O{} m m m}{%
+  \begingroup\tikzset{#1}%
+  \foreach \modeltexuml@c in {#3}{\xdef\modeltexuml@lastchild{\modeltexuml@c}\breakforeach}%
+  \path (#2.south) -- (\modeltexuml@lastchild.north) coordinate[midway](modeltexuml@bus);
+  \foreach \modeltexuml@c in {#3}{%
+    \draw[uml line] (\modeltexuml@c.north) -- (\modeltexuml@c.north |- modeltexuml@bus)
+      -- (#2.south |- modeltexuml@bus);}%
+  \draw[uml line,arrows={\modeltexuml@mergetip-}] (#2.south) -- (#2.south |- modeltexuml@bus);
+  \modeltexuml@isempty{#4}\else
+    \node[uml label,anchor=south west,xshift=1.5mm] at (#2.south |- modeltexuml@bus){\{#4\}};
+  \fi
+  \endgroup}
+\NewDocumentCommand\umlassocclass{O{} m m}{%
+  \draw[uml link,#1] (#2) -- (#3);}
+\def\umlkw#1{\csname modeltexuml@kw@#1\endcsname}
+\def\umlsetkeyword#1#2{\expandafter\def\csname modeltexuml@kw@#1\endcsname{#2}}
+\umlsetkeyword{interface}{interface}
+\umlsetkeyword{dataType}{dataType}
+\umlsetkeyword{primitive}{primitive}
+\umlsetkeyword{enumeration}{enumeration}
+\umlsetkeyword{include}{include}
+\umlsetkeyword{extend}{extend}
+\umlsetkeyword{use}{use}
+\umlsetkeyword{import}{import}
+\umlsetkeyword{access}{access}
+\umlsetkeyword{merge}{merge}
+\umlsetkeyword{apply}{apply}
+\umlsetkeyword{profile}{profile}
+\umlsetkeyword{deploy}{deploy}
+\umlsetkeyword{reference}{reference}
+\umlsetkeyword{metaclass}{metaclass}
+\umlsetkeyword{stereotype}{stereotype}
+\umlsetkeyword{manifest}{manifest}
+\umlsetkeyword{extension points}{extension points}
+\def\modeltexuml@usecaseext{}
+\usetikzlibrary{fit,backgrounds}
+\tikzset{
+  uml actor/.style={uml fillkind=actor,draw=none,fill=none,inner sep=0pt,outer sep=0pt,minimum width=10mm,
+    align=center,font=\modeltexuml@font,
+    path picture={%
+      \path[uml line,fill=umlfill-this] let \p1=(path picture bounding box.north) in
+        (\x1,\y1-3.6mm) circle (1.8mm)
+        (\x1,\y1-5.4mm) -- (\x1,\y1-9.8mm)
+        (\x1-3mm,\y1-7.4mm) -- (\x1+3mm,\y1-7.4mm)
+        (\x1,\y1-9.8mm) -- (\x1-2.6mm,\y1-13.7mm)
+        (\x1,\y1-9.8mm) -- (\x1+2.6mm,\y1-13.7mm);}},
+  uml usecase/.style={uml box,ellipse,align=center,inner xsep=3.5mm,inner ysep=1.8mm,
+    minimum height=9mm,fill=umlfill-usecase},
+  extension points/.code={\def\modeltexuml@usecaseext{\\[-0.2ex]\rule{12mm}{0.4pt}\\[-0.2ex]%
+    {\modeltexuml@labelfont\textit{\umlkw{extension points}}}\\ #1}},
+}
+\NewDocumentCommand\umlactor{O{} m m}{%
+  \node[uml actor,name={#2},#1]{\rule{0pt}{14.5mm}\\ #3};}
+\tikzset{uml name below/.code={}}
+\NewDocumentCommand\umlusecase{O{} m m}{%
+  \begingroup\let\modeltexuml@ucbelow\relax
+  \pgfkeys{/modeltexuml/uc/.cd,uml name below/.code={\def\modeltexuml@ucbelow{1}},.unknown/.code={},#1}%
+  \ifx\modeltexuml@ucbelow\relax
+    \node[uml usecase,name={#2},#1]{\modeltexuml@font #3\modeltexuml@usecaseext};
+  \else
+    \node[uml usecase,minimum width=26mm,minimum height=12mm,name={#2},#1]{};
+    \node[anchor=north,inner sep=1.2mm,align=center] at ([yshift=0.4mm]#2.south){\modeltexuml@font #3};
+  \fi
+  \endgroup}
+\NewDocumentCommand\umlsubject{O{} m m m}{%
+  \def\modeltexuml@fitlist{}%
+  \@for\modeltexuml@fk:=#4\do{\edef\modeltexuml@fitlist{\modeltexuml@fitlist(\modeltexuml@fk)}}%
+  \edef\modeltexuml@tmp{\noexpand\node[uml box,fill=none,inner xsep=5mm,inner ysep=7mm,%
+    fit=\modeltexuml@fitlist,name={#2},\unexpanded{#1}]{};}%
+  \modeltexuml@tmp
+  \node[uml label,font=\modeltexuml@font\bfseries,anchor=north west,inner sep=2pt]
+    at ([xshift=2mm,yshift=-1.5mm]#2.north west){#3};}
+\NewDocumentCommand\umlusecasebox{O{} m m m}{%
+  \modeltexuml@isempty{#4}%
+    \umlclass[name={#2},#1]{#3\kern5mm }{}{}%
+  \else
+    \umlclass[name={#2},#1]{#3\kern5mm }{\umlhead{\umlkw{extension points}}\\ #4}{}%
+  \fi
+  \draw[uml line] ([shift={(-3.2mm,-3.2mm)}]#2.north east) ellipse (2mm and 1.2mm);}
+\NewDocumentCommand\umlactorbox{O{} m m}{%
+  \umlstereoclass[name={#2},#1]{actor}{#3}{}{}}
+\NewDocumentCommand\umlactoricon{O{} m m}{%
+  \umlstereoclass[name={#2},#1]{actor}{#3\kern4mm }{}{}%
+  \begin{scope}[shift={([shift={(-3mm,-2.6mm)}]#2.north east)},uml line]
+    \draw (0,1.1mm) circle (0.5mm) (0,0.6mm) -- (0,-0.6mm) (-0.8mm,0.2mm) -- (0.8mm,0.2mm)
+      (0,-0.6mm) -- (-0.7mm,-1.6mm) (0,-0.6mm) -- (0.7mm,-1.6mm);
+  \end{scope}}
+\definecolor{umlcoad-mi}{HTML}{F7B9C8}
+\definecolor{umlcoad-role}{HTML}{FFF29A}
+\definecolor{umlcoad-ppt}{HTML}{B9E6B3}
+\definecolor{umlcoad-desc}{HTML}{B5D3F1}
+\tikzset{
+  uml fillkind/.code={\colorlet{umlfill-this}{umlfill-#1}},
+  uml fill/.code={\colorlet{umlfill-this}{#1}\tikzset{fill=#1}},
+  uml line color/.style={draw=#1},
+  st/.code={\modeltexuml@applyst{#1}},
+  keyword/.store in=\modeltexuml@kwd}
+\def\umlsetcolor#1#2{\colorlet{umlfill-#1}{#2}}
+\def\modeltexuml@stlist{}
+\newif\ifmodeltexuml@stlocal
+\def\modeltexuml@bar@class{two}\def\modeltexuml@bcs@class{\umlclass}
+\def\modeltexuml@bar@interface{two}\def\modeltexuml@bcs@interface{\umlinterface}
+\def\modeltexuml@bar@datatype{two}\def\modeltexuml@bcs@datatype{\umldatatype}
+\def\modeltexuml@bar@enumeration{one}\def\modeltexuml@bcs@enumeration{\umlenumeration}
+\def\modeltexuml@bar@package{one}\def\modeltexuml@bcs@package{\umlpackage}
+\def\modeltexuml@bar@instance{one}\def\modeltexuml@bcs@instance{\umlinstance}
+\def\modeltexuml@bar@actor{zero}\def\modeltexuml@bcs@actor{\umlactor}
+\def\modeltexuml@bar@usecase{zero}\def\modeltexuml@bcs@usecase{\umlusecase}
+\def\modeltexuml@bar@boundary{zero}\def\modeltexuml@bcs@boundary{\umlboundary}
+\def\modeltexuml@bar@control{zero}\def\modeltexuml@bcs@control{\umlcontrol}
+\def\modeltexuml@bar@entity{zero}\def\modeltexuml@bcs@entity{\umlentity}
+\pgfqkeys{/modeltexuml/st}{
+  color/.store in=\modeltexuml@sf,
+  line color/.store in=\modeltexuml@sd,
+  stereotypename/.store in=\modeltexuml@sk,
+  local/.is if=modeltexuml@stlocal}
+\def\modeltexuml@applyst#1{%
+  \expandafter\ifx\csname modeltexuml@st@#1@fill\endcsname\relax
+    \PackageWarning{modeltexuml}{Unknown stereotype #1}%
+  \else
+    \edef\modeltexuml@t{\csname modeltexuml@st@#1@fill\endcsname}%
+    \ifx\modeltexuml@t\@empty\else\edef\modeltexuml@u{\noexpand\tikzset{uml fill={\modeltexuml@t}}}\modeltexuml@u\fi
+    \edef\modeltexuml@t{\csname modeltexuml@st@#1@draw\endcsname}%
+    \ifx\modeltexuml@t\@empty\else\edef\modeltexuml@u{\noexpand\tikzset{draw={\modeltexuml@t}}}\modeltexuml@u\fi
+    \edef\modeltexuml@kwd{\csname modeltexuml@st@#1@kw\endcsname}%
+  \fi}
+\def\modeltexuml@dsl@g#1{\@ifnextchar\bgroup{#1}{#1{}}}
+\def\modeltexuml@stc@zero#1#2#3#4{%
+  \csname modeltexuml@bcs@\csname modeltexuml@st@#1@base\endcsname\endcsname[st={#1},#2]{#3}{#4}}
+\def\modeltexuml@stc@one#1#2#3#4{\modeltexuml@dsl@g{\modeltexuml@stc@onea{#1}{#2}{#3}{#4}}}
+\def\modeltexuml@stc@onea#1#2#3#4#5{%
+  \csname modeltexuml@bcs@\csname modeltexuml@st@#1@base\endcsname\endcsname[st={#1},name={#3},#2]{#4}{#5}}
+\def\modeltexuml@stc@two#1#2#3#4{\modeltexuml@dsl@g{\modeltexuml@stc@twoa{#1}{#2}{#3}{#4}}}
+\def\modeltexuml@stc@twoa#1#2#3#4#5{\modeltexuml@dsl@g{\modeltexuml@stc@twob{#1}{#2}{#3}{#4}{#5}}}
+\def\modeltexuml@stc@twob#1#2#3#4#5#6{%
+  \csname modeltexuml@bcs@\csname modeltexuml@st@#1@base\endcsname\endcsname[st={#1},name={#3},#2]{#4}{#5}{#6}}
+\def\modeltexuml@stcore#1#2#3#4{%
+  \csname modeltexuml@stc@\csname modeltexuml@bar@\csname modeltexuml@st@#1@base\endcsname\endcsname\endcsname
+    {#1}{#2}{#3}{#4}}
+\def\modeltexuml@dsl@mkcmd#1{%
+  \expandafter\DeclareDocumentCommand\csname#1\endcsname{O{} m m}{%
+    \csname modeltexuml@dsl@c@\csname modeltexuml@bar@\csname modeltexuml@st@#1@base\endcsname\endcsname\endcsname
+      {#1}{##1}{##2}{##3}}}
+\def\modeltexuml@dsl@c@zero#1#2#3#4{%
+  \expandafter\modeltexuml@dsl@emit\csname modeltexuml@bcs@\csname modeltexuml@st@#1@base\endcsname\endcsname
+    {st={#1},#2}{#3}{{#3}{#4}}}
+\def\modeltexuml@dsl@c@one#1#2#3#4{\modeltexuml@dsl@g{\modeltexuml@dsl@c@onea{#1}{#2}{#3}{#4}}}
+\def\modeltexuml@dsl@c@onea#1#2#3#4#5{%
+  \expandafter\modeltexuml@dsl@emit\csname modeltexuml@bcs@\csname modeltexuml@st@#1@base\endcsname\endcsname
+    {st={#1},#2}{#3}{{#4}{#5}}}
+\def\modeltexuml@dsl@c@two#1#2#3#4{\modeltexuml@dsl@g{\modeltexuml@dsl@c@twoa{#1}{#2}{#3}{#4}}}
+\def\modeltexuml@dsl@c@twoa#1#2#3#4#5{\modeltexuml@dsl@g{\modeltexuml@dsl@c@twob{#1}{#2}{#3}{#4}{#5}}}
+\def\modeltexuml@dsl@c@twob#1#2#3#4#5#6{%
+  \expandafter\modeltexuml@dsl@emit\csname modeltexuml@bcs@\csname modeltexuml@st@#1@base\endcsname\endcsname
+    {st={#1},#2}{#3}{{#4}{#5}{#6}}}
+\NewDocumentCommand\declarestereotype{O{} m m}{%
+  \modeltexuml@stlocalfalse\def\modeltexuml@sf{}\def\modeltexuml@sd{}\def\modeltexuml@sk{#3}%
+  \pgfqkeys{/modeltexuml/st}{#1}%
+  \expandafter\xdef\csname modeltexuml@st@#3@fill\endcsname{\modeltexuml@sf}%
+  \expandafter\xdef\csname modeltexuml@st@#3@draw\endcsname{\modeltexuml@sd}%
+  \expandafter\xdef\csname modeltexuml@st@#3@kw\endcsname{\modeltexuml@sk}%
+  \expandafter\xdef\csname modeltexuml@st@#3@base\endcsname{#2}%
+  \ifx\modeltexuml@stlist\@empty\xdef\modeltexuml@stlist{#3}\else\xdef\modeltexuml@stlist{\modeltexuml@stlist,#3}\fi
+  \ifmodeltexuml@stlocal\else
+    \expandafter\DeclareDocumentCommand\csname#3\endcsname{O{} m m}{\modeltexuml@stcore{#3}{##1}{##2}{##3}}%
+  \fi}
+\declarestereotype[color=umlcoad-mi,stereotypename={moment-interval},local]{class}{MomentInterval}
+\declarestereotype[color=umlcoad-role,stereotypename={role},local]{class}{Role}
+\declarestereotype[color=umlcoad-ppt,stereotypename={party, place or thing},local]{class}{PartyPlaceThing}
+\declarestereotype[color=umlcoad-desc,stereotypename={description},local]{class}{Description}
+\tikzset{
+  uml boundary/.style={uml actor,uml fillkind=class,path picture={%
+      \path[uml line,fill=umlfill-this] let \p1=(path picture bounding box.north) in
+        (\x1+1.5mm,\y1-4.6mm) circle (3.6mm)
+        (\x1-5mm,\y1-1mm) -- (\x1-5mm,\y1-8.2mm)
+        (\x1-5mm,\y1-4.6mm) -- (\x1-2.1mm,\y1-4.6mm);}},
+  uml control/.style={uml actor,uml fillkind=class,path picture={%
+      \path[uml line,fill=umlfill-this] let \p1=(path picture bounding box.north) in
+        (\x1,\y1-4.9mm) circle (3.6mm)
+        (\x1+1.2mm,\y1-0.1mm) -- (\x1-0.5mm,\y1-1.3mm) -- (\x1+1.2mm,\y1-2.5mm);}},
+  uml entity/.style={uml actor,uml fillkind=class,path picture={%
+      \path[uml line,fill=umlfill-this] let \p1=(path picture bounding box.north) in
+        (\x1,\y1-4.2mm) circle (3.6mm)
+        (\x1-3.6mm,\y1-8.2mm) -- (\x1+3.6mm,\y1-8.2mm);}},
+}
+\NewDocumentCommand\umlboundary{O{} m m}{%
+  \node[uml boundary,name={#2},#1]{\rule{0pt}{9.5mm}\\ #3};}
+\NewDocumentCommand\umlcontrol{O{} m m}{%
+  \node[uml control,name={#2},#1]{\rule{0pt}{9.5mm}\\ #3};}
+\NewDocumentCommand\umlentity{O{} m m}{%
+  \node[uml entity,name={#2},#1]{\rule{0pt}{9.5mm}\\ #3};}
+\newsavebox\modeltexuml@dsl@box
+\newif\ifmodeltexuml@dsl@fit
+\newif\ifmodeltexuml@dsl@placed
+\newif\ifmodeltexuml@dsl@haslast
+\newif\ifmodeltexuml@dsl@abstract
+\newif\ifmodeltexuml@dsl@noadv
+\newif\ifmodeltexuml@dsl@vert
+\newif\ifmodeltexuml@dsl@noauto
+\newif\ifmodeltexuml@dsl@straight
+\def\modeltexuml@dsl@dir{right}
+\def\modeltexuml@dsl@gap{1.6cm}
+\def\modeltexuml@dsl@fitwidth{\linewidth}
+\def\modeltexuml@dsl@last{}
+\def\modeltexuml@dsl@tikzopts{}
+\def\modeltexuml@dsl@nodeextra{}
+\def\modeltexuml@dsl@notefor{}
+\def\modeltexuml@dsl@extra{}
+\def\modeltexuml@dsl@kdefault{default}
+\def\modeltexuml@dsl@defkind{dassoc}
+\def\modeltexuml@dsl@unknown#1#2{%
+  \edef\modeltexuml@dsl@ukey{\pgfkeyscurrentname}%
+  \ifx\pgfkeysnovalue#2%
+    \let\modeltexuml@dsl@x\modeltexuml@dsl@ukey
+  \else
+    \edef\modeltexuml@dsl@x{\modeltexuml@dsl@ukey={#2}}%
+  \fi
+  \modeltexuml@dsl@push#1\modeltexuml@dsl@x}
+\def\modeltexuml@dsl@push#1#2{%
+  \ifx#1\@empty\let#1#2\else
+    \edef#1{\unexpanded\expandafter{#1},\unexpanded\expandafter{#2}}\fi}
+\def\modeltexuml@dsl@optional#1{\IfNoValueTF{#1}{}{#1}}
+\pgfqkeys{/modeltexuml/dsl/env}{
+  frame/.store in=\modeltexuml@dsl@frame,
+  LR/.code={\def\modeltexuml@dsl@dir{right}},
+  RL/.code={\def\modeltexuml@dsl@dir{left}},
+  TD/.code={\def\modeltexuml@dsl@dir{below}},
+  TB/.code={\def\modeltexuml@dsl@dir{below}},
+  BT/.code={\def\modeltexuml@dsl@dir{above}},
+  gap/.store in=\modeltexuml@dsl@gap,
+  straight/.code={\modeltexuml@dsl@straighttrue},
+  colors/.code={\umlset{colors}},
+  nocolors/.code={\umlset{colors=false}},
+  fit/.code={\modeltexuml@dsl@fittrue
+    \if\relax\detokenize{#1}\relax\else\def\modeltexuml@dsl@fitwidth{#1}\fi},
+  fit/.default={},
+  max width/.code={\modeltexuml@dsl@fittrue\def\modeltexuml@dsl@fitwidth{#1}},
+  .unknown/.code={\modeltexuml@dsl@unknown\modeltexuml@dsl@tikzopts{#1}},
+}
+\def\modeltexuml@dsl@place#1#2{%
+  \modeltexuml@dsl@placedtrue
+  \edef\modeltexuml@dsl@x{#1={#2}}%
+  \modeltexuml@dsl@push\modeltexuml@dsl@nodeextra\modeltexuml@dsl@x}
+\pgfqkeys{/modeltexuml/dsl/node}{
+  at/.code={\modeltexuml@dsl@place{at}{#1}},
+  right/.code={\modeltexuml@dsl@place{right}{#1}},
+  right/.default={of \modeltexuml@dsl@last},
+  left/.code={\modeltexuml@dsl@place{left}{#1}},
+  left/.default={of \modeltexuml@dsl@last},
+  above/.code={\modeltexuml@dsl@place{above}{#1}},
+  above/.default={of \modeltexuml@dsl@last},
+  below/.code={\modeltexuml@dsl@place{below}{#1}},
+  below/.default={of \modeltexuml@dsl@last},
+  above right/.code={\modeltexuml@dsl@place{above right}{#1}},
+  above right/.default={of \modeltexuml@dsl@last},
+  below right/.code={\modeltexuml@dsl@place{below right}{#1}},
+  below right/.default={of \modeltexuml@dsl@last},
+  above left/.code={\modeltexuml@dsl@place{above left}{#1}},
+  above left/.default={of \modeltexuml@dsl@last},
+  below left/.code={\modeltexuml@dsl@place{below left}{#1}},
+  below left/.default={of \modeltexuml@dsl@last},
+  abstract/.code={\modeltexuml@dsl@abstracttrue},
+  color/.code={\edef\modeltexuml@dsl@x{uml fill={#1}}\modeltexuml@dsl@push\modeltexuml@dsl@nodeextra\modeltexuml@dsl@x},
+  for/.store in=\modeltexuml@dsl@notefor,
+  .unknown/.code={\modeltexuml@dsl@unknown\modeltexuml@dsl@nodeextra{#1}},
+}
+\pgfqkeys{/modeltexuml/dsl/rel}{
+  role 1/.store in=\modeltexuml@dsl@ra,
+  mult 1/.store in=\modeltexuml@dsl@ma,
+  role 2/.store in=\modeltexuml@dsl@rb,
+  mult 2/.store in=\modeltexuml@dsl@mb,
+  name/.store in=\modeltexuml@dsl@name,
+  class/.store in=\modeltexuml@dsl@class,
+  note/.store in=\modeltexuml@dsl@note,
+  alias/.store in=\modeltexuml@dsl@alias,
+  loop/.store in=\modeltexuml@dsl@loop,
+  offset/.store in=\modeltexuml@dsl@offset,
+  color/.code={\edef\modeltexuml@dsl@x{draw={#1}}\modeltexuml@dsl@push\modeltexuml@dsl@extra\modeltexuml@dsl@x},
+  .unknown/.code={\modeltexuml@dsl@unknown\modeltexuml@dsl@extra{#1}},
+}
+\modeltexLabelInstall{/modeltexuml/dsl/rel}
+\def\modeltexuml@dsl@call#1#2{#1[#2]}
+\def\modeltexuml@dsl@emit#1#2#3#4{%
+  \modeltexuml@dsl@placedfalse\modeltexuml@dsl@abstractfalse
+  \def\modeltexuml@dsl@nodeextra{}\def\modeltexuml@dsl@notefor{}%
+  \pgfqkeys{/modeltexuml/dsl/node}{#2}%
+  \ifmodeltexuml@dsl@placed\else\ifmodeltexuml@dsl@noauto\else\ifmodeltexuml@dsl@haslast
+    \edef\modeltexuml@dsl@x{\modeltexuml@dsl@dir=of \modeltexuml@dsl@last}%
+    \modeltexuml@dsl@push\modeltexuml@dsl@nodeextra\modeltexuml@dsl@x
+  \fi\fi\fi
+  \modeltexuml@dsl@noautofalse
+  \edef\modeltexuml@dsl@x{name={#3}}%
+  \modeltexuml@dsl@push\modeltexuml@dsl@nodeextra\modeltexuml@dsl@x
+  \ifmodeltexuml@dsl@abstract\ifx#1\umlclass\let\modeltexuml@dsl@cmd\umlabstractclass
+    \else\let\modeltexuml@dsl@cmd#1\fi\else\let\modeltexuml@dsl@cmd#1\fi
+  \expandafter\modeltexuml@dsl@docall\expandafter{\modeltexuml@dsl@nodeextra}#4%
+  \ifx\modeltexuml@dsl@notefor\@empty\else
+    \@for\modeltexuml@dsl@t:=\modeltexuml@dsl@notefor\do{%
+      \draw[uml link] (#3) -- (\modeltexuml@dsl@t);}%
+  \fi
+  \ifmodeltexuml@dsl@noadv\else
+    \def\modeltexuml@dsl@last{#3}\modeltexuml@dsl@haslasttrue
+  \fi
+  \modeltexuml@dsl@noadvfalse}
+\def\modeltexuml@dsl@docall#1{\modeltexuml@dsl@cmd[#1]}
+\def\modeltexuml@dsl@style@assoc{uml association}
+\def\modeltexuml@dsl@style@dassoc{uml directed association}
+\def\modeltexuml@dsl@style@bassoc{uml tips={uml open}{uml open},uml start shift=3.5mm,uml end shift=3.5mm}
+\def\modeltexuml@dsl@style@nonnav{uml nonnavigable}
+\def\modeltexuml@dsl@style@agg{uml aggregation}
+\def\modeltexuml@dsl@style@comp{uml composition}
+\def\modeltexuml@dsl@style@gen{uml generalization}
+\def\modeltexuml@dsl@style@real{uml realization}
+\def\modeltexuml@dsl@style@dep{uml dependency}
+\def\modeltexuml@dsl@style@usage{uml dependency}
+\def\modeltexuml@dsl@style@include{uml dependency}
+\def\modeltexuml@dsl@style@extend{uml dependency}
+\def\modeltexuml@dsl@style@link{uml link}
+\def\modeltexuml@dsl@style@trans{uml transition}
+\def\modeltexuml@dsl@style@rbind{uml tips={}{},dashed}
+\def\modeltexuml@dsl@style@flow{uml transition}
+\def\modeltexuml@dsl@style@intr{uml transition,uml bolt}
+\def\modeltexuml@dsl@style@exc{uml tips={}{},uml bolt,uml side name}
+\def\modeltexuml@dsl@style@pimport{uml dependency,uml side name}
+\def\modeltexuml@dsl@style@mref{uml dependency,uml side name}
+\def\modeltexuml@dsl@style@ext{uml extension}
+\def\modeltexuml@dsl@auto@mref{\modeltexuml@guil{\umlkw{reference}}}
+\def\modeltexuml@dsl@style@paccess{uml dependency,uml side name}
+\def\modeltexuml@dsl@style@pmerge{uml dependency,uml side name}
+\def\modeltexuml@dsl@style@papply{uml dependency,uml side name}
+\def\modeltexuml@dsl@auto@pimport{\modeltexuml@guil{\umlkw{import}}}
+\def\modeltexuml@dsl@auto@paccess{\modeltexuml@guil{\umlkw{access}}}
+\def\modeltexuml@dsl@auto@pmerge{\modeltexuml@guil{\umlkw{merge}}}
+\def\modeltexuml@dsl@auto@papply{\modeltexuml@guil{\umlkw{apply}}}
+\def\modeltexuml@dsl@auto@usage{\umlkw{use}}
+\def\modeltexuml@dsl@auto@include{\umlkw{include}}
+\def\modeltexuml@dsl@auto@extend{\umlkw{extend}}
+\def\modeltexuml@dsl@style@deploy{uml dependency}
+\def\modeltexuml@dsl@style@manifest{uml dependency}
+\def\modeltexuml@dsl@auto@deploy{\umlkw{deploy}}
+\def\modeltexuml@dsl@auto@manifest{\umlkw{manifest}}
+\def\modeltexuml@dsl@guil@deploy{}
+\def\modeltexuml@dsl@guil@manifest{}
+\def\modeltexuml@dsl@guil@dep{}
+\def\modeltexuml@dsl@guil@usage{}
+\def\modeltexuml@dsl@guil@include{}
+\def\modeltexuml@dsl@guil@extend{}
+\def\modeltexuml@dsl@isassoc@assoc{}
+\def\modeltexuml@dsl@isassoc@dassoc{}
+\def\modeltexuml@dsl@isassoc@bassoc{}
+\def\modeltexuml@dsl@isassoc@nonnav{}
+\def\modeltexuml@dsl@isassoc@agg{}
+\def\modeltexuml@dsl@isassoc@comp{}
+\def\modeltexuml@dsl@anchors{%
+  \path let \p1=(\modeltexuml@dsl@s), \p2=(\modeltexuml@dsl@e) in \pgfextra{%
+    \dimen0=\x2\relax \advance\dimen0 by -\x1\relax
+    \dimen2=\y2\relax \advance\dimen2 by -\y1\relax
+    \modeltexuml@dsl@decide};}
+\def\modeltexuml@dsl@decide{%
+  \dimen4=\dimen0 \ifdim\dimen4<\z@\dimen4=-\dimen4\fi
+  \dimen6=\dimen2 \ifdim\dimen6<\z@\dimen6=-\dimen6\fi
+  \global\def\modeltexuml@dsl@rt{}%
+  \ifmodeltexuml@dsl@straight
+    \pgfmathparse{int(round(atan2(\the\dimen2,\the\dimen0)))}\xdef\modeltexuml@dsl@ang{\pgfmathresult}%
+    \pgfmathparse{int(round(atan2(\the\dimen2,\the\dimen0)+180))}\xdef\modeltexuml@dsl@angb{\pgfmathresult}%
+    \xdef\modeltexuml@dsl@sa{\modeltexuml@dsl@s.\modeltexuml@dsl@ang}\xdef\modeltexuml@dsl@ea{\modeltexuml@dsl@e.\modeltexuml@dsl@angb}%
+    \ifdim\dimen4>\dimen6 \global\modeltexuml@dsl@vertfalse\else\global\modeltexuml@dsl@verttrue\fi
+  \else
+  \ifdim\dimen6<0.8mm
+    \global\modeltexuml@dsl@vertfalse
+    \ifdim\dimen0>\z@
+      \xdef\modeltexuml@dsl@sa{\modeltexuml@dsl@s.east}\xdef\modeltexuml@dsl@ea{\modeltexuml@dsl@e.west}%
+    \else
+      \xdef\modeltexuml@dsl@sa{\modeltexuml@dsl@s.west}\xdef\modeltexuml@dsl@ea{\modeltexuml@dsl@e.east}%
+    \fi
+  \else\ifdim\dimen4<0.8mm
+    \global\modeltexuml@dsl@verttrue
+    \ifdim\dimen2>\z@
+      \xdef\modeltexuml@dsl@sa{\modeltexuml@dsl@s.north}\xdef\modeltexuml@dsl@ea{\modeltexuml@dsl@e.south}%
+    \else
+      \xdef\modeltexuml@dsl@sa{\modeltexuml@dsl@s.south}\xdef\modeltexuml@dsl@ea{\modeltexuml@dsl@e.north}%
+    \fi
+  \else
+    \global\modeltexuml@dsl@verttrue
+    \global\def\modeltexuml@dsl@rt{route={-|},first horizontal}%
+    \ifdim\dimen0>\z@
+      \xdef\modeltexuml@dsl@sa{\modeltexuml@dsl@s.east}%
+    \else
+      \xdef\modeltexuml@dsl@sa{\modeltexuml@dsl@s.west}%
+    \fi
+    \ifdim\dimen2>\z@
+      \xdef\modeltexuml@dsl@ea{\modeltexuml@dsl@e.south}%
+    \else
+      \xdef\modeltexuml@dsl@ea{\modeltexuml@dsl@e.north}%
+    \fi
+  \fi\fi\fi}
+\def\modeltexuml@dsl@trname{trans}
+\def\modeltexuml@dsl@loop@right{%
+  \edef\modeltexuml@dsl@sa{[yshift=4.5mm]\modeltexuml@dsl@s.east}%
+  \edef\modeltexuml@dsl@ea{[yshift=-4.5mm]\modeltexuml@dsl@s.east}%
+  \def\modeltexuml@dsl@rt{route={-- ++(8mm,0) |-},uml side route}}
+\def\modeltexuml@dsl@loop@left{%
+  \edef\modeltexuml@dsl@sa{[yshift=4.5mm]\modeltexuml@dsl@s.west}%
+  \edef\modeltexuml@dsl@ea{[yshift=-4.5mm]\modeltexuml@dsl@s.west}%
+  \def\modeltexuml@dsl@rt{route={-- ++(-8mm,0) |-}}}
+\def\modeltexuml@dsl@loop@below{%
+  \edef\modeltexuml@dsl@sa{[xshift=-4.5mm]\modeltexuml@dsl@s.south}%
+  \edef\modeltexuml@dsl@ea{[xshift=4.5mm]\modeltexuml@dsl@s.south}%
+  \def\modeltexuml@dsl@rt{route={-- ++(0,-8mm) -|}}}
+\def\modeltexuml@dsl@loop@above{%
+  \edef\modeltexuml@dsl@sa{[xshift=-4.5mm]\modeltexuml@dsl@s.north}%
+  \edef\modeltexuml@dsl@ea{[xshift=4.5mm]\modeltexuml@dsl@s.north}%
+  \def\modeltexuml@dsl@rt{route={-- ++(0,8mm) -|}}}
+\def\modeltexuml@dsl@selfloop{%
+  \ifx\modeltexuml@dsl@loop\@empty
+    \ifx\modeltexuml@dsl@kind\modeltexuml@dsl@trname\def\modeltexuml@dsl@loopx{right}\else\def\modeltexuml@dsl@loopx{}\fi
+  \else\let\modeltexuml@dsl@loopx\modeltexuml@dsl@loop\fi
+  \ifx\modeltexuml@dsl@loopx\@empty\def\modeltexuml@dsl@loopc{right}\else\let\modeltexuml@dsl@loopc\modeltexuml@dsl@loopx\fi
+  \csname modeltexuml@dsl@loop@\modeltexuml@dsl@loopc\endcsname
+  \ifx\modeltexuml@dsl@loopx\@empty\else
+    \edef\modeltexuml@dsl@rt{\modeltexuml@dsl@rt,uml loop=\modeltexuml@dsl@loopx}\fi
+  \modeltexuml@dsl@vertfalse}
+\def\modeltexuml@dsl@a@n{north}\def\modeltexuml@dsl@a@s{south}\def\modeltexuml@dsl@a@e{east}\def\modeltexuml@dsl@a@w{west}
+\def\modeltexuml@dsl@a@ne{north east}\def\modeltexuml@dsl@a@nw{north west}
+\def\modeltexuml@dsl@a@se{south east}\def\modeltexuml@dsl@a@sw{south west}
+\def\modeltexuml@dsl@split#1#2{\expandafter\modeltexuml@dsl@spl\expandafter#1\expandafter#2#1..\@nil}
+\def\modeltexuml@dsl@spl#1#2#3.#4.#5\@nil{\def#1{#3}\def\modeltexuml@tmpb{#4}%
+  \ifx\modeltexuml@tmpb\@empty\def#2{}\else
+    \@ifundefined{modeltexuml@dsl@a@#4}{\def#2{#4}}{\expandafter\let\expandafter#2\csname modeltexuml@dsl@a@#4\endcsname}\fi}
+\def\modeltexuml@dsl@hop#1#2#3#4#5{%
+  \edef\modeltexuml@dsl@kind{#1}%
+  \ifx\modeltexuml@dsl@kind\modeltexuml@dsl@kdefault\let\modeltexuml@dsl@kind\modeltexuml@dsl@defkind\else
+    \def\modeltexuml@tmpa{dep}\ifx\modeltexuml@dsl@kind\modeltexuml@tmpa
+      \@for\modeltexuml@tmpb:=deploy,manifest,usage\do{%
+        \ifx\modeltexuml@dsl@defkind\modeltexuml@tmpb\let\modeltexuml@dsl@kind\modeltexuml@dsl@defkind\fi}%
+    \fi
+  \fi
+  \ifnum#2=1
+    \edef\modeltexuml@dsl@s{#4}\edef\modeltexuml@dsl@e{#3}%
+    \let\modeltexuml@dsl@rs\modeltexuml@dsl@rb \let\modeltexuml@dsl@ms\modeltexuml@dsl@mb
+    \let\modeltexuml@dsl@re\modeltexuml@dsl@ra \let\modeltexuml@dsl@me\modeltexuml@dsl@ma
+  \else
+    \edef\modeltexuml@dsl@s{#3}\edef\modeltexuml@dsl@e{#4}%
+    \let\modeltexuml@dsl@rs\modeltexuml@dsl@ra \let\modeltexuml@dsl@ms\modeltexuml@dsl@ma
+    \let\modeltexuml@dsl@re\modeltexuml@dsl@rb \let\modeltexuml@dsl@me\modeltexuml@dsl@mb
+  \fi
+  \modeltexuml@dsl@split\modeltexuml@dsl@s\modeltexuml@dsl@usa
+  \modeltexuml@dsl@split\modeltexuml@dsl@e\modeltexuml@dsl@uea
+  \def\modeltexuml@dsl@lbl{#5}%
+  \ifx\modeltexuml@dsl@lbl\@empty\let\modeltexuml@dsl@lbl\modeltexuml@dsl@name\fi
+  \expandafter\ifx\csname modeltexuml@dsl@auto@\modeltexuml@dsl@kind\endcsname\relax\else
+    \ifx\modeltexuml@dsl@lbl\@empty
+      \expandafter\let\expandafter\modeltexuml@dsl@lbl
+        \csname modeltexuml@dsl@auto@\modeltexuml@dsl@kind\endcsname
+    \fi
+  \fi
+  \ifx\modeltexuml@dsl@alias\@empty\else
+    \edef\modeltexuml@dsl@lbl{\noexpand\begin{tabular}[b]{@{}c@{}}\unexpanded\expandafter{\modeltexuml@dsl@lbl}%
+      \noexpand\\[-1pt]\unexpanded\expandafter{\modeltexuml@dsl@alias}\noexpand\end{tabular}}%
+  \fi
+  \ifx\modeltexuml@dsl@s\modeltexuml@dsl@e
+    \modeltexuml@dsl@selfloop
+  \else
+    \modeltexuml@dsl@anchors
+    \ifx\modeltexuml@dsl@usa\@empty\else\edef\modeltexuml@dsl@sa{\modeltexuml@dsl@s.\modeltexuml@dsl@usa}\fi
+    \ifx\modeltexuml@dsl@uea\@empty\else\edef\modeltexuml@dsl@ea{\modeltexuml@dsl@e.\modeltexuml@dsl@uea}\fi
+    \ifx\modeltexuml@dsl@offset\@empty\else
+      \ifmodeltexuml@dsl@vert\def\modeltexuml@dsl@ov{xshift}\else\def\modeltexuml@dsl@ov{yshift}\fi
+      \edef\modeltexuml@dsl@sa{[\modeltexuml@dsl@ov=\modeltexuml@dsl@offset]\modeltexuml@dsl@sa}%
+      \edef\modeltexuml@dsl@ea{[\modeltexuml@dsl@ov=\modeltexuml@dsl@offset]\modeltexuml@dsl@ea}%
+    \fi
+  \fi
+  \expandafter\let\expandafter\modeltexuml@dsl@st\csname modeltexuml@dsl@style@\modeltexuml@dsl@kind\endcsname
+  \edef\modeltexuml@dsl@opt{\modeltexuml@dsl@st\ifmodeltexuml@dsl@vert,uml vertical\fi
+    \ifx\modeltexuml@dsl@rt\@empty\else,\modeltexuml@dsl@rt\fi
+    \ifx\modeltexuml@dsl@class\@empty\else,mid=umlmidDSL\fi
+    \ifx\modeltexuml@dsl@extra\@empty\else,\unexpanded\expandafter{\modeltexuml@dsl@extra}\fi}%
+  \expandafter\ifx\csname modeltexuml@dsl@isassoc@\modeltexuml@dsl@kind\endcsname\relax
+    \expandafter\ifx\csname modeltexuml@dsl@guil@\modeltexuml@dsl@kind\endcsname\relax
+      \edef\modeltexuml@dsl@do{\noexpand\umlrel[\modeltexuml@dsl@opt]{\modeltexuml@dsl@sa}%
+        {\modeltexuml@dsl@ea}{\unexpanded\expandafter{\modeltexuml@dsl@lbl}}}%
+    \else
+      \edef\modeltexuml@dsl@do{\noexpand\umlrel[\modeltexuml@dsl@opt]{\modeltexuml@dsl@sa}%
+        {\modeltexuml@dsl@ea}{\ifx\modeltexuml@dsl@lbl\@empty\else\noexpand\modeltexuml@guil
+          {\unexpanded\expandafter{\modeltexuml@dsl@lbl}}\fi}}%
+    \fi
+  \else
+    \edef\modeltexuml@dsl@do{\noexpand\umlassoc[\modeltexuml@dsl@opt]{\modeltexuml@dsl@sa}%
+      {\modeltexuml@dsl@ea}{\unexpanded\expandafter{\modeltexuml@dsl@rs}}%
+      {\unexpanded\expandafter{\modeltexuml@dsl@ms}}%
+      {\unexpanded\expandafter{\modeltexuml@dsl@re}}%
+      {\unexpanded\expandafter{\modeltexuml@dsl@me}}%
+      {\unexpanded\expandafter{\modeltexuml@dsl@lbl}}}%
+  \fi
+  \modeltexuml@dsl@do
+  \ifx\modeltexuml@dsl@note\@empty\else
+    \umlnote[anchor=south,name=modeltexuml@nn,at={($(\modeltexuml@dsl@sa)!0.5!(\modeltexuml@dsl@ea)+(0,9mm)$)}]{\modeltexuml@dsl@note}%
+    \draw[uml link] ($(\modeltexuml@dsl@sa)!0.5!(\modeltexuml@dsl@ea)$) -- (modeltexuml@nn.south);
+  \fi
+  \ifx\modeltexuml@dsl@class\@empty\else
+    \umlassocclass{\modeltexuml@dsl@class}{umlmidDSL}%
+  \fi}
+\ExplSyntaxOn
+\tl_new:N \l__modeltexuml_chain_tl
+\tl_new:N \l__modeltexuml_src_tl
+\tl_new:N \l__modeltexuml_dst_tl
+\tl_new:N \l__modeltexuml_kind_tl
+\tl_new:N \l__modeltexuml_rev_tl
+\tl_new:N \l__modeltexuml_lbl_tl
+\cs_new_protected:Npn \__modeltexuml_mark:nn #1 #2 {}
+\cs_new_protected:Npn \modeltexuml@dsl@chain #1 #2 #3
+  {
+    \edef \modeltexuml@dsl@defkind {#1}
+    \def \modeltexuml@dsl@ra {} \def \modeltexuml@dsl@ma {}
+    \def \modeltexuml@dsl@rb {} \def \modeltexuml@dsl@mb {}
+    \def \modeltexuml@dsl@name {} \def \modeltexuml@dsl@class {} \def \modeltexuml@dsl@note {}
+    \def \modeltexuml@dsl@extra {}
+    \def \modeltexuml@dsl@alias {}
+    \def \modeltexuml@dsl@loop {} \def \modeltexuml@dsl@offset {}
+    \modeltexLabelReset
+    \pgfqkeys { /modeltexuml/dsl/rel } {#2}
+
+    \tl_set:Nn \l__modeltexuml_chain_tl { ~ #3 ~ }
+    \tl_replace_all:Nnn \l__modeltexuml_chain_tl { ~<|.~ } { \__modeltexuml_mark:nn {real}{1} }
+    \tl_replace_all:Nnn \l__modeltexuml_chain_tl { ~.|>~ } { \__modeltexuml_mark:nn {real}{0} }
+    \tl_replace_all:Nnn \l__modeltexuml_chain_tl { ~<|-~ } { \__modeltexuml_mark:nn {gen}{1} }
+    \tl_replace_all:Nnn \l__modeltexuml_chain_tl { ~-|>~ } { \__modeltexuml_mark:nn {gen}{0} }
+    \tl_replace_all:Nnn \l__modeltexuml_chain_tl { ~<->~ } { \__modeltexuml_mark:nn {bassoc}{0} }
+    \tl_replace_all:Nnn \l__modeltexuml_chain_tl { ~<..~ } { \__modeltexuml_mark:nn {dep}{1} }
+    \tl_replace_all:Nnn \l__modeltexuml_chain_tl { ~..>~ } { \__modeltexuml_mark:nn {dep}{0} }
+    \tl_replace_all:Nnn \l__modeltexuml_chain_tl { ~--o~ } { \__modeltexuml_mark:nn {agg}{1} }
+    \tl_replace_all:Nnn \l__modeltexuml_chain_tl { ~--*~ } { \__modeltexuml_mark:nn {comp}{1} }
+    \tl_replace_all:Nnn \l__modeltexuml_chain_tl { ~o--~ } { \__modeltexuml_mark:nn {agg}{0} }
+    \tl_replace_all:Nnn \l__modeltexuml_chain_tl { ~*--~ } { \__modeltexuml_mark:nn {comp}{0} }
+    \tl_replace_all:Nnn \l__modeltexuml_chain_tl { ~<-~ } { \__modeltexuml_mark:nn {dassoc}{1} }
+    \tl_replace_all:Nnn \l__modeltexuml_chain_tl { ~->~ } { \__modeltexuml_mark:nn {default}{0} }
+    \tl_replace_all:Nnn \l__modeltexuml_chain_tl { ~-x~ } { \__modeltexuml_mark:nn {nonnav}{0} }
+    \tl_replace_all:Nnn \l__modeltexuml_chain_tl { ~--~ } { \__modeltexuml_mark:nn {assoc}{0} }
+    \tl_replace_all:Nnn \l__modeltexuml_chain_tl { ~..~ } { \__modeltexuml_mark:nn {link}{0} }
+    \exp_after:wN \__modeltexuml_first:w \l__modeltexuml_chain_tl
+      \__modeltexuml_mark:nn {END}{} \q_stop
+    \modeltexLabelReset
+  }
+\cs_new_protected:Npn \__modeltexuml_first:w #1 \__modeltexuml_mark:nn #2 #3 #4 \q_stop
+  {
+    \tl_set:Nn \l__modeltexuml_src_tl {#1}
+    \tl_trim_spaces:N \l__modeltexuml_src_tl
+    \str_if_eq:nnF {#2} {END} { \__modeltexuml_hop:nnn {#2} {#3} {#4} }
+  }
+\cs_new_protected:Npn \__modeltexuml_hop:nnn #1 #2 #3
+  {
+    \tl_set:Nn \l__modeltexuml_kind_tl {#1}
+    \tl_set:Nn \l__modeltexuml_rev_tl {#2}
+    \__modeltexuml_next:w #3 \q_stop
+  }
+\cs_new_protected:Npn \__modeltexuml_next:w #1 \__modeltexuml_mark:nn #2 #3 #4 \q_stop
+  {
+    \tl_set:Nn \l__modeltexuml_dst_tl {#1}
+    \tl_trim_spaces:N \l__modeltexuml_dst_tl
+    \tl_clear:N \l__modeltexuml_lbl_tl
+    \exp_args:NV \__modeltexuml_label:n \l__modeltexuml_dst_tl
+    \__modeltexuml_emit:
+    \tl_set_eq:NN \l__modeltexuml_src_tl \l__modeltexuml_dst_tl
+    \str_if_eq:nnF {#2} {END} { \__modeltexuml_hop:nnn {#2} {#3} {#4} }
+  }
+\cs_new_protected:Npn \__modeltexuml_label:n #1
+  {
+    \tl_if_head_eq_charcode:nNT {#1} |
+      { \__modeltexuml_grab:w #1 \q_stop }
+  }
+\cs_new_protected:Npn \__modeltexuml_grab:w | #1 | #2 \q_stop
+  {
+    \tl_set:Nn \l__modeltexuml_lbl_tl {#1}
+    \tl_set:Nn \l__modeltexuml_dst_tl {#2}
+    \tl_trim_spaces:N \l__modeltexuml_dst_tl
+  }
+\cs_new_protected:Npn \__modeltexuml_emit:
+  {
+    \use:x
+      {
+        \exp_not:N \modeltexuml@dsl@hop
+          { \exp_not:V \l__modeltexuml_kind_tl } { \exp_not:V \l__modeltexuml_rev_tl }
+          { \exp_not:V \l__modeltexuml_src_tl } { \exp_not:V \l__modeltexuml_dst_tl }
+          { \exp_not:V \l__modeltexuml_lbl_tl }
+      }
+  }
+\ExplSyntaxOff
+\def\modeltexuml@dsl@g#1{\@ifnextchar\bgroup{#1}{#1{}}}
+\def\modeltexuml@dsl@two#1#2#3#4{\modeltexuml@dsl@g{\modeltexuml@dsl@twoa#1{#2}{#3}{#4}}}
+\def\modeltexuml@dsl@twoa#1#2#3#4#5{\modeltexuml@dsl@g{\modeltexuml@dsl@twob#1{#2}{#3}{#4}{#5}}}
+\def\modeltexuml@dsl@twob#1#2#3#4#5#6{\modeltexuml@dsl@emit#1{#2}{#3}{{#4}{#5}{#6}}}
+\def\modeltexuml@dsl@psd#1#2#3{\modeltexuml@dsl@g{\modeltexuml@dsl@psdb#1{#2}{#3}}}
+\def\modeltexuml@dsl@psdb#1#2#3#4{\modeltexuml@dsl@emit#1{#2}{#3}{{#3}{#4}}}
+\def\modeltexuml@dsl@one#1#2#3#4{\modeltexuml@dsl@g{\modeltexuml@dsl@onea#1{#2}{#3}{#4}}}
+\def\modeltexuml@dsl@onea#1#2#3#4#5{\modeltexuml@dsl@emit#1{#2}{#3}{{#4}{#5}}}
+\def\modeltexuml@dsl@activate{%
+  \@for\modeltexuml@sn:=\modeltexuml@stlist\do{\expandafter\modeltexuml@dsl@mkcmd\expandafter{\modeltexuml@sn}}%
+  \DeclareDocumentCommand\cursor{m}{\def\modeltexuml@dsl@last{##1}\modeltexuml@dsl@haslasttrue}%
+  \DeclareDocumentCommand\from{m}{\def\modeltexuml@dsl@last{##1}\modeltexuml@dsl@haslasttrue}%
+  \let\pub\umlpub \let\pri\umlpri \let\pro\umlpro \let\pkg\umlpkg
+  \DeclareDocumentCommand\Class{O{} m m}{\modeltexuml@dsl@two\umlclass{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\AssociationClass{O{} m m}{\modeltexuml@dsl@two\umlclass{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Interface{O{} m m}{\modeltexuml@dsl@two\umlinterface{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\DataType{O{} m m}{\modeltexuml@dsl@two\umldatatype{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\PrimitiveType{O{} m m}{%
+    \modeltexuml@dsl@emit\umlprimitive{##1}{##2}{{##3}}}%
+  \DeclareDocumentCommand\Enumeration{O{} m m}{\modeltexuml@dsl@one\umlenumeration{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Package{O{} m m}{\modeltexuml@dsl@one\umlpackage{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\InstanceSpecification{O{} m m}{\modeltexuml@dsl@one\umlinstance{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Comment{O{} m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@emit\umlnote{##1}{##2}{{##3}}}%
+  \DeclareDocumentCommand\Constraint{O{} m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@emit\umlnote{##1}{##2}{{\{##3\}}}}%
+  \DeclareDocumentCommand\Actor{O{} m m}{%
+    \modeltexuml@dsl@emit\umlactor{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\UseCase{O{} m m}{%
+    \modeltexuml@dsl@emit\umlusecase{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\Boundary{O{} m m}{\modeltexuml@dsl@emit\umlboundary{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\Control{O{} m m}{\modeltexuml@dsl@emit\umlcontrol{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\Entity{O{} m m}{\modeltexuml@dsl@emit\umlentity{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\UseCaseBox{O{} m m m}{\modeltexuml@dsl@emit\umlusecasebox{##1}{##2}{{##2}{##3}{##4}}}%
+  \DeclareDocumentCommand\ActorBox{O{} m m}{\modeltexuml@dsl@emit\umlactorbox{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\ActorIcon{O{} m m}{\modeltexuml@dsl@emit\umlactoricon{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\Subject{O{} m m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlsubject{##1}{##2}{{##2}{##3}{##4}}}%
+  \DeclareDocumentCommand\relate{O{} m}{\modeltexuml@dsl@chain{dassoc}{##1}{##2}}%
+  \DeclareDocumentCommand\Association{O{} m}{\modeltexuml@dsl@chain{assoc}{##1}{##2}}%
+  \DeclareDocumentCommand\Generalization{O{} m}{\modeltexuml@dsl@chain{gen}{##1}{##2}}%
+  \DeclareDocumentCommand\Realization{O{} m}{\modeltexuml@dsl@chain{real}{##1}{##2}}%
+  \DeclareDocumentCommand\InterfaceRealization{O{} m}{\modeltexuml@dsl@chain{real}{##1}{##2}}%
+  \DeclareDocumentCommand\Dependency{O{} m}{\modeltexuml@dsl@chain{dep}{##1}{##2}}%
+  \DeclareDocumentCommand\Usage{O{} m}{\modeltexuml@dsl@chain{usage}{##1}{##2}}%
+  \DeclareDocumentCommand\Include{O{} m}{\modeltexuml@dsl@chain{include}{##1}{##2}}%
+  \DeclareDocumentCommand\Extend{O{} m}{\modeltexuml@dsl@chain{extend}{##1}{##2}}%
+  \DeclareDocumentCommand\GeneralizationSet{O{} m m m}{\umlgenset[##1]{##2}{##3}{##4}}%
+  \DeclareDocumentCommand\PackageFit{O{} m m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlpackagefit{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\ModelFit{O{} m m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlmodelfit{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\Model{O{} m m}{\modeltexuml@dsl@one\umlmodel{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Profile{O{} m m}{\modeltexuml@dsl@one\umlprofile{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Ownership{O{} m m}{\umlowns[##1]{##2}{##3}}%
+  \DeclareDocumentCommand\PackageImport{O{} m}{\modeltexuml@dsl@chain{pimport}{##1}{##2}}%
+  \DeclareDocumentCommand\ElementImport{O{} m}{\modeltexuml@dsl@chain{pimport}{##1}{##2}}%
+  \DeclareDocumentCommand\PackageAccess{O{} m}{\modeltexuml@dsl@chain{paccess}{##1}{##2}}%
+  \DeclareDocumentCommand\ElementAccess{O{} m}{\modeltexuml@dsl@chain{paccess}{##1}{##2}}%
+  \DeclareDocumentCommand\PackageMerge{O{} m}{\modeltexuml@dsl@chain{pmerge}{##1}{##2}}%
+  \DeclareDocumentCommand\ProfileApplication{O{} m}{\modeltexuml@dsl@chain{papply}{##1}{##2}}%
+  \DeclareDocumentCommand\State{O{} m m}{\modeltexuml@dsl@one\umlstate{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\StateList{O{} m m}{\modeltexuml@dsl@emit\umlstate{##1}{##2}{{##3}{}}}%
+  \DeclareDocumentCommand\SubmachineState{O{} m m m}{%
+    \modeltexuml@dsl@one\umlstate{##1}{##2}{##3 :\\ ##4}}%
+  \DeclareDocumentCommand\CompositeState{O{} m m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlcomposite{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\StateMachine{O{} m m}{\modeltexuml@dsl@two\umlstatemachine{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Initial{O{} m}{\modeltexuml@dsl@psd\umlinitial{##1}{##2}}%
+  \DeclareDocumentCommand\FinalState{O{} m}{\modeltexuml@dsl@psd\umlfinal{##1}{##2}}%
+  \DeclareDocumentCommand\Junction{O{} m}{\modeltexuml@dsl@psd\umljunction{##1}{##2}}%
+  \DeclareDocumentCommand\Merge{O{} m}{\modeltexuml@dsl@psd\umljunction{##1}{##2}}%
+  \DeclareDocumentCommand\Choice{O{} m}{\modeltexuml@dsl@psd\umlchoice{##1}{##2}}%
+  \DeclareDocumentCommand\ShallowHistory{O{} m}{\modeltexuml@dsl@psd\umlshallowhistory{##1}{##2}}%
+  \DeclareDocumentCommand\DeepHistory{O{} m}{\modeltexuml@dsl@psd\umldeephistory{##1}{##2}}%
+  \DeclareDocumentCommand\Terminate{O{} m}{\modeltexuml@dsl@psd\umlterminate{##1}{##2}}%
+  \DeclareDocumentCommand\Fork{O{} m}{\modeltexuml@dsl@psd\umlfork{##1}{##2}}%
+  \DeclareDocumentCommand\Join{O{} m}{\modeltexuml@dsl@psd\umlfork{##1}{##2}}%
+  \DeclareDocumentCommand\EntryPoint{O{} m}{\modeltexuml@dsl@psd\umlentrypoint{##1}{##2}}%
+  \DeclareDocumentCommand\ExitPoint{O{} m}{\modeltexuml@dsl@psd\umlexitpoint{##1}{##2}}%
+  \DeclareDocumentCommand\SignalReceipt{O{} m m}{\modeltexuml@dsl@emit\umlsignalreceipt{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\SignalSend{O{} m m}{\modeltexuml@dsl@emit\umlsignalsend{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\Action{O{} m m}{\modeltexuml@dsl@emit\umlaction{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\Transition{O{} m}{\modeltexuml@dsl@chain{trans}{##1}{##2}}%
+  \DeclareDocumentCommand\Node{O{} m m O{}}{\modeltexuml@dsl@emit\umlnode{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\Device{O{} m m O{}}{\modeltexuml@dsl@emit\umlnode{uml keyword=device,##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\ExecutionEnvironment{O{} m m O{}}{\modeltexuml@dsl@emit\umlnode{uml keyword=executionEnvironment,##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\ArtifactIcon{O{} m m}{\modeltexuml@dsl@emit\umlartifacticon{##1}{##2}{{##3}}}%
+  \DeclareDocumentCommand\Artifact{O{} m m O{}}{\modeltexuml@dsl@emit\umlartifact{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\DeploymentSpecification{O{} m m O{}}{\modeltexuml@dsl@emit\umlartifact{uml keyword=deployment spec,##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\NodeFit{O{} m m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlnodefit{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\Deploy{O{} m}{\modeltexuml@dsl@chain{deploy}{##1}{##2}}%
+  \DeclareDocumentCommand\Manifestation{O{} m}{\modeltexuml@dsl@chain{manifest}{##1}{##2}}%
+  \DeclareDocumentCommand\CommunicationPath{O{} m}{\modeltexuml@dsl@chain{assoc}{##1}{##2}}%
+  \DeclareDocumentCommand\Lifeline{O{} m m}{\modeltexuml@dsl@emit\umlcommlifeline{##1}{##2}{{##3}}}%
+  \DeclareDocumentCommand\Message{O{} m m m}{\umlcommsg[##1]{##2}{##3}{##4}}%
+  \DeclareDocumentCommand\InteractionUse{O{} m m}{\modeltexuml@dsl@emit\umlintnode{##1}{##2}{{ref}{##3}}}%
+  \DeclareDocumentCommand\InlineInteraction{O{} m m m}{\modeltexuml@dsl@emit\umlintnode{##1}{##2}{{sd ##3}{##4}}}%
+  \DeclareDocumentCommand\Instance{O{} m m}{\modeltexuml@dsl@one\umlinstance{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\InstanceValue{O{} m m}{\modeltexuml@dsl@one\umlinstvalue{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\InstanceFit{O{} m m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlstructure{uml fillkind=instance,uml heading={\ },##1}{##2}{{\modeltexuml@fmtinstance{##3}}{##4}}}%
+  \DeclareDocumentCommand\Link{O{} m}{\modeltexuml@dsl@chain{assoc}{##1}{##2}}%
+  \DeclareDocumentCommand\SlotLink{O{} m}{\modeltexuml@dsl@chain{dassoc}{##1}{##2}}%
+  \DeclareDocumentCommand\StandalonePin{O{} m m}{\modeltexuml@dsl@emit\umlstandalonepin{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\SwimlaneGrid{O{} m m m m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlswimgrid{##1}{##2}{{##2}{##3}{##4}{##5}{##6}}}%
+  \DeclareDocumentCommand\BehaviorPort{O{} m}{\modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@psd\umlbehaviorport{##1}{##2}}%
+  \DeclareDocumentCommand\NodeInstance{O{} m m O{}}{\modeltexuml@dsl@emit\umlnodeinstance{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\ArtifactInstance{O{} m m O{}}{\modeltexuml@dsl@emit\umlartifactinstance{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\Metaclass{O{} m m}{\modeltexuml@dsl@emit\umlstereoclass{##1}{##2}{{metaclass}{##3}{}{}}}%
+  \DeclareDocumentCommand\Stereotype{O{} m m m}{\modeltexuml@dsl@emit\umlstereoclass{##1}{##2}{{stereotype}{##3}{##4}{}}}%
+  \DeclareDocumentCommand\StereotypedClass{O{} m m m m}{\modeltexuml@dsl@emit\umlstereoclass{##1}{##2}{{##3}{##4}{##5}{}}}%
+  \DeclareDocumentCommand\Extension{O{} m}{\modeltexuml@dsl@chain{ext}{##1}{##2}}%
+  \DeclareDocumentCommand\MetaclassReference{O{} m}{\modeltexuml@dsl@chain{mref}{##1}{##2}}%
+  \DeclareDocumentCommand\MetamodelReference{O{} m}{\modeltexuml@dsl@chain{mref}{##1}{##2}}%
+  \DeclareDocumentCommand\ProfileFit{O{} m m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlprofilefit{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\StereotypeIcon{O{} m m m}{\modeltexuml@dsl@emit\umlstereoicon{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\Component{O{} m m}{\modeltexuml@dsl@emit\umlcomponent{##1}{##2}{{##3}}}%
+  \DeclareDocumentCommand\Part{O{} m m}{\modeltexuml@dsl@one\umlpart{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Port{O{} m}{\modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@psd\umlport{##1}{##2}}%
+  \DeclareDocumentCommand\ProvidedInterface{O{} m}{\modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@psd\umlprovided{##1}{##2}}%
+  \DeclareDocumentCommand\RequiredInterface{O{} m}{\modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@psd\umlrequired{##1}{##2}}%
+  \DeclareDocumentCommand\AssemblyConnector{O{} m m m}{\umlassembly[##1]{##2}{##3}{##4}}%
+  \DeclareDocumentCommand\ComponentFit{O{} m m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlstructure{uml keyword=component,uml fillkind=component,##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\ClassFit{O{} m m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlstructure{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\Collaboration{O{} m m}{\modeltexuml@dsl@emit\umlcollab{##1}{##2}{{##3}}}%
+  \DeclareDocumentCommand\CollaborationUse{O{} m m}{\modeltexuml@dsl@emit\umlcollab{##1}{##2}{{##3}}}%
+  \DeclareDocumentCommand\CollaborationFit{O{} m m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlcollabfit{##1}{##2}{{##3}{##4}}}%
+  \DeclareDocumentCommand\PartConnector{O{} m}{\modeltexuml@dsl@chain{assoc}{##1}{##2}}%
+  \DeclareDocumentCommand\RoleBinding{O{} m}{\modeltexuml@dsl@chain{rbind}{##1}{##2}}%
+  \DeclareDocumentCommand\ActionNode{O{} m m}{\modeltexuml@dsl@emit\umlactnode{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\CallBehaviorAction{O{} m m}{\modeltexuml@dsl@emit\umlcallbehavior{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\SendSignalAction{O{} m m}{\modeltexuml@dsl@emit\umlsignalsend{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\AcceptEventAction{O{} m m}{\modeltexuml@dsl@emit\umlsignalreceipt{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\AcceptTimeEvent{O{} m}{\modeltexuml@dsl@psd\umltimeevent{##1}{##2}}%
+  \DeclareDocumentCommand\InitialNode{O{} m}{\modeltexuml@dsl@psd\umlinitial{##1}{##2}}%
+  \DeclareDocumentCommand\ActivityFinalNode{O{} m}{\modeltexuml@dsl@psd\umlfinal{##1}{##2}}%
+  \DeclareDocumentCommand\FlowFinalNode{O{} m}{\modeltexuml@dsl@psd\umlflowfinal{##1}{##2}}%
+  \DeclareDocumentCommand\DecisionNode{O{} m}{\modeltexuml@dsl@psd\umldecisionnode{##1}{##2}}%
+  \DeclareDocumentCommand\MergeNode{O{} m}{\modeltexuml@dsl@psd\umldecisionnode{##1}{##2}}%
+  \DeclareDocumentCommand\ForkNode{O{} m}{\modeltexuml@dsl@psd\umlfork{##1}{##2}}%
+  \DeclareDocumentCommand\JoinNode{O{} m}{\modeltexuml@dsl@psd\umlfork{##1}{##2}}%
+  \DeclareDocumentCommand\ObjectNode{O{} m m}{\modeltexuml@dsl@emit\umlobjnode{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\ParameterNode{O{} m m}{\modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlobjnode{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\SignalObjectNode{O{} m m}{\modeltexuml@dsl@emit\umlsigobject{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\CentralBuffer{O{} m m}{\modeltexuml@dsl@emit\umlobjnode{uml keyword=centralBuffer,##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\DataStore{O{} m m}{\modeltexuml@dsl@emit\umlobjnode{uml keyword=datastore,##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\InputPin{O{} m}{\modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@psd\umlpin{##1}{##2}}%
+  \DeclareDocumentCommand\OutputPin{O{} m}{\modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@psd\umlpin{##1}{##2}}%
+  \DeclareDocumentCommand\ControlPin{O{} m}{\modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@psd\umlpin{uml annotation=control,##1}{##2}}%
+  \DeclareDocumentCommand\ValuePin{O{} m m}{\modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlpin{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\Pin{O{} m}{\modeltexuml@dsl@psd\umlpin{##1}{##2}}%
+  \DeclareDocumentCommand\ParameterSet{O{} m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlgroup{solid,rounded corners=0pt,inner xsep=0.9mm,inner ysep=0.9mm,##1}{##2}{{##2}{}{##3}}}%
+  \DeclareDocumentCommand\LocalPrecondition{O{} m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@emit\umlnote{##1}{##2}{{\modeltexuml@guil{localPrecondition}\\ ##3}}}%
+  \DeclareDocumentCommand\LocalPostcondition{O{} m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@emit\umlnote{##1}{##2}{{\modeltexuml@guil{localPostcondition}\\ ##3}}}%
+  \DeclareDocumentCommand\Connector{O{} m m}{\modeltexuml@dsl@emit\umlconnector{##1}{##2}{{##2}{##3}}}%
+  \DeclareDocumentCommand\InterruptibleRegion{O{} m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlgroup{##1}{##2}{{##2}{}{##3}}}%
+  \DeclareDocumentCommand\StructuredNode{O{} m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlgroup{##1}{##2}{{##2}{structured}{##3}}}%
+  \DeclareDocumentCommand\LoopNode{O{} m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlgroup{##1}{##2}{{##2}{loopNode}{##3}}}%
+  \DeclareDocumentCommand\ConditionalNode{O{} m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlgroup{##1}{##2}{{##2}{conditionalNode}{##3}}}%
+  \DeclareDocumentCommand\ExpansionRegion{O{} m m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlgroup{uml expansion,##1}{##2}{{##2}{##3}{##4}}}%
+  \DeclareDocumentCommand\ActivityBorder{O{} m m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlgroup{uml border,uml heading={##3},##1}{##2}{{##2}{}{##4}}}%
+  \DeclareDocumentCommand\Swimlanes{O{} m m m}{%
+    \modeltexuml@dsl@noadvtrue\modeltexuml@dsl@noautotrue\modeltexuml@dsl@emit\umlswimlanes{##1}{##2}{{##2}{##3}{##4}}}%
+  \DeclareDocumentCommand\ControlFlow{O{} m}{\modeltexuml@dsl@chain{flow}{##1}{##2}}%
+  \DeclareDocumentCommand\ObjectFlow{O{} m}{\modeltexuml@dsl@chain{flow}{##1}{##2}}%
+  \DeclareDocumentCommand\InterruptingEdge{O{} m}{\modeltexuml@dsl@chain{intr}{##1}{##2}}%
+  \DeclareDocumentCommand\ExceptionHandler{O{} m}{\modeltexuml@dsl@chain{exc}{##1}{##2}}%
+  \DeclareDocumentCommand\Activity{O{} m m}{\modeltexuml@dsl@two\umlactivity{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\ProtocolTransition{O{} m}{\modeltexuml@dsl@chain{trans}{##1}{##2}}%
+}
+\def\modeltexuml@frametab#1#2{%
+  \node[uml box,anchor=north west,inner xsep=2mm,inner ysep=1mm,fill=white,name=#2]
+    at (modeltexuml@frm.north west){\modeltexuml@font\bfseries #1};
+  \path[fill=white,draw=white,line width=0.9pt] (#2.south east) -- ++(-2.2mm,0)
+    -- ++(2.2mm,2.2mm) -- cycle;
+  \draw[uml line] ([xshift=-2.2mm]#2.south east) -- ([yshift=2.2mm]#2.south east);}
+\def\modeltexuml@frame#1{%
+  \path (current bounding box.north west) ++(0,6mm);
+  \node[uml line,fit=(current bounding box),inner sep=3mm,name=modeltexuml@frm]{};
+  \modeltexuml@frametab{#1}{modeltexuml@fpg}}
+\NewDocumentEnvironment{umldiagram}{O{}}
+  {%
+    \begingroup
+    \modeltexuml@dsl@fitfalse\modeltexuml@dsl@haslastfalse\modeltexuml@dsl@noadvfalse\modeltexuml@dsl@straightfalse
+    \def\modeltexuml@dsl@dir{right}\def\modeltexuml@dsl@gap{1.6cm}%
+    \def\modeltexuml@dsl@fitwidth{\linewidth}%
+    \def\modeltexuml@dsl@tikzopts{}\def\modeltexuml@dsl@last{}\def\modeltexuml@dsl@frame{}%
+    \pgfqkeys{/modeltexuml/dsl/env}{#1}%
+    \ifmodeltexuml@dsl@fit\begin{lrbox}{\modeltexuml@dsl@box}\fi
+    \edef\modeltexuml@dsl@x{uml diagram,node distance=\modeltexuml@dsl@gap
+      \ifx\modeltexuml@dsl@tikzopts\@empty\else,\unexpanded\expandafter{\modeltexuml@dsl@tikzopts}\fi}%
+    \expandafter\tikzpicture\expandafter[\modeltexuml@dsl@x]%
+    \modeltexuml@dsl@activate
+  }
+  {%
+    \ifx\modeltexuml@dsl@frame\@empty\else\modeltexuml@frame{\modeltexuml@dsl@frame}\fi
+    \endtikzpicture
+    \ifmodeltexuml@dsl@fit
+      \end{lrbox}%
+      \ifdim\wd\modeltexuml@dsl@box>\modeltexuml@dsl@fitwidth\relax
+        \resizebox{\modeltexuml@dsl@fitwidth}{!}{\usebox\modeltexuml@dsl@box}%
+      \else\usebox\modeltexuml@dsl@box\fi
+    \fi
+    \endgroup
+  }
+\tikzset{uml dsl/.style={uml diagram,
+  execute at begin picture={\modeltexuml@dsl@haslastfalse\def\modeltexuml@dsl@dir{right}%
+    \modeltexuml@dsl@activate}}}
+\newif\ifmodeltexuml@sttab
+\newif\ifmodeltexuml@sticon
+\newif\ifmodeltexuml@ststacked
+\def\modeltexuml@qend{\modeltexuml@qend}
+\tikzset{
+  uml internal/.code={}, uml invariant/.code={}, uml region names/.code={},
+  uml tab/.code={}, uml icon/.code={}, uml stacked/.code={}, uml pos/.code={},
+  uml state/.style={uml box,rounded corners=3.2mm,fill=umlfill-state,inner xsep=0pt,
+    inner ysep=1.6mm,minimum height=8.5mm,align=center},
+  uml initial/.style={circle,fill=black,draw=black,line width=\modeltexuml@lw,minimum size=3.8mm,
+    inner sep=0pt,outer sep=0pt},
+  uml junction/.style={circle,fill=black,draw=black,line width=\modeltexuml@lw,minimum size=2.8mm,
+    inner sep=0pt,outer sep=0pt},
+  uml final/.style={circle,draw=black,line width=\modeltexuml@lw,fill=white,minimum size=5.4mm,
+    inner sep=0pt,outer sep=0pt,
+    path picture={\fill[black] (path picture bounding box.center) circle (1.95mm);}},
+  uml history/.style={circle,draw=black,line width=\modeltexuml@lw,fill=white,minimum size=5.4mm,
+    inner sep=0pt,outer sep=0pt,font=\modeltexuml@labelfont},
+  uml terminate/.style={circle,draw=none,minimum size=4.8mm,inner sep=0pt,outer sep=0pt,
+    path picture={\coordinate (modeltexuml@pc) at (path picture bounding box.center);
+      \draw[uml line] ([shift={(-1.65mm,-1.65mm)}]modeltexuml@pc) -- ([shift={(1.65mm,1.65mm)}]modeltexuml@pc)
+        ([shift={(-1.65mm,1.65mm)}]modeltexuml@pc) -- ([shift={(1.65mm,-1.65mm)}]modeltexuml@pc);}},
+  uml entry/.style={circle,draw=black,line width=\modeltexuml@lw,fill=white,minimum size=3.8mm,
+    inner sep=0pt,outer sep=0pt},
+  uml exit/.style={circle,draw=black,line width=\modeltexuml@lw,fill=white,minimum size=3.8mm,
+    inner sep=0pt,outer sep=0pt,
+    path picture={\coordinate (modeltexuml@pc) at (path picture bounding box.center);
+      \draw[uml line] ([shift={(-1.25mm,-1.25mm)}]modeltexuml@pc) -- ([shift={(1.25mm,1.25mm)}]modeltexuml@pc)
+        ([shift={(-1.25mm,1.25mm)}]modeltexuml@pc) -- ([shift={(1.25mm,-1.25mm)}]modeltexuml@pc);}},
+  uml choice/.style={diamond,draw=black,line width=\modeltexuml@lw,fill=umlfill-state,aspect=1,
+    minimum width=7mm,minimum height=7mm,inner sep=0pt,outer sep=0pt,font=\modeltexuml@labelfont},
+  uml horizontal/.style={minimum width=13mm,minimum height=1.6mm},
+  uml fork/.style={rectangle,draw=black,fill=black,line width=\modeltexuml@lw,inner sep=0pt,
+    outer sep=0pt,minimum width=1.6mm,minimum height=13mm},
+  uml action/.style={uml box,fill=umlfill-state,inner sep=2.2mm,minimum height=7mm,
+    minimum width=14mm,align=center},
+  uml receipt/.style={uml fillkind=state,uml box,draw=none,fill=none,inner xsep=5mm,
+    inner ysep=2mm,minimum height=7mm,minimum width=14mm,align=center,
+    path picture={\path[uml line,fill=umlfill-this] let \p1=(path picture bounding box.south west),
+      \p2=(path picture bounding box.north east) in
+      (\x1,\y1) -- (\x1+3mm,{(\y1+\y2)/2}) -- (\x1,\y2) -- (\x2,\y2) -- (\x2,\y1) -- cycle;}},
+  uml send/.style={uml fillkind=state,uml box,draw=none,fill=none,inner xsep=5mm,
+    inner ysep=2mm,minimum height=7mm,minimum width=14mm,align=center,
+    path picture={\path[uml line,fill=umlfill-this] let \p1=(path picture bounding box.south west),
+      \p2=(path picture bounding box.north east) in
+      (\x1,\y1) -- (\x1,\y2) -- (\x2-3mm,\y2) -- (\x2,{(\y1+\y2)/2}) -- (\x2-3mm,\y1) -- cycle;}}}
+\def\modeltexuml@stscan#1#2{%
+  \def\modeltexuml@stid{#2}\def\modeltexuml@stint{}\def\modeltexuml@stinv{}\def\modeltexuml@strn{}%
+  \modeltexuml@sttabfalse\modeltexuml@sticonfalse\modeltexuml@ststackedfalse
+  \colorlet{umlfill-sc}{umlfill-state}%
+  \pgfkeys{/modeltexuml/st/.cd,
+    name/.code={\def\modeltexuml@stid{##1}},
+    uml internal/.code={\def\modeltexuml@stint{##1}},
+    uml invariant/.code={\def\modeltexuml@stinv{##1}},
+    uml region names/.code={\def\modeltexuml@strn{##1}},
+    uml tab/.code={\modeltexuml@sttabtrue},
+    uml icon/.code={\modeltexuml@sticontrue},
+    uml stacked/.code={\modeltexuml@ststackedtrue},
+    uml fill/.code={\colorlet{umlfill-sc}{##1}},
+    fill/.code={\colorlet{umlfill-sc}{##1}},
+    .unknown/.code={},#1}}
+\def\modeltexuml@sthead#1{%
+  \ifx\modeltexuml@stinv\@empty\bfseries #1\else
+    \begin{tabular}[t]{@{}c@{}}\bfseries #1\\[-1pt]\normalfont[\modeltexuml@stinv]\end{tabular}\fi}
+\def\modeltexuml@sttext#1#2{%
+  \modeltexuml@font
+  \modeltexuml@isempty{#2}%
+    \begin{tabular}{@{\kern2.4mm}c@{\kern2.4mm}}\modeltexuml@sthead{#1}\end{tabular}%
+  \else
+    \begin{tabular}{@{\kern2.4mm}c@{\kern2.4mm}}\modeltexuml@sthead{#1}\\[1pt]\hline\noalign{\vskip2pt}%
+      \begin{tabular}[t]{@{}l@{}}#2\end{tabular}\end{tabular}%
+  \fi}
+\def\modeltexuml@sticonmark{%
+  \draw[uml line,rounded corners=0.5mm] ([shift={(-8.2mm,1.5mm)}]\modeltexuml@stid.south east) rectangle ++(2.7mm,1.7mm)
+    ([shift={(-3.6mm,1.5mm)}]\modeltexuml@stid.south east) rectangle ++(2.7mm,1.7mm);
+  \draw[uml line] ([shift={(-5.5mm,2.35mm)}]\modeltexuml@stid.south east) -- ++(1.9mm,0);}
+\NewDocumentCommand\umlstate{O{} m m}{%
+  \begingroup\modeltexuml@stscan{#1}{#2}%
+  \modeltexuml@isempty{#3}\def\modeltexuml@stw{17mm}\else\def\modeltexuml@stw{0pt}\fi
+  \ifmodeltexuml@sttab
+    \node[uml state,minimum width=17mm,fill=umlfill-sc,name={#2},#1]%
+      {\modeltexuml@font\begin{tabular}[t]{@{\kern2.4mm}l@{\kern2.4mm}}#3\end{tabular}};%
+    \node[uml box,fill=umlfill-sc,anchor=south west,inner xsep=3pt,inner ysep=1.5pt]
+      at (\modeltexuml@stid.north west){\modeltexuml@font\modeltexuml@sthead{#2}};%
+  \else
+    \edef\modeltexuml@tmp{\noexpand\node[uml state,minimum width=\modeltexuml@stw,fill=umlfill-sc,%
+      name={#2},\unexpanded{#1}]{\noexpand\modeltexuml@sttext{\unexpanded{#2}}{\unexpanded{#3}}};}%
+    \modeltexuml@tmp
+    \ifmodeltexuml@sticon\modeltexuml@sticonmark\fi
+  \fi
+  \endgroup}
+\NewDocumentCommand\umlstatemachine{O{} m m m}{%
+  \umlstereoclass[#1]{statemachine}{#2}{#3}{#4}}
+\def\modeltexuml@rgnodes#1{%
+  \edef\modeltexuml@cmrg{\the\numexpr\modeltexuml@cmrg+1\relax}%
+  \def\modeltexuml@gl{}\@for\modeltexuml@fk:=#1\do{\edef\modeltexuml@gl{\modeltexuml@gl(\modeltexuml@fk)}}%
+  \edef\modeltexuml@fitlist{\modeltexuml@fitlist\modeltexuml@gl}%
+  \edef\modeltexuml@tmp{\noexpand\path node[inner sep=0pt,fit=\modeltexuml@gl,name=modeltexuml@rg\modeltexuml@cmrg]{};}%
+  \modeltexuml@tmp}
+\def\modeltexuml@rgstep#1|#2\modeltexuml@qend|{%
+  \modeltexuml@rgnodes{#1}%
+  \def\modeltexuml@rest{#2}\ifx\modeltexuml@rest\@empty\else\modeltexuml@rgstep#2\modeltexuml@qend|\fi}
+\def\modeltexuml@rglabels{%
+  \def\modeltexuml@rnk{0}%
+  \ifx\modeltexuml@strn\@empty\else
+    \@for\modeltexuml@rn:=\modeltexuml@strn\do{%
+      \edef\modeltexuml@rnk{\the\numexpr\modeltexuml@rnk+1\relax}%
+      \edef\modeltexuml@tmp{\noexpand\node[uml label,anchor=south,name=modeltexuml@rn\modeltexuml@rnk]
+        at ([yshift=1mm]modeltexuml@rg\modeltexuml@rnk.north){\noexpand\modeltexuml@font\noexpand\textbf{\modeltexuml@rn}};}%
+      \modeltexuml@tmp
+      \edef\modeltexuml@fitlist{\modeltexuml@fitlist(modeltexuml@rn\modeltexuml@rnk)}}%
+  \fi}
+\def\modeltexuml@rgseps{%
+  \ifnum\modeltexuml@cmrg>1
+    \pgfmathtruncatemacro\modeltexuml@last{\modeltexuml@cmrg-1}%
+    \foreach \modeltexuml@i in {1,...,\modeltexuml@last}{%
+      \pgfmathtruncatemacro\modeltexuml@j{\modeltexuml@i+1}%
+      \ifmodeltexuml@ststacked
+        \path ($(modeltexuml@rg\modeltexuml@i.south)!0.5!(modeltexuml@rg\modeltexuml@j.north)$) coordinate(modeltexuml@sx);
+        \draw[uml line,dashed] (\modeltexuml@stid.west |- modeltexuml@sx) -- (\modeltexuml@stid.east |- modeltexuml@sx);
+      \else
+        \path ($(modeltexuml@rg\modeltexuml@i.east)!0.5!(modeltexuml@rg\modeltexuml@j.west)$) coordinate(modeltexuml@sx);
+        \draw[uml line,dashed] (modeltexuml@sx |- \modeltexuml@stid.south) -- (modeltexuml@sx |- \modeltexuml@sttop);
+      \fi}%
+  \fi}
+\NewDocumentCommand\umlcomposite{O{} m m}{%
+  \begingroup\modeltexuml@stscan{#1}{#2}%
+  \def\modeltexuml@fitlist{}\def\modeltexuml@cmrg{0}%
+  \modeltexuml@rgstep#3|\modeltexuml@qend|%
+  \modeltexuml@rglabels
+  \edef\modeltexuml@tmp{\noexpand\path node[inner sep=0pt,fit=\modeltexuml@fitlist,name=modeltexuml@all]{};}%
+  \modeltexuml@tmp
+  \def\modeltexuml@sttop{modeltexuml@all.north}%
+  \def\modeltexuml@stfit{(modeltexuml@all)}%
+  \ifmodeltexuml@sttab\else
+    \ifx\modeltexuml@stint\@empty
+      \node[anchor=south,inner sep=1mm,name=modeltexuml@hn] at ([yshift=2mm]modeltexuml@all.north)
+        {\modeltexuml@font\modeltexuml@sthead{#2}};%
+      \def\modeltexuml@stfit{(modeltexuml@all)(modeltexuml@hn)}%
+      \def\modeltexuml@sttop{modeltexuml@hn.south}%
+    \else
+      \node[anchor=south,inner xsep=0pt,inner ysep=1mm,name=modeltexuml@hi] at ([yshift=1mm]modeltexuml@all.north)
+        {\modeltexuml@font\begin{tabular}[t]{@{}l@{}}\modeltexuml@stint\end{tabular}};%
+      \node[anchor=south,inner sep=1mm,name=modeltexuml@hn] at (modeltexuml@hi.north)
+        {\modeltexuml@font\modeltexuml@sthead{#2}};%
+      \def\modeltexuml@stfit{(modeltexuml@all)(modeltexuml@hn)(modeltexuml@hi)}%
+      \def\modeltexuml@sttop{modeltexuml@hi.south}%
+    \fi
+  \fi
+  \edef\modeltexuml@tmp{\noexpand\node[uml box,rounded corners=3.5mm,fill=umlfill-sc,inner xsep=4mm,%
+    inner ysep=3mm,fit=\modeltexuml@stfit,name={#2},\unexpanded{#1}]{};}%
+  \begin{pgfonlayer}{background}\modeltexuml@tmp\end{pgfonlayer}%
+  \ifmodeltexuml@sttab
+    \node[uml box,fill=umlfill-sc,anchor=south west,inner xsep=3pt,inner ysep=1.5pt]
+      at (\modeltexuml@stid.north west){\modeltexuml@font\modeltexuml@sthead{#2}};%
+    \def\modeltexuml@sttop{\modeltexuml@stid.north}%
+  \else\ifx\modeltexuml@stint\@empty\else
+    \draw[uml line] (\modeltexuml@stid.west |- modeltexuml@hn.south) -- (\modeltexuml@stid.east |- modeltexuml@hn.south);
+    \draw[uml line] (\modeltexuml@stid.west |- modeltexuml@hi.south) -- (\modeltexuml@stid.east |- modeltexuml@hi.south);
+  \fi\fi
+  \modeltexuml@rgseps
+  \endgroup}
+\def\modeltexuml@pa@below{north}\def\modeltexuml@pb@below{south}
+\def\modeltexuml@pa@above{south}\def\modeltexuml@pb@above{north}
+\def\modeltexuml@pa@left{east}\def\modeltexuml@pb@left{west}
+\def\modeltexuml@pa@right{west}\def\modeltexuml@pb@right{east}
+\def\modeltexuml@pa@aboveright{south west}\def\modeltexuml@pb@aboveright{north east}
+\def\modeltexuml@pa@aboveleft{south east}\def\modeltexuml@pb@aboveleft{north west}
+\def\modeltexuml@pa@belowright{north west}\def\modeltexuml@pb@belowright{south east}
+\def\modeltexuml@pa@belowleft{north east}\def\modeltexuml@pb@belowleft{south west}
+\def\modeltexuml@psscan#1#2{%
+  \def\modeltexuml@stid{#2}\def\modeltexuml@pspos{below}%
+  \pgfkeys{/modeltexuml/ps/.cd,
+    name/.code={\def\modeltexuml@stid{##1}},
+    uml pos/.code={\def\modeltexuml@pspos{##1}},
+    .unknown/.code={},#1}}
+\def\modeltexuml@pslabel#1{%
+  \modeltexuml@isempty{#1}\else
+    \expandafter\let\expandafter\modeltexuml@pa\csname modeltexuml@pa@\modeltexuml@pspos\endcsname
+    \expandafter\let\expandafter\modeltexuml@pb\csname modeltexuml@pb@\modeltexuml@pspos\endcsname
+    \edef\modeltexuml@tmp{\noexpand\node[uml label,anchor=\modeltexuml@pa] at (\modeltexuml@stid.\modeltexuml@pb)%
+      {\unexpanded{#1}};}%
+    \modeltexuml@tmp
+  \fi}
+\def\modeltexuml@defpseudo#1#2{%
+  \expandafter\NewDocumentCommand\csname uml#1\endcsname{O{} m m}{%
+    \begingroup\modeltexuml@psscan{##1}{##2}%
+    \node[#2,name={##2},##1]{};\modeltexuml@pslabel{##3}\endgroup}}
+\modeltexuml@defpseudo{initial}{uml initial}
+\modeltexuml@defpseudo{junction}{uml junction}
+\modeltexuml@defpseudo{final}{uml final}
+\modeltexuml@defpseudo{terminate}{uml terminate}
+\modeltexuml@defpseudo{entrypoint}{uml entry}
+\modeltexuml@defpseudo{exitpoint}{uml exit}
+\modeltexuml@defpseudo{fork}{uml fork}
+\NewDocumentCommand\umlshallowhistory{O{} m m}{%
+  \begingroup\modeltexuml@psscan{#1}{#2}\node[uml history,name={#2},#1]{H};\modeltexuml@pslabel{#3}\endgroup}
+\NewDocumentCommand\umldeephistory{O{} m m}{%
+  \begingroup\modeltexuml@psscan{#1}{#2}\node[uml history,name={#2},#1]{H*};\modeltexuml@pslabel{#3}\endgroup}
+\NewDocumentCommand\umlchoice{O{} m m}{%
+  \node[uml choice,name={#2},#1]{#3};}
+\NewDocumentCommand\umlsignalreceipt{O{} m m}{%
+  \node[uml receipt,name={#2},#1]{\modeltexuml@font #3};}
+\NewDocumentCommand\umlsignalsend{O{} m m}{%
+  \node[uml send,name={#2},#1]{\modeltexuml@font #3};}
+\NewDocumentCommand\umlaction{O{} m m}{%
+  \node[uml action,name={#2},#1]{\modeltexuml@font #3};}
+\newif\ifmodeltexuml@obexp
+\def\modeltexuml@obfk{class}
+\tikzset{
+  uml in state/.code={}, uml annotation/.code={}, uml keyword/.code={}, uml heading/.code={},
+  uml pre/.code={}, uml post/.code={}, uml expansion/.code={},
+  uml activity/.style={uml box,rounded corners=3.2mm,fill=umlfill-activity,inner sep=2mm,
+    minimum height=8mm,minimum width=14mm,align=center},
+  uml object/.style={uml box,fill=umlfill-instance,inner sep=2mm,minimum height=7mm,
+    minimum width=12mm,align=center},
+  uml sigobject/.style={uml send,uml fillkind=instance},
+  uml pin/.style={rectangle,draw=black,line width=\modeltexuml@lw,fill=white,minimum size=2.6mm,
+    inner sep=0pt,outer sep=0pt},
+  uml connector/.style={circle,draw=black,line width=\modeltexuml@lw,fill=white,minimum size=4.8mm,
+    inner sep=0pt,outer sep=0pt,font=\modeltexuml@labelfont},
+  uml flowfinal/.style={circle,draw=black,line width=\modeltexuml@lw,fill=white,minimum size=5.4mm,
+    inner sep=0pt,outer sep=0pt,
+    path picture={\coordinate (modeltexuml@pc) at (path picture bounding box.center);
+      \draw[uml line] ([shift={(-1.35mm,-1.35mm)}]modeltexuml@pc) -- ([shift={(1.35mm,1.35mm)}]modeltexuml@pc)
+        ([shift={(-1.35mm,1.35mm)}]modeltexuml@pc) -- ([shift={(1.35mm,-1.35mm)}]modeltexuml@pc);}},
+  uml decision/.style={uml choice,fill=umlfill-activity,minimum width=6.4mm,minimum height=6.4mm},
+  uml timeevent/.style={rectangle,draw=none,minimum width=4mm,minimum height=5mm,inner sep=0pt,
+    outer sep=0pt,
+    path picture={\coordinate (modeltexuml@pc) at (path picture bounding box.center);
+      \draw[uml line,fill=white] ([shift={(-1.6mm,2.1mm)}]modeltexuml@pc) -- ([shift={(1.6mm,2.1mm)}]modeltexuml@pc)
+        -- ([shift={(-1.6mm,-2.1mm)}]modeltexuml@pc) -- ([shift={(1.6mm,-2.1mm)}]modeltexuml@pc) -- cycle;}},
+  uml group/.style={draw=black,dashed,line width=\modeltexuml@lw,rounded corners=3.5mm,
+    inner xsep=3.5mm,inner ysep=5.2mm},
+  uml border/.style={solid,inner xsep=11mm,inner ysep=11mm}}
+\def\modeltexuml@obscan#1#2{%
+  \def\modeltexuml@obstate{}\def\modeltexuml@obann{}\def\modeltexuml@obkw{}\def\modeltexuml@obhead{}%
+  \def\modeltexuml@obpre{}\def\modeltexuml@obpost{}\modeltexuml@obexpfalse
+  \def\modeltexuml@obmult{}\def\modeltexuml@obid{#2}\colorlet{umlfill-ob}{umlfill-\modeltexuml@obfk}
+  \pgfkeys{/modeltexuml/ob/.cd,
+    uml in state/.code={\def\modeltexuml@obstate{##1}},
+    uml annotation/.code={\def\modeltexuml@obann{##1}},
+    uml keyword/.code={\def\modeltexuml@obkw{##1}},
+    uml heading/.code={\def\modeltexuml@obhead{##1}},
+    uml pre/.code={\def\modeltexuml@obpre{##1}},
+    uml post/.code={\def\modeltexuml@obpost{##1}},
+    uml expansion/.code={\modeltexuml@obexptrue},
+    uml mult/.code={\def\modeltexuml@obmult{##1}},
+    uml fillkind/.code={\colorlet{umlfill-ob}{umlfill-##1}},
+    name/.code={\def\modeltexuml@obid{##1}},
+    uml fill/.code={\colorlet{umlfill-ob}{##1}},
+    fill/.code={\colorlet{umlfill-ob}{##1}},
+    .unknown/.code={},#1}}
+\def\modeltexuml@obtext#1{%
+  \def\modeltexuml@obl{}%
+  \ifx\modeltexuml@obkw\@empty\else
+    \edef\modeltexuml@obl{\noexpand\modeltexuml@guil{\modeltexuml@obkw}\noexpand\\}\fi
+  \edef\modeltexuml@obl{\unexpanded\expandafter{\modeltexuml@obl}\unexpanded{#1}}%
+  \ifx\modeltexuml@obstate\@empty\else
+    \edef\modeltexuml@obl{\unexpanded\expandafter{\modeltexuml@obl}\noexpand\\\noexpand\relax[\modeltexuml@obstate]}\fi
+  \modeltexuml@font\begin{tabular}{@{}c@{}}\modeltexuml@obl\end{tabular}}
+\NewDocumentCommand\umlobjnode{O{} m m}{%
+  \begingroup\modeltexuml@obscan{#1}{#2}%
+  \edef\modeltexuml@tmp{\noexpand\node[uml object,name={#2},\unexpanded{#1}]%
+    {\noexpand\modeltexuml@obtext{\unexpanded{#3}}};}%
+  \modeltexuml@tmp
+  \ifx\modeltexuml@obann\@empty\else
+    \node[uml label,anchor=north] at (#2.south){\{\modeltexuml@obann\}};\fi
+  \endgroup}
+\NewDocumentCommand\umlsigobject{O{} m m}{%
+  \node[uml sigobject,name={#2},#1]{\modeltexuml@font #3};}
+\NewDocumentCommand\umlactnode{O{} m m}{%
+  \node[uml activity,name={#2},#1]{\modeltexuml@font #3};}
+\NewDocumentCommand\umlcallbehavior{O{} m m}{%
+  \node[uml activity,name={#2},inner xsep=6.4mm,#1]{\modeltexuml@font #3};
+  \coordinate (modeltexuml@rk) at ([shift={(-3.4mm,1.2mm)}]#2.south east);
+  \draw[uml line] (modeltexuml@rk) -- ++(0,2.6mm) ++(-1.5mm,0) -- ++(3mm,0)
+    ++(-3mm,0) -- ++(0,-1.4mm) ++(3mm,0) -- ++(0,1.4mm);}
+\NewDocumentCommand\umlconnector{O{} m m}{%
+  \node[uml connector,name={#2},#1]{#3};}
+\newif\ifmodeltexuml@pnstream
+\tikzset{uml pin arrow/.code={}, uml stream/.code={}, uml exception/.code={},
+  uml pinpic/.style={path picture={\coordinate (modeltexuml@pc) at (path picture bounding box.center);
+    \draw[-{Stealth[length=1.3mm,width=1.1mm]},\modeltexuml@pncol,line width=0.5pt]
+      ([shift={\modeltexuml@pnp}]modeltexuml@pc) -- ([shift={\modeltexuml@pnq}]modeltexuml@pc);}}}
+\def\modeltexuml@pnd@right{\def\modeltexuml@pnp{(-0.8mm,0)}\def\modeltexuml@pnq{(0.35mm,0)}}
+\def\modeltexuml@pnd@left{\def\modeltexuml@pnp{(0.8mm,0)}\def\modeltexuml@pnq{(-0.35mm,0)}}
+\def\modeltexuml@pnd@up{\def\modeltexuml@pnp{(0,-0.8mm)}\def\modeltexuml@pnq{(0,0.35mm)}}
+\def\modeltexuml@pnd@down{\def\modeltexuml@pnp{(0,0.8mm)}\def\modeltexuml@pnq{(0,-0.35mm)}}
+\def\modeltexuml@ex@right{\draw[uml line] ([shift={(3.6mm,3mm)}]\modeltexuml@stid.center) -- ++(-0.9mm,-1.8mm) -- ++(1.8mm,0) -- cycle;}
+\def\modeltexuml@ex@left{\draw[uml line] ([shift={(-3.6mm,3mm)}]\modeltexuml@stid.center) -- ++(-0.9mm,-1.8mm) -- ++(1.8mm,0) -- cycle;}
+\def\modeltexuml@ex@above{\draw[uml line] ([shift={(2.2mm,5mm)}]\modeltexuml@stid.center) -- ++(-0.9mm,-1.8mm) -- ++(1.8mm,0) -- cycle;}
+\def\modeltexuml@ex@below{\draw[uml line] ([shift={(2.2mm,-3.2mm)}]\modeltexuml@stid.center) -- ++(-0.9mm,-1.8mm) -- ++(1.8mm,0) -- cycle;}
+\def\modeltexuml@pnscan#1#2{%
+  \modeltexuml@obscan{#1}{#2}\modeltexuml@psscan{#1}{#2}%
+  \def\modeltexuml@pnarr{}\def\modeltexuml@pnexc{}\modeltexuml@pnstreamfalse
+  \pgfkeys{/modeltexuml/pn/.cd,
+    uml pin arrow/.code={\def\modeltexuml@pnarr{##1}},
+    uml stream/.code={\modeltexuml@pnstreamtrue},
+    uml exception/.code={\def\modeltexuml@pnexc{##1}},
+    .unknown/.code={},#1}}
+\def\modeltexuml@addline#1{%
+  \ifx\modeltexuml@obl\@empty\edef\modeltexuml@obl{\unexpanded{#1}}%
+  \else\edef\modeltexuml@obl{\unexpanded\expandafter{\modeltexuml@obl}\noexpand\\\noexpand\relax\unexpanded{#1}}\fi}
+\NewDocumentCommand\umlpin{O{} m m}{%
+  \begingroup\modeltexuml@pnscan{#1}{#2}%
+  \def\modeltexuml@pncol{black}\ifmodeltexuml@pnstream\def\modeltexuml@pncol{white}\fi
+  \ifx\modeltexuml@pnarr\@empty\else\csname modeltexuml@pnd@\modeltexuml@pnarr\endcsname\fi
+  \edef\modeltexuml@tmp{\noexpand\node[uml pin,\ifmodeltexuml@pnstream fill=black,\fi
+    \ifx\modeltexuml@pnarr\@empty\else uml pinpic,\fi name={#2},\unexpanded{#1}]{};}%
+  \modeltexuml@tmp
+  \def\modeltexuml@obl{}%
+  \modeltexuml@isempty{#3}\else\modeltexuml@addline{#3}\fi
+  \ifx\modeltexuml@obstate\@empty\else\modeltexuml@addline{[\modeltexuml@obstate]}\fi
+  \ifx\modeltexuml@obann\@empty\else\modeltexuml@addline{\{\modeltexuml@obann\}}\fi
+  \ifx\modeltexuml@obl\@empty\else
+    \expandafter\let\expandafter\modeltexuml@pa\csname modeltexuml@pa@\modeltexuml@pspos\endcsname
+    \expandafter\let\expandafter\modeltexuml@pb\csname modeltexuml@pb@\modeltexuml@pspos\endcsname
+    \edef\modeltexuml@tmp{\noexpand\node[uml label,anchor=\modeltexuml@pa] at (\modeltexuml@stid.\modeltexuml@pb)%
+      {\noexpand\begin{tabular}{@{}c@{}}\unexpanded\expandafter{\modeltexuml@obl}\noexpand\end{tabular}};}%
+    \modeltexuml@tmp
+  \fi
+  \ifx\modeltexuml@pnexc\@empty\else\csname modeltexuml@ex@\modeltexuml@pnexc\endcsname\fi
+  \endgroup}
+\modeltexuml@defpseudo{flowfinal}{uml flowfinal}
+\modeltexuml@defpseudo{decisionnode}{uml decision}
+\modeltexuml@defpseudo{timeevent}{uml timeevent}
+\NewDocumentCommand\umlactivity{O{} m m m}{%
+  \umlstereoclass[#1]{activity}{#2}{#3}{#4}}
+\def\modeltexuml@grfit#1{%
+  \def\modeltexuml@fitlist{}%
+  \@for\modeltexuml@fk:=#1\do{\edef\modeltexuml@fitlist{\modeltexuml@fitlist(\modeltexuml@fk)}}}
+\NewDocumentCommand\umlgroup{O{} m m m}{%
+  \begingroup\modeltexuml@obscan{#1}{#2}\modeltexuml@grfit{#4}%
+  \edef\modeltexuml@tmp{\noexpand\node[uml group,fit=\modeltexuml@fitlist,name={#2},\unexpanded{#1}]{};}%
+  \begin{pgfonlayer}{background}\modeltexuml@tmp\end{pgfonlayer}%
+  \modeltexuml@isempty{#3}\else
+    \node[uml label,anchor=north west,inner sep=1.4mm] at (#2.north west){\modeltexuml@guil{#3}};\fi
+  \ifx\modeltexuml@obhead\@empty\else
+    \node[anchor=north west,inner sep=1.6mm] at (#2.north west){\modeltexuml@font\bfseries\modeltexuml@obhead};\fi
+  \def\modeltexuml@obpy{0pt}%
+  \ifx\modeltexuml@obpre\@empty\else
+    \node[uml label,anchor=north east,inner sep=1.4mm] at (#2.north east)
+      {\modeltexuml@guil{precondition} \modeltexuml@obpre};\def\modeltexuml@obpy{3.6mm}\fi
+  \ifx\modeltexuml@obpost\@empty\else
+    \node[uml label,anchor=north east,inner sep=1.4mm] at ([yshift=-\modeltexuml@obpy]#2.north east)
+      {\modeltexuml@guil{postcondition} \modeltexuml@obpost};\fi
+  \ifmodeltexuml@obexp
+    \node[uml pin] at ([yshift=1.3mm]#2.west){};\node[uml pin] at ([yshift=-1.3mm]#2.west){};
+    \node[uml pin] at ([yshift=1.3mm]#2.east){};\node[uml pin] at ([yshift=-1.3mm]#2.east){};
+  \fi
+  \endgroup}
+\NewDocumentCommand\umlswimlanes{O{} m m m}{%
+  \begingroup\modeltexuml@stscan{#1}{#2}%
+  \def\modeltexuml@fitlist{}\def\modeltexuml@cmrg{0}%
+  \modeltexuml@rgstep#4|\modeltexuml@qend|%
+  \edef\modeltexuml@tmp{\noexpand\path node[inner sep=0pt,fit=\modeltexuml@fitlist,name=modeltexuml@all]{};}%
+  \modeltexuml@tmp
+  \pgfmathtruncatemacro\modeltexuml@last{\modeltexuml@cmrg-1}%
+  \ifmodeltexuml@ststacked
+    \path ([yshift=5mm]modeltexuml@all.north) coordinate(modeltexuml@lb0);
+    \path ([yshift=-5mm]modeltexuml@all.south) coordinate(modeltexuml@lb\modeltexuml@cmrg);
+    \ifnum\modeltexuml@cmrg>1
+      \foreach \modeltexuml@i in {1,...,\modeltexuml@last}{%
+        \pgfmathtruncatemacro\modeltexuml@j{\modeltexuml@i+1}%
+        \path ($(modeltexuml@rg\modeltexuml@i.south)!0.5!(modeltexuml@rg\modeltexuml@j.north)$) coordinate(modeltexuml@lb\modeltexuml@i);}%
+    \fi
+    \path ([xshift=6mm]modeltexuml@all.east) coordinate(modeltexuml@xr);
+    \path ([xshift=-6mm]modeltexuml@all.west) coordinate(modeltexuml@xh);
+    \path ([xshift=-13mm]modeltexuml@all.west) coordinate(modeltexuml@xl);
+    \foreach \modeltexuml@k in {1,...,\modeltexuml@cmrg}{%
+      \pgfmathtruncatemacro\modeltexuml@p{\modeltexuml@k-1}%
+      \draw[uml line] (modeltexuml@xl |- modeltexuml@lb\modeltexuml@p) rectangle (modeltexuml@xr |- modeltexuml@lb\modeltexuml@k);
+      \draw[uml line] (modeltexuml@xl |- modeltexuml@lb\modeltexuml@p) rectangle (modeltexuml@xh |- modeltexuml@lb\modeltexuml@k);}%
+    \def\modeltexuml@rnk{0}%
+    \@for\modeltexuml@rn:=#3\do{%
+      \edef\modeltexuml@rnk{\the\numexpr\modeltexuml@rnk+1\relax}%
+      \edef\modeltexuml@rp{\the\numexpr\modeltexuml@rnk-1\relax}%
+      \edef\modeltexuml@tmp{\noexpand\node[rotate=90,font=\noexpand\modeltexuml@font]
+        at ($(modeltexuml@xl |- modeltexuml@lb\modeltexuml@rp)!0.5!(modeltexuml@xh |- modeltexuml@lb\modeltexuml@rnk)$)
+        {\noexpand\bfseries\unexpanded\expandafter{\modeltexuml@rn}};}%
+      \modeltexuml@tmp}%
+  \else
+    \path ([xshift=-6mm]modeltexuml@all.west) coordinate(modeltexuml@lb0);
+    \path ([xshift=6mm]modeltexuml@all.east) coordinate(modeltexuml@lb\modeltexuml@cmrg);
+    \ifnum\modeltexuml@cmrg>1
+      \foreach \modeltexuml@i in {1,...,\modeltexuml@last}{%
+        \pgfmathtruncatemacro\modeltexuml@j{\modeltexuml@i+1}%
+        \path ($(modeltexuml@rg\modeltexuml@i.east)!0.5!(modeltexuml@rg\modeltexuml@j.west)$) coordinate(modeltexuml@lb\modeltexuml@i);}%
+    \fi
+    \path ([yshift=-5mm]modeltexuml@all.south) coordinate(modeltexuml@yb);
+    \path ([yshift=6mm]modeltexuml@all.north) coordinate(modeltexuml@yt);
+    \path ([yshift=13.5mm]modeltexuml@all.north) coordinate(modeltexuml@yh);
+    \foreach \modeltexuml@k in {1,...,\modeltexuml@cmrg}{%
+      \pgfmathtruncatemacro\modeltexuml@p{\modeltexuml@k-1}%
+      \draw[uml line] (modeltexuml@lb\modeltexuml@p |- modeltexuml@yb) rectangle (modeltexuml@lb\modeltexuml@k |- modeltexuml@yh);
+      \draw[uml line] (modeltexuml@lb\modeltexuml@p |- modeltexuml@yt) -- (modeltexuml@lb\modeltexuml@k |- modeltexuml@yt);}%
+    \def\modeltexuml@rnk{0}%
+    \@for\modeltexuml@rn:=#3\do{%
+      \edef\modeltexuml@rnk{\the\numexpr\modeltexuml@rnk+1\relax}%
+      \edef\modeltexuml@rp{\the\numexpr\modeltexuml@rnk-1\relax}%
+      \edef\modeltexuml@tmp{\noexpand\node[font=\noexpand\modeltexuml@font]
+        at ($(modeltexuml@lb\modeltexuml@rp |- modeltexuml@yt)!0.5!(modeltexuml@lb\modeltexuml@rnk |- modeltexuml@yh)$)
+        {\noexpand\bfseries\unexpanded\expandafter{\modeltexuml@rn}};}%
+      \modeltexuml@tmp}%
+  \fi
+  \endgroup}
+\tikzset{
+  uml dir/.code={}, uml provided/.code={}, uml required/.code={}, uml realizations/.code={},
+  uml artifacts/.code={}, uml mult/.code={},
+  uml component/.style={uml box,inner xsep=0pt,inner ysep=1.6mm,minimum height=11mm,
+    minimum width=32mm,align=center},
+  uml part/.style={uml box,fill=umlfill-part,inner xsep=3.5mm,inner ysep=1.5mm,minimum height=9mm,
+    minimum width=14mm,align=center},
+  uml port/.style={rectangle,draw=black,line width=\modeltexuml@lw,fill=white,minimum size=3mm,
+    inner sep=0pt,outer sep=0pt},
+  uml ball/.style={circle,draw=black,line width=\modeltexuml@lw,fill=white,minimum size=3.6mm,
+    inner sep=0pt,outer sep=0pt},
+  uml socket/.style={circle,draw=none,minimum size=5.4mm,inner sep=0pt,outer sep=0pt,
+    path picture={\coordinate (modeltexuml@pc) at (path picture bounding box.center);
+      \draw[uml line] ([shift={\modeltexuml@sks}]modeltexuml@pc) arc (\modeltexuml@ska:\modeltexuml@skb:2.7mm);}},
+  uml ballsocket/.style={rectangle,draw=none,minimum width=7mm,minimum height=6mm,inner sep=0pt,
+    outer sep=0pt,
+    path picture={\coordinate (modeltexuml@pc) at (path picture bounding box.center);
+      \draw[uml line,fill=white] (modeltexuml@pc) circle (1.6mm);
+      \draw[uml line] ([shift={(0,-2.7mm)}]modeltexuml@pc) arc (-90:90:2.7mm);}},
+  uml collab/.style={ellipse,draw=black,dashed,line width=\modeltexuml@lw,inner xsep=4mm,
+    inner ysep=2mm,minimum width=22mm,minimum height=11mm,align=center}}
+\modeltexuml@defpseudo{port}{uml port}
+\def\modeltexuml@cpadd#1#2{%
+  \ifx#2\@empty\else
+    \edef\modeltexuml@cprows{\unexpanded\expandafter{\modeltexuml@cprows}\noexpand\\\noexpand\hline
+      \noexpand\noalign{\noexpand\vskip1pt}\noexpand\multicolumn{1}{c}{\noexpand\scriptsize\noexpand\itshape #1}}%
+    \@for\modeltexuml@ci:=#2\do{%
+      \edef\modeltexuml@cprows{\unexpanded\expandafter{\modeltexuml@cprows}\noexpand\\\noexpand\ignorespaces
+        \unexpanded\expandafter{\modeltexuml@ci}}}%
+  \fi}
+\def\modeltexuml@cpicon#1{%
+  \draw[uml line,fill=white] ([shift={(-5mm,-1.5mm)}]#1.north east) rectangle ++(3.4mm,-2.6mm);
+  \draw[uml line,fill=white] ([shift={(-5.8mm,-1.9mm)}]#1.north east) rectangle ++(1.6mm,-0.8mm);
+  \draw[uml line,fill=white] ([shift={(-5.8mm,-3mm)}]#1.north east) rectangle ++(1.6mm,-0.8mm);}
+\NewDocumentCommand\umlcomponent{O{} m}{%
+  \begingroup\def\modeltexuml@obfk{component}\modeltexuml@obscan{#1}{#2}%
+  \def\modeltexuml@cpprov{}\def\modeltexuml@cpreq{}\def\modeltexuml@cpreal{}\def\modeltexuml@cpart{}%
+  \pgfkeys{/modeltexuml/cp/.cd,
+    uml provided/.code={\def\modeltexuml@cpprov{##1}},
+    uml required/.code={\def\modeltexuml@cpreq{##1}},
+    uml realizations/.code={\def\modeltexuml@cpreal{##1}},
+    uml artifacts/.code={\def\modeltexuml@cpart{##1}},
+    .unknown/.code={},#1}%
+  \ifx\modeltexuml@obkw\@empty\def\modeltexuml@obkw{component}\fi
+  \edef\modeltexuml@cprows{\noexpand\multicolumn{1}{c}{\noexpand\modeltexuml@guil{\modeltexuml@obkw}}\noexpand\\
+    \noexpand\multicolumn{1}{c}{\noexpand\bfseries\unexpanded{#2}}}%
+  \modeltexuml@cpadd{provided interfaces}\modeltexuml@cpprov
+  \modeltexuml@cpadd{required interfaces}\modeltexuml@cpreq
+  \modeltexuml@cpadd{realizations}\modeltexuml@cpreal
+  \modeltexuml@cpadd{artifacts}\modeltexuml@cpart
+  \edef\modeltexuml@tmp{\noexpand\node[uml component,fill=umlfill-ob,name={\modeltexuml@obid},\unexpanded{#1}]%
+    {\noexpand\modeltexuml@font\noexpand\begin{tabular}{@{\kern2.2mm}l@{\kern2.2mm}}\unexpanded\expandafter{\modeltexuml@cprows}%
+    \noexpand\end{tabular}};}%
+  \modeltexuml@tmp
+  \expandafter\modeltexuml@cpicon\expandafter{\modeltexuml@obid}%
+  \endgroup}
+\def\modeltexuml@partext#1#2{%
+  \def\modeltexuml@obl{}%
+  \ifx\modeltexuml@obkw\@empty\else
+    \edef\modeltexuml@obl{\noexpand\modeltexuml@guil{\modeltexuml@obkw}\noexpand\\}\fi
+  \edef\modeltexuml@obl{\unexpanded\expandafter{\modeltexuml@obl}\unexpanded{#1}}%
+  \modeltexuml@isempty{#2}\else
+    \edef\modeltexuml@obl{\unexpanded\expandafter{\modeltexuml@obl}\noexpand\\\noexpand\hline
+      \noexpand\noalign{\noexpand\vskip2pt}\noexpand\multicolumn{1}{@{}l@{}}{\noexpand\begin{tabular}[t]{@{}l@{}}\unexpanded{#2}\noexpand\end{tabular}}}%
+  \fi
+  \modeltexuml@font\begin{tabular}{@{\kern2mm}c@{\kern2mm}}\modeltexuml@obl\end{tabular}}
+\NewDocumentCommand\umlpart{O{} m m}{%
+  \begingroup\def\modeltexuml@obfk{part}\modeltexuml@obscan{#1}{#2}%
+  \edef\modeltexuml@tmp{\noexpand\node[uml part,fill=umlfill-ob,name={\modeltexuml@obid},\unexpanded{#1}]%
+    {\noexpand\modeltexuml@partext{\unexpanded{#2}}{\unexpanded{#3}}};}%
+  \modeltexuml@tmp
+  \ifx\modeltexuml@obmult\@empty\else
+    \node[uml label,anchor=north east,inner sep=1.2mm] at (\modeltexuml@obid.north east){\modeltexuml@obmult};\fi
+  \endgroup}
+\def\modeltexuml@ifv@ball@right{(6.8mm,0)}\def\modeltexuml@ifv@ball@left{(-6.8mm,0)}
+\def\modeltexuml@ifv@ball@up{(0,6.8mm)}\def\modeltexuml@ifv@ball@down{(0,-6.8mm)}
+\def\modeltexuml@ifv@socket@right{(7.7mm,0)}\def\modeltexuml@ifv@socket@left{(-7.7mm,0)}
+\def\modeltexuml@ifv@socket@up{(0,7.7mm)}\def\modeltexuml@ifv@socket@down{(0,-7.7mm)}
+\def\modeltexuml@ifo@right{west}\def\modeltexuml@ifo@left{east}
+\def\modeltexuml@ifo@up{south}\def\modeltexuml@ifo@down{north}
+\def\modeltexuml@sk@right{\def\modeltexuml@sks{(0,2.7mm)}\def\modeltexuml@ska{90}\def\modeltexuml@skb{270}}
+\def\modeltexuml@sk@left{\def\modeltexuml@sks{(0,-2.7mm)}\def\modeltexuml@ska{-90}\def\modeltexuml@skb{90}}
+\def\modeltexuml@sk@up{\def\modeltexuml@sks{(-2.7mm,0)}\def\modeltexuml@ska{180}\def\modeltexuml@skb{360}}
+\def\modeltexuml@sk@down{\def\modeltexuml@sks{(2.7mm,0)}\def\modeltexuml@ska{0}\def\modeltexuml@skb{180}}
+\def\modeltexuml@ifscan#1#2{%
+  \def\modeltexuml@ifdir{right}\def\modeltexuml@ifat{}\def\modeltexuml@pspos{}\def\modeltexuml@stid{#2}%
+  \pgfkeys{/modeltexuml/if/.cd,
+    uml dir/.code={\def\modeltexuml@ifdir{##1}},
+    uml pos/.code={\def\modeltexuml@pspos{##1}},
+    at/.code={\def\modeltexuml@ifat{##1}},
+    name/.code={\def\modeltexuml@stid{##1}},
+    .unknown/.code={},#1}%
+  \ifx\modeltexuml@pspos\@empty
+    \def\modeltexuml@pspos{above}%
+    \if\modeltexuml@ifdir u\def\modeltexuml@pspos{right}\fi
+    \if\modeltexuml@ifdir d\def\modeltexuml@pspos{right}\fi
+  \fi}
+\def\modeltexuml@ifdraw#1#2#3#4{%
+  \begingroup\modeltexuml@ifscan{#2}{#3}%
+  \ifx\modeltexuml@ifat\@empty
+    \node[#1,name={#3},#2]{};
+  \else
+    \edef\modeltexuml@tmp{\noexpand\node[#2,#1,name={\modeltexuml@stid},%
+      at={($\modeltexuml@ifat+\csname modeltexuml@ifv@ball@\modeltexuml@ifdir\endcsname$)}]{};}%
+    \modeltexuml@tmp
+    \draw[uml line] \modeltexuml@ifat -- (\modeltexuml@stid.\csname modeltexuml@ifo@\modeltexuml@ifdir\endcsname);
+  \fi
+  \modeltexuml@pslabel{#4}%
+  \endgroup}
+\NewDocumentCommand\umlprovided{O{} m m}{\modeltexuml@ifdraw{uml ball}{#1}{#2}{#3}}
+\NewDocumentCommand\umlrequired{O{} m m}{%
+  \begingroup\modeltexuml@ifscan{#1}{#2}\csname modeltexuml@sk@\modeltexuml@ifdir\endcsname
+  \ifx\modeltexuml@ifat\@empty
+    \node[uml socket,name={#2},#1]{};
+  \else
+    \edef\modeltexuml@tmp{\noexpand\node[#1,uml socket,name={\modeltexuml@stid},%
+      at={($\modeltexuml@ifat+\csname modeltexuml@ifv@socket@\modeltexuml@ifdir\endcsname$)}]{};}%
+    \modeltexuml@tmp
+    \draw[uml line] \modeltexuml@ifat -- (\modeltexuml@stid.\csname modeltexuml@ifo@\modeltexuml@ifdir\endcsname);
+  \fi
+  \modeltexuml@pslabel{#3}%
+  \endgroup}
+\NewDocumentCommand\umlassembly{O{} m m m}{%
+  \begingroup
+  \path (#2) -- (#3) coordinate[midway](modeltexuml@am);
+  \draw[uml line,#1] (#2) -- ($(modeltexuml@am)!1.6mm!(#2)$);
+  \draw[uml line,#1] ($(modeltexuml@am)!2.7mm!(#3)$) -- (#3);
+  \path (#2) -- (#3) node[midway,sloped,allow upside down,uml ballsocket]{};
+  \modeltexuml@isempty{#4}\else
+    \path (#2) -- (#3) node[midway,uml label,above,yshift=2.6mm]{#4};\fi
+  \endgroup}
+\NewDocumentCommand\umlstructure{O{} m m}{%
+  \begingroup\modeltexuml@obscan{#1}{#2}\modeltexuml@grfit{#3}%
+  \ifx\modeltexuml@obhead\@empty\def\modeltexuml@obhead{internal structure}\fi
+  \edef\modeltexuml@tmp{\noexpand\path node[inner sep=0pt,fit=\modeltexuml@fitlist,name=modeltexuml@all]{};}%
+  \modeltexuml@tmp
+  \node[anchor=south,inner sep=1mm,name=modeltexuml@hh] at ([yshift=1mm]modeltexuml@all.north)
+    {\modeltexuml@labelfont\itshape\modeltexuml@obhead};
+  \def\modeltexuml@strtxt{\bfseries #2}%
+  \ifx\modeltexuml@obkw\@empty\node[anchor=south,inner xsep=3mm,inner ysep=1.2mm,name=modeltexuml@hn]
+      at (modeltexuml@hh.north){\modeltexuml@font\bfseries #2};
+  \else\node[anchor=south,inner xsep=3mm,inner ysep=1.2mm,name=modeltexuml@hn]
+      at (modeltexuml@hh.north){\modeltexuml@font\begin{tabular}{@{}c@{}}\modeltexuml@guil{\modeltexuml@obkw}\\\bfseries #2\end{tabular}};
+  \fi
+  \edef\modeltexuml@tmp{\noexpand\node[uml box,fill=umlfill-ob,inner xsep=4mm,inner ysep=2.5mm,
+    fit=(modeltexuml@all)(modeltexuml@hh)(modeltexuml@hn),name={\modeltexuml@obid},\unexpanded{#1}]{};}%
+  \begin{pgfonlayer}{background}\modeltexuml@tmp\end{pgfonlayer}%
+  \draw[uml line] (\modeltexuml@obid.west |- modeltexuml@hn.south) -- (\modeltexuml@obid.east |- modeltexuml@hn.south);
+  \def\modeltexuml@tmpa{component}\ifx\modeltexuml@obkw\modeltexuml@tmpa\modeltexuml@cpicon{\modeltexuml@obid}\fi
+  \endgroup}
+\NewDocumentCommand\umlcollab{O{} m}{%
+  \node[uml collab,name={#2},#1]{\modeltexuml@font #2};}
+\NewDocumentCommand\umlcollabfit{O{} m m}{%
+  \begingroup\modeltexuml@obscan{#1}{#2}\modeltexuml@grfit{#3}%
+  \edef\modeltexuml@tmp{\noexpand\path node[inner sep=0pt,fit=\modeltexuml@fitlist,name=modeltexuml@all]{};}%
+  \modeltexuml@tmp
+  \node[anchor=south,inner sep=1mm,name=modeltexuml@hn] at ([yshift=1.5mm]modeltexuml@all.north)
+    {\modeltexuml@font\bfseries #2};
+  \edef\modeltexuml@tmp{\noexpand\node[uml collab,fit=(modeltexuml@all)(modeltexuml@hn),inner xsep=7mm,
+    inner ysep=4mm,name={\modeltexuml@obid},\unexpanded{#1}]{};}%
+  \begin{pgfonlayer}{background}\modeltexuml@tmp\end{pgfonlayer}%
+  \endgroup}
+\pgfdeclarelayer{modeltexuml@mid}
+\pgfsetlayers{background,modeltexuml@mid,main}
+\def\modeltexuml@cubedepth{2.6mm}
+\def\modeltexuml@fitlayer#1{%
+  \def\modeltexuml@lay{modeltexuml@mid}%
+  \@for\modeltexuml@ci:=#1\do{\expandafter\ifx\csname modeltexuml@isfit@\modeltexuml@ci\endcsname\relax\else
+    \def\modeltexuml@lay{background}\fi}}
+\def\modeltexuml@cube#1{%
+  \path[uml line,fill=umlfill-ob]
+    (#1.north west) -- ([shift={(\modeltexuml@cubedepth,\modeltexuml@cubedepth)}]#1.north west)
+    -- ([shift={(\modeltexuml@cubedepth,\modeltexuml@cubedepth)}]#1.north east)
+    -- ([shift={(\modeltexuml@cubedepth,\modeltexuml@cubedepth)}]#1.south east)
+    -- (#1.south east) -- (#1.north east) -- cycle;
+  \draw[uml line] (#1.north east) -- ([shift={(\modeltexuml@cubedepth,\modeltexuml@cubedepth)}]#1.north east);}
+\def\modeltexuml@docicon#1{%
+  \draw[uml line,fill=white] ([shift={(-5.4mm,-1.4mm)}]#1.north east) -- ++(2.2mm,0) -- ++(0.8mm,-0.8mm)
+    -- ++(0,-2.4mm) -- ++(-3mm,0) -- cycle;
+  \draw[uml line] ([shift={(-3.2mm,-1.4mm)}]#1.north east) -- ++(0,-0.8mm) -- ++(0.8mm,0);}
+\NewDocumentCommand\umlnode{O{} m m}{%
+  \begingroup\def\modeltexuml@obfk{node}\modeltexuml@obscan{#1}{#2}%
+  \edef\modeltexuml@tmp{\noexpand\node[uml part,fill=umlfill-ob,name={\modeltexuml@obid},minimum width=22mm,
+    minimum height=14mm,\unexpanded{#1}]{\noexpand\modeltexuml@partext{\unexpanded{#2}}{\unexpanded{#3}}};}%
+  \modeltexuml@tmp
+  \modeltexuml@cube{\modeltexuml@obid}%
+  \endgroup}
+\NewDocumentCommand\umlnodefit{O{} m m}{%
+  \begingroup\def\modeltexuml@obfk{node}\modeltexuml@obscan{#1}{#2}\modeltexuml@grfit{#3}%
+  \edef\modeltexuml@tmp{\noexpand\path node[inner sep=0pt,fit=\modeltexuml@fitlist,name=modeltexuml@all]{};}%
+  \modeltexuml@tmp
+  \ifx\modeltexuml@obkw\@empty
+    \node[anchor=south west,inner xsep=2mm,inner ysep=1.2mm,name=modeltexuml@hn]
+      at ([shift={(-3mm,2.5mm)}]modeltexuml@all.north west){\modeltexuml@font\bfseries #2};
+  \else
+    \node[anchor=south west,inner xsep=2mm,inner ysep=1.2mm,name=modeltexuml@hn]
+      at ([shift={(-3mm,2.5mm)}]modeltexuml@all.north west){\modeltexuml@font\begin{tabular}{@{}l@{}}\modeltexuml@guil{\modeltexuml@obkw}\\\bfseries #2\end{tabular}};
+  \fi
+  \edef\modeltexuml@tmp{\noexpand\node[uml box,fill=umlfill-ob,inner xsep=4mm,inner ysep=3mm,
+    fit=(modeltexuml@all)(modeltexuml@hn),name={\modeltexuml@obid},\unexpanded{#1}]{};}%
+  \modeltexuml@fitlayer{#3}%
+  \begin{pgfonlayer}{\modeltexuml@lay}\modeltexuml@tmp\modeltexuml@cube{\modeltexuml@obid}\end{pgfonlayer}%
+  \expandafter\xdef\csname modeltexuml@isfit@\modeltexuml@obid\endcsname{1}%
+  \endgroup}
+\NewDocumentCommand\umlartifacticon{O{} m}{%
+  \begingroup\def\modeltexuml@obfk{artifact}\modeltexuml@obscan{#1}{#2}%
+  \edef\modeltexuml@tmp{\noexpand\node[align=center,inner sep=1mm,name={\modeltexuml@obid},\unexpanded{#1}]{%
+    \noexpand\tikz[baseline=0pt,uml diagram]{\noexpand\draw[uml line,fill=umlfill-ob]
+      (0,0) -- (0,8mm) -- (4.2mm,8mm) -- (6.4mm,5.8mm) -- (6.4mm,0) -- cycle;
+      \noexpand\draw[uml line] (4.2mm,8mm) -- (4.2mm,5.8mm) -- (6.4mm,5.8mm);}%
+    \noexpand\\[1mm]\noexpand\modeltexuml@font\unexpanded{#2}};}%
+  \modeltexuml@tmp
+  \endgroup}
+\NewDocumentCommand\umlartifact{O{} m m}{%
+  \begingroup\def\modeltexuml@obfk{artifact}\modeltexuml@obscan{#1}{#2}%
+  \ifx\modeltexuml@obkw\@empty\def\modeltexuml@obkw{artifact}\fi
+  \edef\modeltexuml@tmp{\noexpand\node[uml part,fill=umlfill-ob,name={\modeltexuml@obid},minimum width=22mm,
+    minimum height=10mm,inner xsep=6mm,\unexpanded{#1}]{\noexpand\modeltexuml@partext{\unexpanded{#2}}{\unexpanded{#3}}};}%
+  \modeltexuml@tmp
+  \modeltexuml@docicon{\modeltexuml@obid}%
+  \endgroup}
+\NewDocumentCommand\umlcommlifeline{O{} m}{%
+  \begingroup\def\modeltexuml@obfk{instance}\modeltexuml@obscan{#1}{#2}%
+  \edef\modeltexuml@tmp{\noexpand\node[uml box,fill=umlfill-ob,minimum width=20mm,minimum height=8mm,
+    align=center,name={\modeltexuml@obid},\unexpanded{#1}]{\noexpand\modeltexuml@font\unexpanded{#2}};}%
+  \modeltexuml@tmp
+  \endgroup}
+\NewDocumentCommand\umlcommsg{O{} m m m}{%
+  \begingroup
+  \def\modeltexuml@cmside{left}\def\modeltexuml@cmslot{1}\def\modeltexuml@cmpos{0.5}
+  \def\modeltexuml@cmtip{Triangle[length=2.2mm,width=1.8mm]}\def\modeltexuml@cmdash{}%
+  \pgfkeys{/modeltexuml/cm/.cd,
+    uml side/.code={\def\modeltexuml@cmside{##1}},
+    uml slot/.store in=\modeltexuml@cmslot,
+    uml pos/.store in=\modeltexuml@cmpos,
+    uml async/.code={\def\modeltexuml@cmtip{Straight Barb[length=2.2mm,width=2mm]}},
+    uml reply/.code={\def\modeltexuml@cmdash{dashed}},
+    .unknown/.code={},#1}%
+  \def\modeltexuml@cmang{90}\def\modeltexuml@tmpa{right}%
+  \ifx\modeltexuml@cmside\modeltexuml@tmpa\def\modeltexuml@cmang{-90}\fi
+  \edef\modeltexuml@cmo{\the\dimexpr2.4mm+5.4mm*\numexpr\modeltexuml@cmslot-1\relax\relax}%
+  \edef\modeltexuml@cml{\the\dimexpr\modeltexuml@cmo+3.2mm\relax}%
+  \pgfmathanglebetweenpoints{\pgfpointanchor{#2}{center}}{\pgfpointanchor{#3}{center}}%
+  \pgfmathparse{mod(\pgfmathresult+90,180)-90}\let\modeltexuml@cma\pgfmathresult
+  \coordinate (modeltexuml@cM) at ($(#2)!\modeltexuml@cmpos!(#3)$);
+  \coordinate (modeltexuml@cT) at ($(modeltexuml@cM)!4mm!(#3)$);
+  \coordinate (modeltexuml@cU) at ($(modeltexuml@cM)!4mm!(#2)$);
+  \coordinate (modeltexuml@cQ2) at ($(modeltexuml@cT)!\modeltexuml@cmo!\modeltexuml@cmang:(#3)$);
+  \coordinate (modeltexuml@cQ1) at ($(modeltexuml@cU)!\modeltexuml@cmo!\modeltexuml@cmang:(#3)$);
+  \edef\modeltexuml@tmp{\noexpand\draw[uml line,-{\modeltexuml@cmtip},\modeltexuml@cmdash] (modeltexuml@cQ1) -- (modeltexuml@cQ2);}%
+  \modeltexuml@tmp
+  \edef\modeltexuml@tmp{\noexpand\node[uml label,inner sep=0.6mm,rotate=\modeltexuml@cma] at
+    ($(modeltexuml@cM)!\modeltexuml@cml!\modeltexuml@cmang:(#3)$) {\unexpanded{#4}};}%
+  \modeltexuml@tmp
+  \endgroup}
+\NewDocumentCommand\umlinstvalue{O{} m m}{%
+  \begingroup\def\modeltexuml@obfk{instance}\modeltexuml@obscan{#1}{#2}%
+  \edef\modeltexuml@tmp{\noexpand\node[uml box,fill=umlfill-ob,align=center,inner xsep=3mm,inner ysep=1.6mm,
+    minimum width=22mm,name={\modeltexuml@obid},\unexpanded{#1}]{\noexpand\modeltexuml@font
+    \noexpand\begin{tabular}{@{}c@{}}\noexpand\modeltexuml@fmtinstance{\unexpanded{#2}}\noexpand\\
+    \unexpanded{#3}\noexpand\end{tabular}};}%
+  \modeltexuml@tmp
+  \endgroup}
+\tikzset{
+  uml bstate/.style={draw=black,line width=\modeltexuml@lw,rounded corners=1mm,minimum width=5mm,
+    minimum height=3.4mm,inner sep=0pt,fill=white}}
+\NewDocumentCommand\umlstandalonepin{O{} m m}{%
+  \begingroup\modeltexuml@obscan{#1}{#2}%
+  \edef\modeltexuml@tmp{\noexpand\node[uml box,fill=white,align=center,minimum width=14mm,minimum height=8mm,%
+    name={\modeltexuml@obid},\unexpanded{#1}]{\noexpand\modeltexuml@font\unexpanded{#3}};}%
+  \modeltexuml@tmp
+  \endgroup}
+\def\modeltexuml@cgnodes#1{%
+  \edef\modeltexuml@cmrg{\the\numexpr\modeltexuml@cmrg+1\relax}%
+  \def\modeltexuml@gl{}\@for\modeltexuml@fk:=#1\do{\edef\modeltexuml@gl{\modeltexuml@gl(\modeltexuml@fk)}}%
+  \edef\modeltexuml@fitlist{\modeltexuml@fitlist\modeltexuml@gl}%
+  \edef\modeltexuml@tmp{\noexpand\path node[inner sep=0pt,fit=\modeltexuml@gl,name=modeltexuml@cg\modeltexuml@cmrg]{};}%
+  \modeltexuml@tmp}
+\def\modeltexuml@cgstep#1|#2\modeltexuml@qend|{%
+  \modeltexuml@cgnodes{#1}%
+  \def\modeltexuml@rest{#2}\ifx\modeltexuml@rest\@empty\else\modeltexuml@cgstep#2\modeltexuml@qend|\fi}
+\NewDocumentCommand\umlswimgrid{O{} m m m m m}{%
+  \begingroup
+  \def\modeltexuml@fitlist{}\def\modeltexuml@cmrg{0}%
+  \modeltexuml@rgstep#5|\modeltexuml@qend|%
+  \let\modeltexuml@nrows\modeltexuml@cmrg
+  \def\modeltexuml@cmrg{0}%
+  \modeltexuml@cgstep#6|\modeltexuml@qend|%
+  \let\modeltexuml@ncols\modeltexuml@cmrg
+  \edef\modeltexuml@tmp{\noexpand\path node[inner sep=0pt,fit=\modeltexuml@fitlist,name=modeltexuml@all]{};}%
+  \modeltexuml@tmp
+  \path ([yshift=5mm]modeltexuml@all.north) coordinate(modeltexuml@rb0);
+  \path ([yshift=-5mm]modeltexuml@all.south) coordinate(modeltexuml@rb\modeltexuml@nrows);
+  \path ([xshift=-6mm]modeltexuml@all.west) coordinate(modeltexuml@cb0);
+  \path ([xshift=6mm]modeltexuml@all.east) coordinate(modeltexuml@cb\modeltexuml@ncols);
+  \ifnum\modeltexuml@nrows>1
+    \pgfmathtruncatemacro\modeltexuml@last{\modeltexuml@nrows-1}%
+    \foreach \modeltexuml@i in {1,...,\modeltexuml@last}{%
+      \pgfmathtruncatemacro\modeltexuml@j{\modeltexuml@i+1}%
+      \path ($(modeltexuml@rg\modeltexuml@i.south)!0.5!(modeltexuml@rg\modeltexuml@j.north)$) coordinate(modeltexuml@rb\modeltexuml@i);}%
+  \fi
+  \ifnum\modeltexuml@ncols>1
+    \pgfmathtruncatemacro\modeltexuml@last{\modeltexuml@ncols-1}%
+    \foreach \modeltexuml@i in {1,...,\modeltexuml@last}{%
+      \pgfmathtruncatemacro\modeltexuml@j{\modeltexuml@i+1}%
+      \path ($(modeltexuml@cg\modeltexuml@i.east)!0.5!(modeltexuml@cg\modeltexuml@j.west)$) coordinate(modeltexuml@cb\modeltexuml@i);}%
+  \fi
+  \path ([yshift=7mm]modeltexuml@rb0) coordinate(modeltexuml@yh);
+  \path ([xshift=-7mm]modeltexuml@cb0) coordinate(modeltexuml@xl);
+  \draw[uml line] (modeltexuml@xl |- modeltexuml@rb\modeltexuml@nrows) rectangle (modeltexuml@cb\modeltexuml@ncols |- modeltexuml@yh);
+  \draw[uml line] (modeltexuml@cb0 |- modeltexuml@rb\modeltexuml@nrows) rectangle (modeltexuml@cb\modeltexuml@ncols |- modeltexuml@rb0);
+  \def\modeltexuml@rnk{0}%
+  \@for\modeltexuml@rn:=#3\do{%
+    \edef\modeltexuml@rnk{\the\numexpr\modeltexuml@rnk+1\relax}%
+    \edef\modeltexuml@rp{\the\numexpr\modeltexuml@rnk-1\relax}%
+    \draw[uml line] (modeltexuml@xl |- modeltexuml@rb\modeltexuml@rp) rectangle (modeltexuml@cb0 |- modeltexuml@rb\modeltexuml@rnk);
+    \edef\modeltexuml@tmp{\noexpand\node[rotate=90,font=\noexpand\modeltexuml@font]
+      at ($(modeltexuml@xl |- modeltexuml@rb\modeltexuml@rp)!0.5!(modeltexuml@cb0 |- modeltexuml@rb\modeltexuml@rnk)$)
+      {\noexpand\bfseries\unexpanded\expandafter{\modeltexuml@rn}};}%
+    \modeltexuml@tmp}%
+  \def\modeltexuml@rnk{0}%
+  \@for\modeltexuml@rn:=#4\do{%
+    \edef\modeltexuml@rnk{\the\numexpr\modeltexuml@rnk+1\relax}%
+    \edef\modeltexuml@rp{\the\numexpr\modeltexuml@rnk-1\relax}%
+    \draw[uml line] (modeltexuml@cb\modeltexuml@rp |- modeltexuml@rb0) rectangle (modeltexuml@cb\modeltexuml@rnk |- modeltexuml@yh);
+    \edef\modeltexuml@tmp{\noexpand\node[font=\noexpand\modeltexuml@font]
+      at ($(modeltexuml@cb\modeltexuml@rp |- modeltexuml@rb0)!0.5!(modeltexuml@cb\modeltexuml@rnk |- modeltexuml@yh)$)
+      {\noexpand\bfseries\unexpanded\expandafter{\modeltexuml@rn}};}%
+    \modeltexuml@tmp}%
+  \ifnum\modeltexuml@nrows>1
+    \pgfmathtruncatemacro\modeltexuml@last{\modeltexuml@nrows-1}%
+    \foreach \modeltexuml@i in {1,...,\modeltexuml@last}{%
+      \draw[uml line,dashed] (modeltexuml@cb0 |- modeltexuml@rb\modeltexuml@i) -- (modeltexuml@cb\modeltexuml@ncols |- modeltexuml@rb\modeltexuml@i);}%
+  \fi
+  \ifnum\modeltexuml@ncols>1
+    \pgfmathtruncatemacro\modeltexuml@last{\modeltexuml@ncols-1}%
+    \foreach \modeltexuml@i in {1,...,\modeltexuml@last}{%
+      \draw[uml line,dashed] (modeltexuml@cb\modeltexuml@i |- modeltexuml@rb\modeltexuml@nrows) -- (modeltexuml@cb\modeltexuml@i |- modeltexuml@rb0);}%
+  \fi
+  \endgroup}
+\def\modeltexuml@bo@right{east}\def\modeltexuml@bo@left{west}\def\modeltexuml@bo@up{north}\def\modeltexuml@bo@down{south}
+\def\modeltexuml@bv@right{(4.5mm,0)}\def\modeltexuml@bv@left{(-4.5mm,0)}
+\def\modeltexuml@bv@up{(0,4.5mm)}\def\modeltexuml@bv@down{(0,-4.5mm)}
+\NewDocumentCommand\umlbehaviorport{O{} m}{%
+  \begingroup\def\modeltexuml@ifdir{right}%
+  \pgfkeys{/modeltexuml/if/.cd,uml dir/.code={\def\modeltexuml@ifdir{##1}},.unknown/.code={},#1}%
+  \edef\modeltexuml@tmp{\noexpand\draw[uml line] (#2.\csname modeltexuml@bo@\modeltexuml@ifdir\endcsname)
+    -- ++\csname modeltexuml@bv@\modeltexuml@ifdir\endcsname
+    node[uml bstate,anchor=\csname modeltexuml@ifo@\modeltexuml@ifdir\endcsname]{};}%
+  \modeltexuml@tmp
+  \endgroup}
+\NewDocumentCommand\umlnodeinstance{O{} m m}{\umlnode[#1]{\modeltexuml@fmtinstance{#2}}{#3}}
+\NewDocumentCommand\umlartifactinstance{O{} m m}{\umlartifact[#1]{\modeltexuml@fmtinstance{#2}}{#3}}
+\NewDocumentCommand\umlprofilefit{O{} m m}{%
+  \begingroup\def\modeltexuml@pkgkw{\umlkw{profile}}\umlpackagefit[#1]{#2}{#3}\endgroup}
+\NewDocumentCommand\umlstereoicon{O{} m m}{%
+  \begingroup\modeltexuml@obscan{#1}{#2}%
+  \edef\modeltexuml@tmp{\noexpand\node[align=center,inner sep=1mm,name={\modeltexuml@obid},\unexpanded{#1}]%
+    {\noexpand\modeltexuml@font\noexpand\begin{tabular}{@{}c@{}}\unexpanded{#3}\noexpand\\[1mm]
+    \noexpand\bfseries\unexpanded{#2}\noexpand\end{tabular}};}%
+  \modeltexuml@tmp
+  \endgroup}
+\umlsetkeyword{create}{create}
+\umlsetkeyword{destroy}{destroy}
+\newif\ifmodeltexuml@sq@act
+\newif\ifmodeltexuml@sq@deact
+\newif\ifmodeltexuml@sq@create
+\newif\ifmodeltexuml@sq@destroy
+\newif\ifmodeltexuml@sq@created
+\def\modeltexuml@sq@get#1#2{\expandafter\let\expandafter#1\csname modeltexuml@sq@#2\endcsname}
+\def\modeltexuml@sq@set#1#2{\expandafter\edef\csname modeltexuml@sq@#1\endcsname{#2}}
+\tikzset{uml lifeline/.style={uml line,dash pattern=on 4pt off 3pt}}
+\pgfqkeys{/modeltexuml/sq/env}{
+  gap/.store in=\modeltexuml@sq@gap,
+  step/.store in=\modeltexuml@sq@step,
+  frame/.store in=\modeltexuml@sq@frame,
+  colors/.code={\umlset{colors}},
+  nocolors/.code={\umlset{colors=false}},
+  fit/.code={\modeltexuml@dsl@fittrue
+    \if\relax\detokenize{#1}\relax\else\def\modeltexuml@dsl@fitwidth{#1}\fi},
+  fit/.default={},
+  max width/.code={\modeltexuml@dsl@fittrue\def\modeltexuml@dsl@fitwidth{#1}},
+  .unknown/.code={\modeltexuml@dsl@unknown\modeltexuml@dsl@tikzopts{#1}},
+}
+\pgfqkeys{/modeltexuml/sq/node}{
+  actor/.code={\def\modeltexuml@sq@shape{actor}\def\modeltexuml@sq@h{1.9}},
+  boundary/.code={\def\modeltexuml@sq@shape{boundary}\def\modeltexuml@sq@h{1.5}},
+  control/.code={\def\modeltexuml@sq@shape{control}\def\modeltexuml@sq@h{1.5}},
+  entity/.code={\def\modeltexuml@sq@shape{entity}\def\modeltexuml@sq@h{1.5}},
+  created/.code={\modeltexuml@sq@createdtrue},
+  gap/.store in=\modeltexuml@sq@lgap,
+  color/.code={\edef\modeltexuml@dsl@x{uml fill={#1}}\modeltexuml@dsl@push\modeltexuml@sq@nx\modeltexuml@dsl@x},
+  .unknown/.code={\modeltexuml@dsl@unknown\modeltexuml@sq@nx{#1}},
+}
+%% the keys label pos, label at, label align and label rotate come from modeltex-base
+\modeltexLabelInstall{/modeltexuml/sq/msg}
+\pgfqkeys{/modeltexuml/sq/msg}{
+  activate/.code={\modeltexuml@sq@acttrue},
+  deactivate/.code={\modeltexuml@sq@deacttrue},
+  create/.code={\modeltexuml@sq@createtrue},
+  destroy/.code={\modeltexuml@sq@destroytrue},
+  color/.code={\edef\modeltexuml@dsl@x{draw={#1}}\modeltexuml@dsl@push\modeltexuml@sq@extra\modeltexuml@dsl@x},
+  .unknown/.code={\modeltexuml@dsl@unknown\modeltexuml@sq@extra{#1}},
+}
+\def\modeltexuml@sq@head@box#1#2#3#4{%
+  \node[uml box,uml fillkind=class,fill=umlfill-class,minimum height=7mm,inner xsep=3mm,
+    anchor=\modeltexuml@sq@anch,name={#1},at={(\modeltexuml@sq@hx cm,#4 cm)},#2]{\modeltexuml@font #3};}
+\def\modeltexuml@sq@head@actor#1#2#3#4{%
+  \umlactor[anchor=\modeltexuml@sq@anch,at={(\modeltexuml@sq@hx cm,#4 cm)},#2]{#1}{#3}}
+\def\modeltexuml@sq@head@boundary#1#2#3#4{%
+  \umlboundary[anchor=\modeltexuml@sq@anch,at={(\modeltexuml@sq@hx cm,#4 cm)},#2]{#1}{#3}}
+\def\modeltexuml@sq@head@control#1#2#3#4{%
+  \umlcontrol[anchor=\modeltexuml@sq@anch,at={(\modeltexuml@sq@hx cm,#4 cm)},#2]{#1}{#3}}
+\def\modeltexuml@sq@head@entity#1#2#3#4{%
+  \umlentity[anchor=\modeltexuml@sq@anch,at={(\modeltexuml@sq@hx cm,#4 cm)},#2]{#1}{#3}}
+\def\modeltexuml@sq@head#1#2#3#4#5{%
+  \modeltexuml@sq@get\modeltexuml@sq@hx{x@#1}%
+  \csname modeltexuml@sq@head@#2\endcsname{#1}{#3}{#4}{#5}}
+\def\modeltexuml@sq@lifeline#1#2#3{%
+  \def\modeltexuml@sq@shape{box}\def\modeltexuml@sq@h{0.7}\def\modeltexuml@sq@nx{}%
+  \modeltexuml@sq@createdfalse\let\modeltexuml@sq@lgap\modeltexuml@sq@gap
+  \pgfqkeys{/modeltexuml/sq/node}{#1}%
+  \ifx\modeltexuml@sq@list\@empty
+    \def\modeltexuml@sq@lx{0}%
+  \else
+    \pgfmathsetmacro\modeltexuml@sq@lx{\modeltexuml@sq@lx+\modeltexuml@sq@lgap}%
+  \fi
+  \modeltexuml@sq@set{x@#2}{\modeltexuml@sq@lx}%
+  \modeltexuml@sq@set{n@#2}{0}%
+  \def\modeltexuml@sq@t{#2}\modeltexuml@dsl@push\modeltexuml@sq@list\modeltexuml@sq@t
+  \ifmodeltexuml@sq@created
+    \expandafter\edef\csname modeltexuml@sq@pend@#2\endcsname##1{%
+      \noexpand\modeltexuml@sq@head{#2}{\modeltexuml@sq@shape}{\unexpanded\expandafter{\modeltexuml@sq@nx}}%
+      {\unexpanded{#3}}{##1}}%
+  \else
+    \def\modeltexuml@sq@anch{north}%
+    \modeltexuml@sq@head{#2}{\modeltexuml@sq@shape}{\modeltexuml@sq@nx}{#3}{0}%
+    \pgfmathsetmacro\modeltexuml@sq@y{min(\modeltexuml@sq@y,-(\modeltexuml@sq@h+0.8))}%
+  \fi}
+\def\modeltexuml@sq@bar#1#2#3#4{%
+  \pgfmathsetmacro\modeltexuml@sq@bxa{#1+0.15*(#4-1)-0.15}%
+  \pgfmathsetmacro\modeltexuml@sq@bxb{#1+0.15*(#4-1)+0.15}%
+  \draw[uml line,fill=white] (\modeltexuml@sq@bxa cm,#2 cm) rectangle (\modeltexuml@sq@bxb cm,#3 cm);}
+\def\modeltexuml@sq@actstart#1#2{%
+  \modeltexuml@sq@get\modeltexuml@sq@n{n@#1}%
+  \edef\modeltexuml@sq@n{\the\numexpr\modeltexuml@sq@n+1\relax}%
+  \modeltexuml@sq@set{n@#1}{\modeltexuml@sq@n}%
+  \modeltexuml@sq@set{as@#1@\modeltexuml@sq@n}{#2}}
+\def\modeltexuml@sq@actend#1#2{%
+  \modeltexuml@sq@get\modeltexuml@sq@n{n@#1}%
+  \ifnum\modeltexuml@sq@n>0
+    \modeltexuml@sq@get\modeltexuml@sq@ys{as@#1@\modeltexuml@sq@n}%
+    \modeltexuml@sq@get\modeltexuml@sq@xv{x@#1}%
+    \edef\modeltexuml@sq@bars{\unexpanded\expandafter{\modeltexuml@sq@bars}%
+      \noexpand\modeltexuml@sq@bar{\modeltexuml@sq@xv}{\modeltexuml@sq@ys}{#2}{\modeltexuml@sq@n}}%
+    \modeltexuml@sq@set{n@#1}{\the\numexpr\modeltexuml@sq@n-1\relax}%
+  \fi}
+\def\modeltexuml@sq@edge#1#2{%
+  \modeltexuml@sq@get\modeltexuml@sq@n{n@#1}\modeltexuml@sq@get\modeltexuml@sq@e{x@#1}%
+  \ifnum\modeltexuml@sq@n>0
+    \ifnum#2>0 \pgfmathsetmacro\modeltexuml@sq@e{\modeltexuml@sq@e+0.15*\modeltexuml@sq@n}%
+    \else \pgfmathsetmacro\modeltexuml@sq@e{\modeltexuml@sq@e-0.15}\fi
+  \fi}
+\def\modeltexuml@sq@parse#1 #2 #3\relax{\def\modeltexuml@sq@from{#1}\def\modeltexuml@sq@o{#2}\def\modeltexuml@sq@to{#3}}
+\def\modeltexuml@sq@o@sync{->}
+\def\modeltexuml@sq@o@async{->>}
+\def\modeltexuml@sq@run#1{\modeltexuml@sq@cmd #1}
+\def\modeltexuml@sq@advance#1{\pgfmathsetmacro\modeltexuml@sq@y{\modeltexuml@sq@y-(#1)}}
+\def\modeltexuml@sq@message#1#2#3{%
+  \modeltexuml@sq@actfalse\modeltexuml@sq@deactfalse\modeltexuml@sq@createfalse\modeltexuml@sq@destroyfalse
+  \def\modeltexuml@sq@extra{}\modeltexLabelReset%
+  \pgfqkeys{/modeltexuml/sq/msg}{#1}%
+  \modeltexuml@sq@parse#2\relax
+  \ifx\modeltexuml@sq@o\modeltexuml@sq@o@sync\def\modeltexuml@sq@sty{arrows={-uml filled triangle}}\else
+  \ifx\modeltexuml@sq@o\modeltexuml@sq@o@async\def\modeltexuml@sq@sty{arrows={-uml open}}\else
+    \def\modeltexuml@sq@sty{arrows={-uml open},dashed}\fi\fi
+  \edef\modeltexuml@sq@cmd{\noexpand\draw[uml line,\modeltexuml@sq@sty
+    \ifx\modeltexuml@sq@extra\@empty\else,\unexpanded\expandafter{\modeltexuml@sq@extra}\fi]}%
+  \modeltexuml@sq@get\modeltexuml@sq@xa{x@\modeltexuml@sq@from}%
+  \modeltexuml@sq@get\modeltexuml@sq@xb{x@\modeltexuml@sq@to}%
+  \ifmodeltexuml@sq@create
+    \def\modeltexuml@sq@anch{center}%
+    \csname modeltexuml@sq@pend@\modeltexuml@sq@to\endcsname{\modeltexuml@sq@y}%
+  \fi
+  \ifx\modeltexuml@sq@from\modeltexuml@sq@to
+    \modeltexuml@sq@edge{\modeltexuml@sq@from}{1}\let\modeltexuml@sq@sx\modeltexuml@sq@e
+    \pgfmathsetmacro\modeltexuml@sq@yb{\modeltexuml@sq@y-0.5}%
+    \ifmodeltexuml@sq@act\modeltexuml@sq@actstart{\modeltexuml@sq@to}{\modeltexuml@sq@yb}\fi
+    \modeltexuml@sq@edge{\modeltexuml@sq@to}{1}\let\modeltexuml@sq@ex\modeltexuml@sq@e
+    \pgfmathsetmacro\modeltexuml@sq@xc{\modeltexuml@sq@sx+0.9}%
+    \pgfmathsetmacro\modeltexuml@sq@yl{\modeltexuml@sq@y-0.25}%
+    \edef\modeltexuml@sq@path{(\modeltexuml@sq@sx cm,\modeltexuml@sq@y cm) -- (\modeltexuml@sq@xc cm,\modeltexuml@sq@y cm)
+      -- (\modeltexuml@sq@xc cm,\modeltexuml@sq@yb cm) -- (\modeltexuml@sq@ex cm,\modeltexuml@sq@yb cm);}%
+    \expandafter\modeltexuml@sq@run\expandafter{\modeltexuml@sq@path}%
+    \node[uml label,anchor=west] at (\modeltexuml@sq@xc cm,\modeltexuml@sq@yl cm){#3};
+    \ifmodeltexuml@sq@deact\modeltexuml@sq@actend{\modeltexuml@sq@from}{\modeltexuml@sq@yb}\fi
+    \pgfmathsetmacro\modeltexuml@sq@adv{max(\modeltexuml@sq@step,1.1)}%
+  \else
+    \pgfmathtruncatemacro\modeltexuml@sq@d{(\modeltexuml@sq@xb>\modeltexuml@sq@xa)?1:-1}%
+    \modeltexuml@sq@edge{\modeltexuml@sq@from}{\modeltexuml@sq@d}\let\modeltexuml@sq@sx\modeltexuml@sq@e
+    \ifmodeltexuml@sq@act\modeltexuml@sq@actstart{\modeltexuml@sq@to}{\modeltexuml@sq@y}\fi
+    \ifmodeltexuml@sq@create
+      \ifnum\modeltexuml@sq@d>0 \def\modeltexuml@sq@ea{(\modeltexuml@sq@to.west)}\else\def\modeltexuml@sq@ea{(\modeltexuml@sq@to.east)}\fi
+    \else
+      \pgfmathtruncatemacro\modeltexuml@sq@nd{-\modeltexuml@sq@d}%
+      \modeltexuml@sq@edge{\modeltexuml@sq@to}{\modeltexuml@sq@nd}%
+      \edef\modeltexuml@sq@ea{(\modeltexuml@sq@e cm,\modeltexuml@sq@y cm)}%
+    \fi
+    %% a message that crosses other lifelines: the label stays beside the sender,
+    %% inside the first gap, so no dashed lifeline runs through the text
+    \pgfmathtruncatemacro\modeltexuml@sq@far{abs(\modeltexuml@sq@xb-\modeltexuml@sq@xa)>1.5*\modeltexuml@sq@gap ? 1 : 0}%
+    \ifnum\modeltexuml@sq@far=1
+      \ifnum\modeltexuml@sq@d>0 \def\modeltexuml@sq@lpos{pos=0,anchor=south west,xshift=2mm}\else
+        \def\modeltexuml@sq@lpos{pos=0,anchor=south east,xshift=-2mm}\fi
+    \else\def\modeltexuml@sq@lpos{midway,above}\fi
+    \modeltexIfLabelGiven{%
+      \modeltexIfLabelPos{w}{%
+        \ifnum\modeltexuml@sq@d>0 \def\modeltexuml@sq@lpos{pos=0,anchor=south west,xshift=2mm}\else\def\modeltexuml@sq@lpos{pos=1,anchor=south west,xshift=2mm}\fi}{%
+      \modeltexIfLabelPos{e}{%
+        \ifnum\modeltexuml@sq@d>0 \def\modeltexuml@sq@lpos{pos=1,anchor=south east,xshift=-2mm}\else\def\modeltexuml@sq@lpos{pos=0,anchor=south east,xshift=-2mm}\fi}{%
+        \edef\modeltexuml@sq@lpos{\modeltexLabelKeys}}}}{}
+    \edef\modeltexuml@sq@path{(\modeltexuml@sq@sx cm,\modeltexuml@sq@y cm) -- node[uml label,\modeltexuml@sq@lpos]{\unexpanded{#3}}
+      \modeltexuml@sq@ea;}%
+    \expandafter\modeltexuml@sq@run\expandafter{\modeltexuml@sq@path}%
+    \ifmodeltexuml@sq@deact\modeltexuml@sq@actend{\modeltexuml@sq@from}{\modeltexuml@sq@y}\fi
+    \ifmodeltexuml@sq@destroy\modeltexuml@sq@destroy{\modeltexuml@sq@to}\fi
+    \pgfmathsetmacro\modeltexuml@sq@adv{\modeltexuml@sq@step}%
+    \ifmodeltexuml@sq@create\pgfmathsetmacro\modeltexuml@sq@adv{\modeltexuml@sq@step+0.2}\fi
+  \fi
+  \modeltexuml@sq@advance{\modeltexuml@sq@adv}}
+\def\modeltexuml@sq@destroy#1{%
+  \modeltexuml@sq@get\modeltexuml@sq@xv{x@#1}%
+  \draw[uml line,line width=1pt] ([shift={(-2.2mm,-2.2mm)}]\modeltexuml@sq@xv cm,\modeltexuml@sq@y cm)
+      -- ([shift={(2.2mm,2.2mm)}]\modeltexuml@sq@xv cm,\modeltexuml@sq@y cm)
+    ([shift={(-2.2mm,2.2mm)}]\modeltexuml@sq@xv cm,\modeltexuml@sq@y cm)
+      -- ([shift={(2.2mm,-2.2mm)}]\modeltexuml@sq@xv cm,\modeltexuml@sq@y cm);
+  \modeltexuml@sq@set{end@#1}{\modeltexuml@sq@y}}
+\def\modeltexuml@sq@fd{0}
+\def\modeltexuml@sq@pentagon#1#2#3{%
+  \node[uml box,anchor=north west,inner xsep=2mm,inner ysep=1mm,fill=white,name=modeltexuml@sq@pg]
+    at (#1 cm,#2 cm){\modeltexuml@font\bfseries #3};
+  \path[fill=white,draw=white,line width=0.9pt] (modeltexuml@sq@pg.south east) -- ++(-2.2mm,0)
+    -- ++(2.2mm,2.2mm) -- cycle;
+  \draw[uml line] ([xshift=-2.2mm]modeltexuml@sq@pg.south east) -- ([yshift=2.2mm]modeltexuml@sq@pg.south east);}
+\def\modeltexuml@sq@guard#1{%
+  \modeltexuml@isempty{#1}\else
+    \node[uml label,anchor=north west] at ([xshift=1.5mm,yshift=-0.8mm]modeltexuml@sq@pg.north east){[#1]};%
+  \fi}
+\def\modeltexuml@sq@fraghead#1#2#3#4{\modeltexuml@sq@pentagon{#1}{#2}{#3}\modeltexuml@sq@guard{#4}}
+\def\modeltexuml@sq@span#1{%
+  \def\modeltexuml@sq@mn{1000}\def\modeltexuml@sq@mx{-1000}%
+  \@for\modeltexuml@sq@id:=#1\do{%
+    \modeltexuml@sq@get\modeltexuml@sq@xv{x@\modeltexuml@sq@id}%
+    \pgfmathsetmacro\modeltexuml@sq@mn{min(\modeltexuml@sq@mn,\modeltexuml@sq@xv)}%
+    \pgfmathsetmacro\modeltexuml@sq@mx{max(\modeltexuml@sq@mx,\modeltexuml@sq@xv)}}}
+\def\modeltexuml@sq@fragment#1#2#3#4{%
+  \edef\modeltexuml@sq@fd{\the\numexpr\modeltexuml@sq@fd+1\relax}%
+  \modeltexuml@sq@span{#3}%
+  \pgfmathsetmacro\modeltexuml@sq@m{max(1.0-0.18*\modeltexuml@sq@fd,0.2)}%
+  \pgfmathsetmacro\modeltexuml@sq@a{\modeltexuml@sq@mn-\modeltexuml@sq@m}%
+  \pgfmathsetmacro\modeltexuml@sq@b{\modeltexuml@sq@mx+\modeltexuml@sq@m}%
+  \pgfmathsetmacro\modeltexuml@sq@t{\modeltexuml@sq@y+0.55}%
+  \modeltexuml@sq@set{f@x0@\modeltexuml@sq@fd}{\modeltexuml@sq@a}%
+  \modeltexuml@sq@set{f@x1@\modeltexuml@sq@fd}{\modeltexuml@sq@b}%
+  \modeltexuml@sq@set{f@top@\modeltexuml@sq@fd}{\modeltexuml@sq@t}%
+  \modeltexuml@sq@set{f@opts@\modeltexuml@sq@fd}{\unexpanded{#1}}%
+  \edef\modeltexuml@sq@bars{\unexpanded\expandafter{\modeltexuml@sq@bars}%
+    \noexpand\modeltexuml@sq@fraghead{\modeltexuml@sq@a}{\modeltexuml@sq@t}{\unexpanded{#2}}{\unexpanded{#4}}}%
+  \modeltexuml@sq@advance{0.6}}
+\def\modeltexuml@sq@operand#1{%
+  \modeltexuml@sq@get\modeltexuml@sq@a{f@x0@\modeltexuml@sq@fd}\modeltexuml@sq@get\modeltexuml@sq@b{f@x1@\modeltexuml@sq@fd}%
+  \pgfmathsetmacro\modeltexuml@sq@ys{\modeltexuml@sq@y+\modeltexuml@sq@step-0.4}%
+  \draw[uml line,dashed] (\modeltexuml@sq@a cm,\modeltexuml@sq@ys cm) -- (\modeltexuml@sq@b cm,\modeltexuml@sq@ys cm);
+  \node[uml label,anchor=north west] at ([xshift=1.5mm]\modeltexuml@sq@a cm,\modeltexuml@sq@ys cm){[#1]};
+  \modeltexuml@sq@advance{0.35}}
+\def\modeltexuml@sq@endfragment{%
+  \modeltexuml@sq@get\modeltexuml@sq@a{f@x0@\modeltexuml@sq@fd}\modeltexuml@sq@get\modeltexuml@sq@b{f@x1@\modeltexuml@sq@fd}%
+  \modeltexuml@sq@get\modeltexuml@sq@t{f@top@\modeltexuml@sq@fd}\modeltexuml@sq@get\modeltexuml@sq@fo{f@opts@\modeltexuml@sq@fd}%
+  \pgfmathsetmacro\modeltexuml@sq@bt{\modeltexuml@sq@y+\modeltexuml@sq@step-0.4}%
+  \edef\modeltexuml@sq@path{(\modeltexuml@sq@a cm,\modeltexuml@sq@t cm) rectangle (\modeltexuml@sq@b cm,\modeltexuml@sq@bt cm);}%
+  \edef\modeltexuml@sq@cmd{\noexpand\draw[uml line\ifx\modeltexuml@sq@fo\@empty\else,\unexpanded\expandafter{\modeltexuml@sq@fo}\fi]}%
+  \expandafter\modeltexuml@sq@run\expandafter{\modeltexuml@sq@path}%
+  \edef\modeltexuml@sq@fd{\the\numexpr\modeltexuml@sq@fd-1\relax}%
+  \modeltexuml@sq@advance{0.3}}
+\def\modeltexuml@sq@usedraw#1#2#3#4#5#6#7{%
+  \draw[uml line,fill=white] (#1 cm,#2 cm) rectangle (#3 cm,#4 cm);
+  \modeltexuml@sq@pentagon{#1}{#2}{ref}%
+  \node[uml label,font=\modeltexuml@font] at (#5 cm,#6 cm){#7};}
+\def\modeltexuml@sq@use#1#2{%
+  \modeltexuml@sq@span{#1}%
+  \pgfmathsetmacro\modeltexuml@sq@a{\modeltexuml@sq@mn-0.8}\pgfmathsetmacro\modeltexuml@sq@b{\modeltexuml@sq@mx+0.8}%
+  \pgfmathsetmacro\modeltexuml@sq@t{\modeltexuml@sq@y+0.3}\pgfmathsetmacro\modeltexuml@sq@bt{\modeltexuml@sq@y-0.5}%
+  \pgfmathsetmacro\modeltexuml@sq@xc{(\modeltexuml@sq@a+\modeltexuml@sq@b)/2}\pgfmathsetmacro\modeltexuml@sq@yl{\modeltexuml@sq@y-0.15}%
+  \edef\modeltexuml@sq@bars{\unexpanded\expandafter{\modeltexuml@sq@bars}%
+    \noexpand\modeltexuml@sq@usedraw{\modeltexuml@sq@a}{\modeltexuml@sq@t}{\modeltexuml@sq@b}{\modeltexuml@sq@bt}%
+      {\modeltexuml@sq@xc}{\modeltexuml@sq@yl}{\unexpanded{#2}}}%
+  \modeltexuml@sq@advance{1.1}}
+\def\modeltexuml@sq@statedraw#1#2#3{%
+  \node[uml box,rounded corners=3mm,fill=white,inner xsep=2.5mm,inner ysep=1.2mm]
+    at (#1 cm,#2 cm){\modeltexuml@font #3};}
+\def\modeltexuml@sq@state#1#2{%
+  \modeltexuml@sq@get\modeltexuml@sq@xv{x@#1}%
+  \edef\modeltexuml@sq@bars{\unexpanded\expandafter{\modeltexuml@sq@bars}%
+    \noexpand\modeltexuml@sq@statedraw{\modeltexuml@sq@xv}{\modeltexuml@sq@y}{\unexpanded{#2}}}%
+  \modeltexuml@sq@advance{\modeltexuml@sq@step}}
+\def\modeltexuml@sq@comment#1#2#3{%
+  \modeltexuml@sq@get\modeltexuml@sq@xv{x@#2}%
+  \pgfmathsetmacro\modeltexuml@sq@xc{\modeltexuml@sq@xv+0.6}%
+  \umlnote[#1,name=modeltexuml@sq@cn,anchor=west,at={(\modeltexuml@sq@xc cm,\modeltexuml@sq@y cm)}]{#3}%
+  \draw[uml link] (\modeltexuml@sq@xv cm,\modeltexuml@sq@y cm) -- (modeltexuml@sq@cn.west);
+  \modeltexuml@sq@advance{1.0}}
+\def\modeltexuml@sq@finish{%
+  \pgfmathsetmacro\modeltexuml@sq@ye{\modeltexuml@sq@y+\modeltexuml@sq@step-0.5}%
+  \@for\modeltexuml@sq@id:=\modeltexuml@sq@list\do{%
+    \@ifundefined{modeltexuml@sq@end@\modeltexuml@sq@id}%
+      {\let\modeltexuml@sq@t\modeltexuml@sq@ye}%
+      {\modeltexuml@sq@get\modeltexuml@sq@t{end@\modeltexuml@sq@id}}%
+    \modeltexuml@sq@get\modeltexuml@sq@xv{x@\modeltexuml@sq@id}%
+    \begin{pgfonlayer}{background}\draw[uml lifeline] (\modeltexuml@sq@id.south) -- (\modeltexuml@sq@xv cm,\modeltexuml@sq@t cm);\end{pgfonlayer}}%
+  \modeltexuml@sq@bars
+  \ifx\modeltexuml@sq@frame\@empty\else
+    \pgfmathsetmacro\modeltexuml@sq@b{\modeltexuml@sq@lx+1.2}%
+    \pgfmathsetmacro\modeltexuml@sq@bt{\modeltexuml@sq@ye-0.3}%
+    \draw[uml line] (-1.2cm,0.8cm) rectangle (\modeltexuml@sq@b cm,\modeltexuml@sq@bt cm);
+    \modeltexuml@sq@pentagon{-1.2}{0.8}{sd\ \modeltexuml@sq@frame}%
+  \fi}
+\def\modeltexuml@sq@activate{%
+  \DeclareDocumentCommand\Lifeline{O{} m m}{\modeltexuml@sq@lifeline{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Message{O{} m m}{\modeltexuml@sq@message{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Activate{m}{%
+    \pgfmathsetmacro\modeltexuml@sq@t{\modeltexuml@sq@y+\modeltexuml@sq@step}\modeltexuml@sq@actstart{##1}{\modeltexuml@sq@t}}%
+  \DeclareDocumentCommand\Deactivate{m}{%
+    \pgfmathsetmacro\modeltexuml@sq@t{\modeltexuml@sq@y+\modeltexuml@sq@step}\modeltexuml@sq@actend{##1}{\modeltexuml@sq@t}}%
+  \DeclareDocumentCommand\Destroy{m}{\modeltexuml@sq@destroy{##1}\modeltexuml@sq@advance{\modeltexuml@sq@step}}%
+  \DeclareDocumentCommand\Comment{O{} m m}{\modeltexuml@sq@comment{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\StateInvariant{m m}{\modeltexuml@sq@state{##1}{##2}}%
+  \DeclareDocumentCommand\InteractionUse{m m}{\modeltexuml@sq@use{##1}{##2}}%
+  \DeclareDocumentCommand\CombinedFragment{O{} m m m}{\modeltexuml@sq@fragment{##1}{##2}{##3}{##4}}%
+  \DeclareDocumentCommand\InteractionOperand{m}{\modeltexuml@sq@operand{##1}}%
+  \DeclareDocumentCommand\EndCombinedFragment{}{\modeltexuml@sq@endfragment}%
+  \DeclareDocumentCommand\Gap{m}{\modeltexuml@sq@advance{##1}}%
+}
+\NewDocumentEnvironment{umlsequence}{O{}}
+  {%
+    \begingroup
+    \modeltexuml@dsl@fitfalse
+    \def\modeltexuml@dsl@fitwidth{\linewidth}\def\modeltexuml@dsl@tikzopts{}%
+    \def\modeltexuml@sq@gap{3.4}\def\modeltexuml@sq@step{0.9}\def\modeltexuml@sq@frame{}%
+    \def\modeltexuml@sq@list{}\def\modeltexuml@sq@bars{}\def\modeltexuml@sq@y{0}\def\modeltexuml@sq@lx{0}%
+    \def\modeltexuml@sq@fd{0}%
+    \pgfqkeys{/modeltexuml/sq/env}{#1}%
+    \ifmodeltexuml@dsl@fit\begin{lrbox}{\modeltexuml@dsl@box}\fi
+    \edef\modeltexuml@dsl@x{uml diagram
+      \ifx\modeltexuml@dsl@tikzopts\@empty\else,\unexpanded\expandafter{\modeltexuml@dsl@tikzopts}\fi}%
+    \expandafter\tikzpicture\expandafter[\modeltexuml@dsl@x]%
+    \modeltexuml@sq@activate
+  }
+  {%
+    \modeltexuml@sq@finish
+    \endtikzpicture
+    \ifmodeltexuml@dsl@fit
+      \end{lrbox}%
+      \ifdim\wd\modeltexuml@dsl@box>\modeltexuml@dsl@fitwidth\relax
+        \resizebox{\modeltexuml@dsl@fitwidth}{!}{\usebox\modeltexuml@dsl@box}%
+      \else\usebox\modeltexuml@dsl@box\fi
+    \fi
+    \endgroup
+  }
+\pgfqkeys{/modeltexuml/tm/env}{
+  unit/.store in=\modeltexuml@tm@unit,
+  frame/.store in=\modeltexuml@tm@frame,
+  colors/.code={\umlset{colors}},
+  nocolors/.code={\umlset{colors=false}},
+  fit/.code={\modeltexuml@dsl@fittrue
+    \if\relax\detokenize{#1}\relax\else\def\modeltexuml@dsl@fitwidth{#1}\fi},
+  fit/.default={},
+  max width/.code={\modeltexuml@dsl@fittrue\def\modeltexuml@dsl@fitwidth{#1}},
+  .unknown/.code={\modeltexuml@dsl@unknown\modeltexuml@dsl@tikzopts{#1}},
+}
+\def\modeltexuml@tm@pair#1/#2/#3\@nil{\def\modeltexuml@tm@pa{#1}\def\modeltexuml@tm@pb{#2}}
+\def\modeltexuml@tm@gety#1#2{\csname modeltexuml@tm@y@#1@#2\endcsname}
+\def\modeltexuml@tm@life#1#2#3{%
+  \def\modeltexuml@tm@k{0}%
+  \@for\modeltexuml@tm@s:=#3\do{%
+    \pgfmathsetmacro\modeltexuml@tm@yy{\modeltexuml@tm@y-(\modeltexuml@tm@k+0.5)*0.8}%
+    \expandafter\xdef\csname modeltexuml@tm@y@#1@\modeltexuml@tm@s\endcsname{\modeltexuml@tm@yy}%
+    \node[anchor=east,inner sep=1mm,uml label] at (-0.1,\modeltexuml@tm@yy){\modeltexuml@tm@s};%
+    \xdef\modeltexuml@tm@guides{\modeltexuml@tm@guides,\modeltexuml@tm@yy}%
+    \pgfmathtruncatemacro\modeltexuml@tm@k{\modeltexuml@tm@k+1}}%
+  \pgfmathsetmacro\modeltexuml@tm@yb{\modeltexuml@tm@y-\modeltexuml@tm@k*0.8}%
+  \pgfmathsetmacro\modeltexuml@tm@ym{(\modeltexuml@tm@y+\modeltexuml@tm@yb)/2}%
+  \draw[uml line] (0,\modeltexuml@tm@y) -- (0,\modeltexuml@tm@yb);
+  \node[rotate=90,inner sep=1mm] at (-3.4,\modeltexuml@tm@ym){\modeltexuml@font\bfseries #2};
+  \pgfmathsetmacro\modeltexuml@tm@y{\modeltexuml@tm@yb-0.5}}
+\def\modeltexuml@tm@xof#1{\pgfmathsetmacro\modeltexuml@tm@x{#1*\modeltexuml@tm@unit}%
+  \pgfmathsetmacro\modeltexuml@tm@xmax{max(\modeltexuml@tm@xmax,\modeltexuml@tm@x)}}
+\def\modeltexuml@tm@line#1#2{%
+  \def\modeltexuml@tm@pstate{}%
+  \@for\modeltexuml@tm@it:=#2\do{%
+    \expandafter\modeltexuml@tm@pair\modeltexuml@tm@it//\@nil
+    \modeltexuml@tm@xof{\modeltexuml@tm@pa}%
+    \ifx\modeltexuml@tm@pstate\@empty\else
+      \edef\modeltexuml@tm@yp{\modeltexuml@tm@gety{#1}{\modeltexuml@tm@pstate}}%
+      \draw[uml line,line width=0.8pt] (\modeltexuml@tm@xp,\modeltexuml@tm@yp) -- (\modeltexuml@tm@x,\modeltexuml@tm@yp);
+      \ifx\modeltexuml@tm@pb\@empty\else
+        \edef\modeltexuml@tm@yn{\modeltexuml@tm@gety{#1}{\modeltexuml@tm@pb}}%
+        \draw[uml line,line width=0.8pt] (\modeltexuml@tm@x,\modeltexuml@tm@yp) -- (\modeltexuml@tm@x,\modeltexuml@tm@yn);
+      \fi
+    \fi
+    \let\modeltexuml@tm@xp\modeltexuml@tm@x\let\modeltexuml@tm@pstate\modeltexuml@tm@pb}}
+\def\modeltexuml@tm@value#1#2#3{%
+  \pgfmathsetmacro\modeltexuml@tm@yb{\modeltexuml@tm@y-0.7}%
+  \pgfmathsetmacro\modeltexuml@tm@ym{(\modeltexuml@tm@y+\modeltexuml@tm@yb)/2}%
+  \node[anchor=east,inner sep=1mm] at (-0.2,\modeltexuml@tm@ym){\modeltexuml@font\bfseries #2};
+  \def\modeltexuml@tm@pstate{}\def\modeltexuml@tm@dz{0}%
+  \@for\modeltexuml@tm@it:=#3\do{%
+    \expandafter\modeltexuml@tm@pair\modeltexuml@tm@it//\@nil
+    \modeltexuml@tm@xof{\modeltexuml@tm@pa}%
+    \ifx\modeltexuml@tm@pstate\@empty\else
+      \ifx\modeltexuml@tm@pb\@empty\def\modeltexuml@tm@de{0}\else\def\modeltexuml@tm@de{0.15}\fi
+      \pgfmathsetmacro\modeltexuml@tm@xa{\modeltexuml@tm@xp+\modeltexuml@tm@dz}%
+      \pgfmathsetmacro\modeltexuml@tm@xb{\modeltexuml@tm@x-\modeltexuml@tm@de}%
+      \draw[uml line] (\modeltexuml@tm@xa,\modeltexuml@tm@y) -- (\modeltexuml@tm@xb,\modeltexuml@tm@y);
+      \draw[uml line] (\modeltexuml@tm@xa,\modeltexuml@tm@yb) -- (\modeltexuml@tm@xb,\modeltexuml@tm@yb);
+      \pgfmathsetmacro\modeltexuml@tm@xc{(\modeltexuml@tm@xp+\modeltexuml@tm@x)/2}%
+      \node[inner sep=0.5mm] at (\modeltexuml@tm@xc,\modeltexuml@tm@ym){\modeltexuml@labelfont\modeltexuml@tm@pstate};
+      \ifx\modeltexuml@tm@pb\@empty\else
+        \pgfmathsetmacro\modeltexuml@tm@xa{\modeltexuml@tm@x-0.15}%
+        \pgfmathsetmacro\modeltexuml@tm@xb{\modeltexuml@tm@x+0.15}%
+        \draw[uml line] (\modeltexuml@tm@xa,\modeltexuml@tm@y) -- (\modeltexuml@tm@xb,\modeltexuml@tm@yb);
+        \draw[uml line] (\modeltexuml@tm@xa,\modeltexuml@tm@yb) -- (\modeltexuml@tm@xb,\modeltexuml@tm@y);
+      \fi
+      \def\modeltexuml@tm@dz{0.15}%
+    \fi
+    \let\modeltexuml@tm@xp\modeltexuml@tm@x\let\modeltexuml@tm@pstate\modeltexuml@tm@pb}%
+  \pgfmathsetmacro\modeltexuml@tm@y{\modeltexuml@tm@yb-0.5}}
+\def\modeltexuml@tm@curve#1#2#3#4{%
+  \modeltexuml@tm@pair#3//\@nil
+  \let\modeltexuml@tm@vmin\modeltexuml@tm@pa\let\modeltexuml@tm@vmax\modeltexuml@tm@pb
+  \pgfmathsetmacro\modeltexuml@tm@yb{\modeltexuml@tm@y-1.6}%
+  \pgfmathsetmacro\modeltexuml@tm@ym{(\modeltexuml@tm@y+\modeltexuml@tm@yb)/2}%
+  \draw[uml line] (0,\modeltexuml@tm@y) -- (0,\modeltexuml@tm@yb) -- (0.1,\modeltexuml@tm@yb) (0,\modeltexuml@tm@y) -- (0.1,\modeltexuml@tm@y);
+  \node[anchor=east,inner sep=1mm,uml label] at (0,\modeltexuml@tm@y){\modeltexuml@tm@vmax};
+  \node[anchor=east,inner sep=1mm,uml label] at (0,\modeltexuml@tm@yb){\modeltexuml@tm@vmin};
+  \node[rotate=90,inner sep=1mm] at (-1.4,\modeltexuml@tm@ym){\modeltexuml@font\bfseries #2};
+  \def\modeltexuml@tm@cl{}%
+  \@for\modeltexuml@tm@it:=#4\do{%
+    \expandafter\modeltexuml@tm@pair\modeltexuml@tm@it//\@nil
+    \modeltexuml@tm@xof{\modeltexuml@tm@pa}%
+    \pgfmathsetmacro\modeltexuml@tm@yy{\modeltexuml@tm@yb+(\modeltexuml@tm@pb-\modeltexuml@tm@vmin)/(\modeltexuml@tm@vmax-\modeltexuml@tm@vmin)*1.6}%
+    \edef\modeltexuml@tm@cl{\modeltexuml@tm@cl(\modeltexuml@tm@x,\modeltexuml@tm@yy)}}%
+  \edef\modeltexuml@tm@tmp{\noexpand\draw[uml line,line width=0.8pt] plot[smooth] coordinates {\modeltexuml@tm@cl};}%
+  \modeltexuml@tm@tmp
+  \pgfmathsetmacro\modeltexuml@tm@y{\modeltexuml@tm@yb-0.5}}
+\def\modeltexuml@tm@order#1#2#3#4#5#6{%
+  \modeltexuml@tm@xof{#2}\let\modeltexuml@tm@xa\modeltexuml@tm@x
+  \edef\modeltexuml@tm@ya{\modeltexuml@tm@gety{#1}{#3}}%
+  \modeltexuml@tm@xof{#5}\edef\modeltexuml@tm@yb{\modeltexuml@tm@gety{#4}{#6}}%
+  \draw[uml line,dashed] (\modeltexuml@tm@xa,\modeltexuml@tm@ya) -- (\modeltexuml@tm@x,\modeltexuml@tm@yb);
+  \path (\modeltexuml@tm@xa,\modeltexuml@tm@ya) -- (\modeltexuml@tm@x,\modeltexuml@tm@yb) coordinate[midway](modeltexuml@tm@om);
+  \draw[uml line,-{Triangle[length=2.2mm,width=1.8mm]}]
+    ($(modeltexuml@tm@om)!-1.1mm!(\modeltexuml@tm@x,\modeltexuml@tm@yb)$) -- ($(modeltexuml@tm@om)!1.1mm!(\modeltexuml@tm@x,\modeltexuml@tm@yb)$);}
+\def\modeltexuml@tm@activate{%
+  \DeclareDocumentCommand\TCurve{m m m m}{\modeltexuml@tm@curve{##1}{##2}{##3}{##4}}%
+  \DeclareDocumentCommand\TOrder{m m m m m m}{\modeltexuml@tm@order{##1}{##2}{##3}{##4}{##5}{##6}}%
+  \DeclareDocumentCommand\TLifeline{m m m}{\modeltexuml@tm@life{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\Timing{m m}{\modeltexuml@tm@line{##1}{##2}}%
+  \DeclareDocumentCommand\TValue{m m m}{\modeltexuml@tm@value{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\TEvent{m m m m}{%
+    \modeltexuml@tm@xof{##2}\edef\modeltexuml@tm@yp{\modeltexuml@tm@gety{##1}{##3}}%
+    \node[anchor=north west,inner sep=0.6mm,uml label] at (\modeltexuml@tm@x,\modeltexuml@tm@yp){##4};}%
+  \DeclareDocumentCommand\TMessage{m m m m m m m}{%
+    \modeltexuml@tm@xof{##2}\let\modeltexuml@tm@xa\modeltexuml@tm@x
+    \edef\modeltexuml@tm@ya{\modeltexuml@tm@gety{##1}{##3}}%
+    \modeltexuml@tm@xof{##5}\edef\modeltexuml@tm@yb{\modeltexuml@tm@gety{##4}{##6}}%
+    \draw[uml line,-{Triangle[length=2.2mm,width=1.8mm]}] (\modeltexuml@tm@xa,\modeltexuml@tm@ya)
+      -- (\modeltexuml@tm@x,\modeltexuml@tm@yb) node[midway,fill=white,inner sep=0.5mm,uml label]{##7};}%
+  \DeclareDocumentCommand\TDuration{m m m}{%
+    \modeltexuml@tm@xof{##1}\let\modeltexuml@tm@xa\modeltexuml@tm@x\modeltexuml@tm@xof{##2}%
+    \draw[uml line] (\modeltexuml@tm@xa,0.2) -- (\modeltexuml@tm@xa,0.7) (\modeltexuml@tm@x,0.2) -- (\modeltexuml@tm@x,0.7);
+    \draw[uml line,<->] (\modeltexuml@tm@xa,0.5) -- (\modeltexuml@tm@x,0.5)
+      node[midway,above,inner sep=0.6mm,uml label]{##3};}%
+  \DeclareDocumentCommand\TDestroy{m m m}{%
+    \modeltexuml@tm@xof{##2}\edef\modeltexuml@tm@yp{\modeltexuml@tm@gety{##1}{##3}}%
+    \draw[uml line] (\modeltexuml@tm@x-0.15,\modeltexuml@tm@yp-0.15) -- (\modeltexuml@tm@x+0.15,\modeltexuml@tm@yp+0.15)
+      (\modeltexuml@tm@x-0.15,\modeltexuml@tm@yp+0.15) -- (\modeltexuml@tm@x+0.15,\modeltexuml@tm@yp-0.15);}%
+  \DeclareDocumentCommand\TTicks{m}{\def\modeltexuml@tm@ticks{##1}}%
+}
+\def\modeltexuml@tm@finish{%
+  \pgfmathsetmacro\modeltexuml@tm@xe{\modeltexuml@tm@xmax+0.3}%
+  \@for\modeltexuml@tm@g:=\modeltexuml@tm@guides\do{\ifx\modeltexuml@tm@g\@empty\else
+    \draw[gray!55,dotted] (0,\modeltexuml@tm@g) -- (\modeltexuml@tm@xe,\modeltexuml@tm@g);\fi}%
+  \ifx\modeltexuml@tm@ticks\@empty\else
+    \pgfmathsetmacro\modeltexuml@tm@yr{\modeltexuml@tm@y+0.2}%
+    \draw[uml line] (0,\modeltexuml@tm@yr) -- (\modeltexuml@tm@xe,\modeltexuml@tm@yr);
+    \@for\modeltexuml@tm@it:=\modeltexuml@tm@ticks\do{%
+      \expandafter\modeltexuml@tm@pair\modeltexuml@tm@it//\@nil
+      \modeltexuml@tm@xof{\modeltexuml@tm@pa}%
+      \draw[uml line] (\modeltexuml@tm@x,\modeltexuml@tm@yr+0.12) -- (\modeltexuml@tm@x,\modeltexuml@tm@yr-0.12);
+      \ifx\modeltexuml@tm@pb\@empty\else
+        \node[anchor=north,inner sep=0.8mm,uml label] at (\modeltexuml@tm@x,\modeltexuml@tm@yr-0.12){\modeltexuml@tm@pb};\fi}%
+  \fi}
+\NewDocumentEnvironment{umltiming}{O{}}
+  {%
+    \begingroup
+    \modeltexuml@dsl@fitfalse
+    \def\modeltexuml@dsl@fitwidth{\linewidth}\def\modeltexuml@dsl@tikzopts{}%
+    \def\modeltexuml@tm@unit{1}\def\modeltexuml@tm@frame{}\def\modeltexuml@tm@y{0}\def\modeltexuml@tm@xmax{0}%
+    \def\modeltexuml@tm@guides{}\def\modeltexuml@tm@ticks{}%
+    \pgfqkeys{/modeltexuml/tm/env}{#1}%
+    \ifmodeltexuml@dsl@fit\begin{lrbox}{\modeltexuml@dsl@box}\fi
+    \edef\modeltexuml@dsl@x{uml diagram
+      \ifx\modeltexuml@dsl@tikzopts\@empty\else,\unexpanded\expandafter{\modeltexuml@dsl@tikzopts}\fi}%
+    \expandafter\tikzpicture\expandafter[\modeltexuml@dsl@x]%
+    \modeltexuml@tm@activate
+  }
+  {%
+    \modeltexuml@tm@finish
+    \ifx\modeltexuml@tm@frame\@empty\else\modeltexuml@frame{\modeltexuml@tm@frame}\fi
+    \endtikzpicture
+    \ifmodeltexuml@dsl@fit
+      \end{lrbox}%
+      \ifdim\wd\modeltexuml@dsl@box>\modeltexuml@dsl@fitwidth\relax
+        \resizebox{\modeltexuml@dsl@fitwidth}{!}{\usebox\modeltexuml@dsl@box}%
+      \else\usebox\modeltexuml@dsl@box\fi
+    \fi
+    \endgroup
+  }
+\NewDocumentCommand\umlintnode{O{} m m}{%
+  \begingroup\def\modeltexuml@obfk{activity}\modeltexuml@obscan{#1}{#3}%
+  \edef\modeltexuml@tmp{\noexpand\node[uml box,fill=umlfill-ob,minimum width=34mm,minimum height=20mm,
+    align=center,inner xsep=4mm,inner ysep=4mm,name={\modeltexuml@obid},\unexpanded{#1}]%
+    {\noexpand\modeltexuml@font\noexpand\raisebox{-1.5mm}{\unexpanded{#3}}};}%
+  \modeltexuml@tmp
+  \node[anchor=north west,inner xsep=2mm,inner ysep=1mm,fill=white,name=modeltexuml@itab]
+    at (\modeltexuml@obid.north west){\modeltexuml@font\bfseries #2};
+  \path[fill=umlfill-ob] (modeltexuml@itab.south east) -- ++(-2.2mm,0) -- ++(2.2mm,2.2mm) -- cycle;
+  \draw[uml line] (modeltexuml@itab.north west) -- (modeltexuml@itab.north east)
+    -- ([yshift=2.2mm]modeltexuml@itab.south east) -- ([xshift=-2.2mm]modeltexuml@itab.south east)
+    -- (modeltexuml@itab.south west);
+  \endgroup}

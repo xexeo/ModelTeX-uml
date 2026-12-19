@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>uml-magic: UML 2.5.1 diagrams for LaTeX and TikZ</title>
-<meta name="description" content="uml-magic draws UML 2.5.1 diagrams with TikZ from a short surface syntax or from XMI models.">
+<title>modeltex-uml: UML 2.5.1 diagrams for LaTeX and TikZ</title>
+<meta name="description" content="modeltex-uml draws UML 2.5.1 diagrams with TikZ from a short surface syntax or from XMI models.">
 <style>
 :root{--ink:#1b2a4a;--accent:#5b3fc4;--gold:#e08a2e;--bg:#fafaff;--line:#dcdcee}
 *{box-sizing:border-box}
@@ -24,15 +24,33 @@ table{border-collapse:collapse;width:100%;background:#fff}
 td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
 th{background:#eeeafc}
 footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
+
+/* ModelTeX top header (family bar) and flags */
+.mtx-bar{background:#1B2540;color:#fff;font-size:.82rem}
+.mtx-inner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:7px 0}
+.mtx-brand{color:#fff;font-weight:800;letter-spacing:.02em;font-size:.95rem;text-decoration:none}
+.mtx-brand::first-letter{color:#E08A2E}
+.mtx-tag{color:#C9D1E6}
+.mtx-links{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 14px}
+.mtx-links a{color:#E8ECF7;text-decoration:none}
+.mtx-links a:hover{color:#E08A2E}
+.flag{display:inline-block;width:18px;height:12px;margin-right:5px;vertical-align:-1px;border-radius:2px;background-size:cover;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.flag-us{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 19 13'><rect width='19' height='13' fill='%23fff'/><g fill='%23B22234'><rect width='19' height='1'/><rect y='2' width='19' height='1'/><rect y='4' width='19' height='1'/><rect y='6' width='19' height='1'/><rect y='8' width='19' height='1'/><rect y='10' width='19' height='1'/><rect y='12' width='19' height='1'/></g><rect width='8' height='7' fill='%233C3B6E'/></svg>")}
+.flag-br{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'><rect width='20' height='14' fill='%23009C3B'/><path d='M10 1.6 18.2 7 10 12.4 1.8 7z' fill='%23FFDF00'/><circle cx='10' cy='7' r='3.1' fill='%23002776'/></svg>")}
+
+.mtx-lang{display:inline-flex;gap:3px;background:rgba(255,255,255,.12);border-radius:999px;padding:2px;font-weight:700;font-size:.78rem}
+.mtx-lang a{padding:2px 10px;border-radius:999px;color:#E8ECF7;text-decoration:none}
+.mtx-lang a[aria-current="page"]{background:#fff;color:#1B2540}
 </style>
 <link rel="icon" type="image/svg+xml" href="favicon.svg"></head>
 <body>
+<div class="mtx-bar" id="modeltex-bar"><div class="wrap mtx-inner"><a class="mtx-brand" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a><span class="mtx-tag">Diagrams for LaTeX &amp; TikZ</span><span class="mtx-links" aria-label="All packages"><a href="https://xexeo.github.io/ModelTeX-bpmn/">BPMN</a><a href="https://xexeo.github.io/ModelTeX-uml/">UML</a><a href="https://xexeo.github.io/ModelTeX-er/">ER</a><a href="https://xexeo.github.io/ModelTeX-dfd/">DFD</a><a href="https://xexeo.github.io/ModelTeX-idef/">IDEF</a><a href="https://xexeo.github.io/ModelTeX-pertcpm/">PERT/CPM</a><a href="https://xexeo.github.io/ModelTeX-aris/">ARIS</a><a href="https://xexeo.github.io/ModelTeX-organogram/">Organogram</a><a href="https://xexeo.github.io/ModelTeX-archimate/">ArchiMate</a></span><span class="mtx-lang" aria-label="Language"><a href="./" aria-current="page"><span class="flag flag-us"></span>EN</a><a href="pt/"><span class="flag flag-br"></span>PT-BR</a></span></div></div>
 <header>
-<img src="logo.png" alt="uml-magic logo">
+<img src="logo.png" alt="modeltex-uml logo">
 <p class="tag">UML 2.5.1 diagrams for LaTeX, drawn by TikZ.</p>
-<a class="btn" href="umlmagic.pdf">Manual (PDF)</a>
-<a class="btn alt" href="umlmagic-quickref.pdf">Quick reference</a>
-<a class="btn alt" href="https://github.com/xexeo/uml-magic">Source on GitHub</a>
+<a class="btn" href="modeltex-uml.pdf">Manual (PDF)</a>
+<a class="btn alt" href="modeltex-uml-quickref.pdf">Quick reference</a>
+<a class="btn alt" href="https://github.com/xexeo/ModelTeX-uml">Source on GitHub</a>
 </header>
 <main>
 <h2>What it is</h2>
@@ -40,7 +58,7 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 
 <h2>A short syntax, a safe one</h2>
 <p>Nodes chain automatically with an implicit cursor, relations are written as chains, and raw TikZ still works inside. The short commands exist only inside the <code>umldiagram</code> environment, so they never clash with beamer, amsmath or todonotes.</p>
-<pre><code>\usepackage[colors]{umlmagic}
+<pre><code>\usepackage[colors]{modeltex-uml}
 
 \begin{umldiagram}[LR,gap=2.4cm]
   \Class{Order}{Order}{\umlpri\ date : Date}{\umlpub\ total() : Real}
@@ -217,7 +235,7 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 <pre><code>\includeuml[max width=\linewidth]{model.xmi}</code></pre>
 
 <h2>Install</h2>
-<p>Everything is generated from one literate source, <code>umlmagic.dtx</code>. Run <code>lualatex umlmagic.dtx</code> to produce the package, the manual and the examples. Babel is not loaded or modified; for languages that make <code>&lt;</code>, <code>&gt;</code> or <code>|</code> active, disable those shorthands or use options like <code>es-noquoting</code>.</p>
+<p>Everything is generated from one literate source, <code>modeltex-uml.dtx</code>. Run <code>lualatex modeltex-uml.dtx</code> to produce the package, the manual and the examples. Babel is not loaded or modified; for languages that make <code>&lt;</code>, <code>&gt;</code> or <code>|</code> active, disable those shorthands or use options like <code>es-noquoting</code>.</p>
 <p>License: LPPL 1.3c.</p>
 </main>
 <footer>
