@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 - 2026-12-20
+
+- Added deferred UML views using ModelTeX-basic and the OMG DD core. Classifiers and binary relations can be authored alongside Basic elements.
+- Added explicit adapters for existing UML renderers, containment, and custom connectors.
+- Added a four-part manual, a printable monochrome example, and DocStrip tests for deferred validation and immediate compatibility.
+
 ## 1.0.0 - 2026-12-18
 The first complete version: the fourteen diagrams of UML 2.5.1.
 - New notations: `StandalonePin` (the pin as a rectangle, OMG 16.6), `SwimlaneGrid` (a partition of two dimensions), `BehaviorPort` and the dependency between a socket and a lollipop (OMG 11.3.4, 11.3.5), `NodeInstance` and `ArtifactInstance` (OMG 19.14), `TOrder` (general ordering) and `TCurve` (continuous value) in the timing diagram.

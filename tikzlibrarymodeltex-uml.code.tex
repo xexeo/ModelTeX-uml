@@ -177,6 +177,8 @@
     \kern3pt\hbox to\dimen0{\kern\modeltexuml@pad\box#1\hss}\kern3pt
   \fi}
 \def\modeltexuml@node#1#2#3#4#5#6#7{%
+  \UMLViewShape{#5}{\modeltexuml@drawclassifier{#1}{#2}{#3}{#4}{#5}{#6}{#7}}}
+\def\modeltexuml@drawclassifier#1#2#3#4#5#6#7{%
   \begingroup
   \modeltexuml@hideattrfalse\modeltexuml@hideopsfalse\modeltexuml@activefalse
   \modeltexuml@showemptyfalse\def\modeltexuml@template{}\def\modeltexuml@kwd{}%
@@ -367,12 +369,30 @@
     \fi
   \fi}
 \NewDocumentCommand\umlrel{O{uml association} m m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{%
+       \begingroup
+       \ModelTeXResolveEndpoint\modeltexuml@source{#2}%
+       \ModelTeXResolveEndpoint\modeltexuml@target{#3}%
+       \modeltexuml@drawrel{#1}{\modeltexuml@source}{\modeltexuml@target}{#4}%
+       \endgroup}}
+    {\modeltexuml@drawrel{#1}{#2}{#3}{#4}}}
+\def\modeltexuml@drawrel#1#2#3#4{%
   \begingroup\def\modeltexuml@nameat{}\tikzset{#1}%
   \draw[#1] (#2) \modeltexuml@route (#3);
   \ifmodeltexuml@bolt\path (#2) -- (#3) node[midway,uml boltmark]{};\fi
   \modeltexuml@name{#2}{#3}{#4}%
   \endgroup}
 \NewDocumentCommand\umlassoc{O{uml association} m m m m m m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{%
+       \begingroup
+       \ModelTeXResolveEndpoint\modeltexuml@source{#2}%
+       \ModelTeXResolveEndpoint\modeltexuml@target{#3}%
+       \modeltexuml@drawassoc{#1}{\modeltexuml@source}{\modeltexuml@target}{#4}{#5}{#6}{#7}{#8}%
+       \endgroup}}
+    {\modeltexuml@drawassoc{#1}{#2}{#3}{#4}{#5}{#6}{#7}{#8}}}
+\def\modeltexuml@drawassoc#1#2#3#4#5#6#7#8{%
   \begingroup\def\modeltexuml@nameat{}\def\modeltexuml@midname{umlmid}%
   \modeltexuml@fhfalse\modeltexuml@lhfalse\modeltexuml@toprfalse\modeltexuml@siderfalse\tikzset{#1}%
   \draw[#1] (#2) \modeltexuml@route (#3) coordinate[midway](\modeltexuml@midname);

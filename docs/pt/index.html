@@ -69,6 +69,15 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 \end{umldiagram}</code></pre>
 <div class="fig"><img src="../ex-class.png" alt="Class diagram produced by the code above"></div>
 
+<h2>Diagrama de classes em preto e branco</h2>
+<p>A versão 1.1.0 usa o ModelTeX-basic para montar a vista. A associação pode aparecer antes das duas classes. A opção monochrome produz traços pretos sobre fundo branco.</p>
+<pre><code>\begin{umlview}[monochrome]
+  \umlrel{source.east}{target.west}{uses}
+  \umlclass{source}{}{}
+  \umlclass[right=of source]{target}{status : Boolean}{}
+\end{umlview}</code></pre>
+<div class="fig"><img src="../ex-monochrome.png" alt="Diagrama em preto e branco com duas classes ligadas por uma associação"></div>
+<p><a href="../ex-monochrome.tex">Código LaTeX</a></p>
 <h2>Diagramas de casos de uso</h2>
 <p>Atores, casos de uso, a fronteira do sistema, inclusão e extensão, nas três notações do capítulo 18. A chave <code>straight</code> traça linhas entre âncoras que se defrontam.</p>
 <div class="fig"><img src="../ex-usecase.png" alt="ATM use case diagram"></div>

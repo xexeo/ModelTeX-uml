@@ -1,0 +1,62 @@
+%%
+%% This is file `modeltex-uml-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-uml.dtx  (with options: `test')
+%% 
+%% modeltexuml -- UML 2.5.1 diagrams with TikZ
+%% Copyright (C) 2026 Geraldo Xexéo <xexeo@ufrj.br>
+%% Distributed under the LaTeX Project Public License, version 1.3c or later.
+%% GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
+%% 
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colors]{modeltex-uml}
+\begin{document}
+\ifcsname umlview\endcsname\else
+  \PackageError{modeltex-uml-tests}{Missing deferred UML view}{Build the adapter first.}
+\fi
+\newcommand\AssertUMLNode[1]{%
+  \ifcsname pgf@sh@ns@#1\endcsname\else
+    \PackageError{modeltex-uml-tests}{Missing node #1}{}\fi}
+\newcount\UMLRenderCount
+\begin{umlview}[monochrome]
+  \umlrel{client.output}{supplier.west}{uses, via \texttt{API}}
+  \ModelTeXViewPort{client}{output}{east}
+  \umlassoc{supplier.south}{client.south}{provider}{1}{client}{0..*}{association}
+  \UMLViewGroup{system}{client,supplier}{%
+    \AssertUMLNode{client}\AssertUMLNode{supplier}%
+    \node[fit=(client)(supplier),inner sep=8pt] (system) {};}
+  \umlclass{client}{ready : Boolean}{}
+  \UMLViewShape{supplier}{%
+    \global\advance\UMLRenderCount by 1
+    \umlstate[right=of client]{supplier}{Ready}}
+  \ModelTeXViewAnnotation{\AssertUMLNode{system}}
+\end{umlview}\par
+\ExplSyntaxOn
+\msg_redirect_name:nnn {modeltex}{unknown-endpoint}{warning}
+\ExplSyntaxOff
+\begin{umlview}
+  \UMLViewShape{client}{\global\advance\UMLRenderCount by 100}
+  \umlrel{client.east}{missing.west}{invalid}
+\end{umlview}\par
+\begin{umlview}
+  \umlclass{client}{}{}
+  \BasicNode[right=of client]{peer}{A basic node}
+  \BasicEdge{edge}{client.east}{peer.west}{shared view}
+\end{umlview}\par
+\begin{tikzpicture}[uml diagram]
+  \umlclass{client}{}{}
+  \UMLViewShape{peer}{\umlclass[right=of client]{peer}{}{}}
+  \AssertUMLNode{client}\AssertUMLNode{peer}
+  \umlrel{client}{peer}{immediate}
+\end{tikzpicture}\par
+\ifnum\UMLRenderCount=1\relax\else
+  \PackageError{modeltex-uml-tests}{Expected only one custom shape callback}{}\fi
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-uml-tests.tex'.

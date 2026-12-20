@@ -69,6 +69,15 @@ footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
 \end{umldiagram}</code></pre>
 <div class="fig"><img src="ex-class.png" alt="Class diagram produced by the code above"></div>
 
+<h2>A monochrome class diagram</h2>
+<p>The 1.1.0 package shares its deferred drawing pipeline with ModelTeX-basic. The association can appear before both classes. The monochrome option gives the figure black strokes and a white background.</p>
+<pre><code>\begin{umlview}[monochrome]
+  \umlrel{source.east}{target.west}{uses}
+  \umlclass{source}{}{}
+  \umlclass[right=of source]{target}{status : Boolean}{}
+\end{umlview}</code></pre>
+<div class="fig"><img src="ex-monochrome.png" alt="Black and white diagram of two classes joined by an association"></div>
+<p><a href="ex-monochrome.tex">LaTeX source</a></p>
 <h2>Use case diagrams</h2>
 <p>Actors, use cases, the system boundary, include and extend, in the three notations of chapter 18. The key <code>straight</code> draws lines between facing anchors.</p>
 <div class="fig"><img src="ex-usecase.png" alt="ATM use case diagram"></div>

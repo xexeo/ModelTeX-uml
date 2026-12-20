@@ -9,6 +9,12 @@ by the user, with the four archetypes of UML in Color, and the sequence diagram 
 
 Web site: https://xexeo.github.io/ModelTeX-uml/
 
+Deferred views in 1.1.0 use ModelTeX-base 0.6.4 or later and
+[modeltex-basic](https://github.com/xexeo/ModelTeX-base).
+Use `umlview` for drawings that need forward references and the shared
+shape, group and connector phases. Existing immediate TikZ figures and
+the sequence and timing environments keep their original syntax.
+
 Everything is in `modeltex-uml.dtx`, written as a literate program: package, TikZ library,
 manual, examples, quick reference, bibliography, the XMI readers `modeltex-uml.lua` and
 `uml2tikz.py3`, `main.tex` and `makedist.ps1`. Nothing else is a source.

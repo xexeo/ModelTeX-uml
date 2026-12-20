@@ -29,6 +29,8 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 
 \endpreamble
 \generate{\file{modeltex-uml-quickref.tex}{\from{modeltex-uml.dtx}{quickref}}}
+\generate{\file{modeltex-uml-ex-mono.tex}{\from{modeltex-uml.dtx}{ex-mono}}
+          \file{modeltex-uml-tests.tex}{\from{modeltex-uml.dtx}{test}}}
 \nopreamble\nopostamble
 \generate{\file{modeltex-uml.sty}{\from{modeltex-uml.dtx}{package}}
           \file{tikzlibrarymodeltex-uml.code.tex}{\from{modeltex-uml.dtx}{library}}
@@ -131,13 +133,18 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 \usepackage{listings}
 \usepackage{needspace}
 \usepackage[round]{natbib}
-\usepackage[hidelinks]{hyperref}
+\usepackage[hidelinks,hyperindex=false]{hyperref}
 \AtBeginDocument{\hypersetup{hidelinks}}
 \newcommand\TikZ{Ti\emph{k}Z}
-\def\modeltexumlversion{1.0.2}
-\def\modeltexumldate{2026/12/19}
+\def\modeltexumlversion{1.1.0}
+\def\modeltexumldate{2026/12/20}
 \DisableCrossrefs
 \setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\let\modeltexmanualmarg\marg
+\let\modeltexmanualoarg\oarg
+\renewcommand\marg[1]{\allowbreak\modeltexmanualmarg{#1}}
+\renewcommand\oarg[1]{\allowbreak\modeltexmanualoarg{#1}}
 \setlength{\parskip}{4pt plus 1pt}
 \usepackage{modeltex-uml-doc}
 \usepackage{fvextra}
@@ -167,6 +174,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \texttt{modeltex-uml.dtx}.
 % \end{abstract}
 % \tableofcontents
+% \part{Package introduction}
 % \section{Introduction}\label{sec:intro}
 %
 % UML has a small number of graphic symbols whose meaning does not change from one diagram
@@ -193,7 +201,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 %
 % \begin{table}[h]
 % \centering\small
-% \begin{tabular}{@{}clll@{}}
+% \begin{tabularx}{\linewidth}{@{}c p{.27\linewidth} p{.14\linewidth} X@{}}
 % \toprule
 % Phase & Diagram & Status & Main additions to the core\\
 % \midrule
@@ -211,10 +219,21 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % 12 & Profile & 0.12.0 & metaclasses, stereotypes, extensions, profile application, icons\\
 % 13 & Completion & \textbf{1.0.0} & standalone pin, grid of swimlanes, behavior port, instances of nodes and artifacts, timing orderings and curves, XMI of the structural diagrams, review of the code\\
 % \bottomrule
-% \end{tabular}
+% \end{tabularx}
 % \caption{Phases of the package.}
 % \end{table}
 %
+%
+% \subsection{Responsibility in an OMG DD view}
+% UML contributes the labels, compartments and meanings of its links. Diagram
+% Common is responsible for coordinates and dimensions, Diagram Interchange
+% for the collection of shapes, edges and containment, and Diagram Graphics
+% for the final appearance and routing. The deferred \texttt{umlview}
+% environment runs on \textsf{modeltex-basic} from ModelTeX-base~0.6.4;
+% it can show native UML shapes
+% alongside \cs{BasicNode}, \cs{BasicEdge} and the ModelTeX view commands.
+% Sequence and timing still use their lifeline-specific layout. They can
+% coexist with deferred views and immediate TikZ figures in the same document.
 % \subsection{Installation}
 %
 % Compile this file with Lua\TeX{} (\texttt{lualatex modeltex-uml.dtx}, or \texttt{latexmk}). The
@@ -231,6 +250,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % rename it if you prefer) and the build script is PowerShell, \texttt{makedist.ps1}. For the same
 % reason there is no generated \texttt{latexmkrc}: use \texttt{latexmk -lualatex modeltex-uml.dtx}.
 %
+% \part{Diagram models and examples}
 % \section{A first example}\label{sec:first}
 %
 % A class with attributes and operations, an interface it realizes and a one-way association:
@@ -260,6 +280,13 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % Classifiers are \TikZ\ nodes named by the \texttt{name} key (the class name by default), so
 % every relation is an ordinary path between anchors of the nodes, and every \TikZ\ operation
 % (\texttt{-\textbar}, \texttt{\textbar-}, \texttt{++}, coordinates with \texttt{calc}) is available to route it.
+% \section{An academic monochrome view}
+% The edge appears first in the source. ModelTeX resolves its endpoints after
+% reading the complete view. The second class contains an attribute to show
+% that the UML compartment renderer is preserved. The diagram option selects
+% a white fill and black strokes and lettering for the UML defaults.
+% \umlexample{mono}{Print-ready UML class view}
+%
 % \section{The surface syntax}\label{sec:dsl}
 %
 % The commands of the core are exact but verbose. The environment \texttt{umldiagram} adds a short notation whose names are those of the
@@ -1207,7 +1234,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 %
 % \begin{description}
 % \item[Actions] \cs{ActionNode}\marg{id}\marg{text}, \cs{CallBehaviorAction} (with the rake), \cs{SendSignalAction} and \cs{AcceptEventAction} (the pentagons of the state machine), and \cs{AcceptTimeEvent}\marg{id}\oarg{label} (the hourglass; the optional last group is the label put beside it).
-% \item[Control nodes] \cs{InitialNode}, \cs{ActivityFinalNode}, \cs{FlowFinalNode}, \cs{DecisionNode} and \cs{MergeNode} (the diamond, the condition written beside it, \texttt{uml pos=} chooses the side), and \cs{ForkNode} and \cs{JoinNode} (a bar; \texttt{uml horizontal} lays it down and \texttt{minimum width=} lengthens it). A \texttt{joinSpec} is the label of the join.
+% \item[] \textbf{Control nodes} \cs{InitialNode}, \cs{ActivityFinalNode}, \cs{FlowFinalNode}, \cs{DecisionNode} and \cs{MergeNode} (the diamond, the condition written beside it, \texttt{uml pos=} chooses the side), and \cs{ForkNode} and \cs{JoinNode} (a bar; \texttt{uml horizontal} lays it down and \texttt{minimum width=} lengthens it). A \texttt{joinSpec} is the label of the join.
 % \item[Object nodes] \cs{ObjectNode}\marg{id}\marg{name:type}, with the keys \texttt{uml in state=}\meta{states} (the states in brackets under the name) and \texttt{uml annotation=}\meta{text} (the text in braces under the node, such as \texttt{upperBound=3, ordering=FIFO} or \texttt{stream}); \cs{CentralBuffer} and \cs{DataStore} (with their keywords); \cs{SignalObjectNode} (the pentagon); \cs{ParameterNode}, an object node that the diagram places on the border of the activity.
 % \item[Pins] \cs{InputPin} and \cs{OutputPin}\oarg{keys}\marg{id}\marg{label} are squares put on the border of an action with \texttt{at=\{(a.east)\}}; the label (\texttt{name: type}) is written beside them, on the side given by \texttt{uml pos}. Keys: \texttt{uml pin arrow=right}, \texttt{left}, \texttt{up} or \texttt{down} (the arrow inside the square, toward the action for an input pin and away from it for an output pin); \texttt{uml stream} (the filled square of a streaming parameter, with the arrow in white); \texttt{uml in state=} (the state in brackets under the name); \texttt{uml annotation=} (the text in braces: \texttt{stream}, \texttt{nonstream}, \texttt{control}); \texttt{uml exception=}\meta{side} (the small triangle of an exception pin, on the side where the edge leaves). \cs{ControlPin} is a pin with \texttt{\{control\}}; \cs{ValuePin}\marg{id}\marg{value} writes the value beside the pin; \cs{Pin} is the standalone pin of figure 16.6, placed by the cursor or by \texttt{at} between two flows (\texttt{a -> p -> b}); \cs{ParameterSet}\marg{id}\marg{pins} draws the rectangle of a parameter set around the pins given. The effect of a parameter is the label of the flow, \texttt{\{input effect\}}. \cs{LocalPrecondition} and \cs{LocalPostcondition}\oarg{for=\meta{action}}\marg{id}\marg{constraint} are the notes of figure 16.3.
 % \item[Connectors] \cs{Connector}\marg{id}\marg{name} is the small circle that replaces a long edge.
@@ -1417,13 +1444,13 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 %
 % \begin{description}
 % \item[\cs{Component}\oarg{keys}\marg{id}\marg{name}] a classifier box with the keyword \guillemotleft component\guillemotright{} and the icon. The compartments of the black-box and white-box notations are keys: \texttt{uml provided=}, \texttt{uml required=}, \texttt{uml realizations=} and \texttt{uml artifacts=}, each a comma list.
-% \item[\cs{Port}\oarg{keys}\marg{id}\marg{label}] the small square of a port, put on the border with \texttt{at=\{(c.east)\}}; the label is written beside it, on the side given by \texttt{uml pos}, in the form \texttt{name : Type [mult]}.
+% \item[] \cs{Port}\oarg{keys}\marg{id}\marg{label} the small square of a port, put on the border with \texttt{at=\{(c.east)\}}; the label is written beside it, on the side given by \texttt{uml pos}, in the form \texttt{name : Type [mult]}.
 % \item[\cs{ProvidedInterface}\oarg{keys}\marg{id}\marg{name}] the ball, on a stick that leaves the point given by \texttt{at} in the direction \texttt{uml dir=right}, \texttt{left}, \texttt{up} or \texttt{down}; several interfaces on one ball are listed with commas. \cs{RequiredInterface} is the socket, in the same way.
 % \item[\cs{AssemblyConnector}\oarg{keys}\marg{provider anchor}\marg{requirer anchor}\marg{label}] the connector in ball-and-socket notation between two simple ports: the line with the ball (towards the provider) inside the socket, turned along the line. The anchors are TikZ points, such as \texttt{po.east}.
 % \item[\cs{Part}\oarg{keys}\marg{id}\marg{name : Type}\marg{values}] a part box; \texttt{dashed} makes it a role, \texttt{uml mult=}\meta{m} writes the multiplicity in the corner and \texttt{uml keyword=} adds the keyword above the name. The optional last group is the compartment of the values of the properties.
 % \item[\cs{PartConnector}\marg{A -- B}] a connector between parts or ports, written as an association (so the chain operators and the labels work as usual); \cs{RoleBinding}\marg{use .. \textbar role\textbar\ client} is the dashed line of a collaboration use, written with the dotted operator and the name of the role at the client end.
 % \item[\cs{ComponentFit} and \cs{ClassFit}\oarg{keys}\marg{id}\marg{name}\marg{members}] a component or a class drawn around the parts, ports and classes that are already placed, with the heading \emph{internal structure} (\texttt{uml heading=} changes it, as in \emph{packaged elements}). Ports of the box itself are placed afterwards with \texttt{at=\{(id.west)\}}.
-% \item[\cs{Collaboration}\marg{id}\marg{name} and \cs{CollaborationUse}\marg{id}\marg{occurrence : Type}] a dashed ellipse. \cs{CollaborationFit}\marg{id}\marg{name}\marg{roles} draws it around the roles of the collaboration.
+% \item[] \cs{Collaboration}\marg{id}\marg{name} and \cs{CollaborationUse}\marg{id}\marg{occurrence : Type} a dashed ellipse. \cs{CollaborationFit}\marg{id}\marg{name}\marg{roles} draws it around the roles of the collaboration.
 % \end{description}
 % The interfaces as classifiers, with the realization and the usage arrows, are drawn with \cs{Interface}, \cs{Realization} and \cs{Usage} of the class diagram.
 %
@@ -1827,7 +1854,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \item[\cs{Metaclass}\oarg{keys}\marg{id}\marg{name}] a class box with the keyword \guillemotleft metaclass\guillemotright.
 % \item[\cs{Stereotype}\oarg{keys}\marg{id}\marg{name}\marg{properties}] a class box with the keyword \guillemotleft stereotype\guillemotright; the third group lists the properties (the tags), one per line, and may be empty.
 % \item[\cs{Extension}\marg{S -> M}] the extension: a solid line with a filled triangle at the metaclass. The adornment \texttt{\{required\}} is a label, \cs{Extension}\marg{S -> \textbar\textbackslash\{required\textbackslash\}\textbar\ M}.
-% \item[\cs{ProfileFit}\oarg{keys}\marg{id}\marg{name}\marg{members}] a profile drawn around members already placed, with the keyword \guillemotleft profile\guillemotright; \cs{Profile} is the compact form. \cs{ProfileApplication}\marg{P -> Q} is the dashed arrow with \guillemotleft apply\guillemotright, and \cs{MetaclassReference} and \cs{MetamodelReference}\marg{Q -> M} the dashed arrow with \guillemotleft reference\guillemotright.
+% \item[] \cs{ProfileFit}\oarg{keys}\marg{id}\marg{name}\marg{members} a profile drawn around members already placed, with the keyword \guillemotleft profile\guillemotright; \cs{Profile} is the compact form. \cs{ProfileApplication}\marg{P -> Q} is the dashed arrow with \guillemotleft apply\guillemotright, and \cs{MetaclassReference} and \cs{MetamodelReference}\marg{Q -> M} the dashed arrow with \guillemotleft reference\guillemotright.
 % \item[\cs{StereotypedClass}\oarg{keys}\marg{id}\marg{stereotype}\marg{name}\marg{values}] a class with an applied stereotype above its name, and the tagged values in the compartment, written \texttt{name = value}. The keyword of several stereotypes is a comma list.
 % \item[\cs{StereotypeIcon}\oarg{keys}\marg{id}\marg{name}\marg{icon}] the presentation with an icon: the box is replaced by the icon, drawn by the code of the last group (a picture, an \cs{includegraphics}), with the name below.
 % \end{description}
@@ -1875,6 +1902,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 %</ex-prof-apply>
 % \fi
 %
+% \part{User reference and verification}
 % \section{Models from other tools}\label{sec:xmi}
 %
 % UML tools export models as XMI (XML Metadata Interchange), the OMG interchange format of
@@ -1987,7 +2015,10 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 %
 % \subsection{An example}
 %
-% The file \texttt{modeltex-uml-ex-order.xmi} (listing below) is drawn by \verb|\includeuml{modeltex-uml-ex-order.xmi}|:
+% Draw the example XMI file with this command.
+% \begin{modeltexmanualexample}
+%   \includeuml{modeltex-uml-ex-order.xmi}
+% \end{modeltexmanualexample}
 %
 % \begin{center}
 % \includeuml[max width=\linewidth]{modeltex-uml-ex-order.xmi}
@@ -2135,6 +2166,49 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \caption{Keys of the package.}
 % \end{table}
 %
+% \section{Deferred view reference}
+% \DescribeEnv{umlview}
+% \texttt{umlview} accepts TikZ picture options and the flag
+% \texttt{monochrome}, which resets the UML palette for this figure. The
+% default is the enclosing UML palette. Use UML low-level syntax for
+% classifiers and binary relations, or use named Basic elements. A relation
+% can refer forward to an identifier in the view. Shapes that use relative
+% placement still follow shape declaration order. ModelTeX diagnoses duplicate
+% identifiers and unknown endpoints before drawings are emitted.
+%
+% \DescribeMacro{\UMLViewShape}
+% \cs{UMLViewShape}\marg{id}\marg{drawing} adapts an existing UML shape
+% renderer. The callback creates a TikZ node bearing that identifier. Write
+% this declaration for a state.
+% \begin{modeltexmanualexample}
+%   \UMLViewShape{review}{\umlstate{review}{Review}}
+% \end{modeltexmanualexample}
+% \DescribeMacro{\UMLViewGroup}
+% \cs{UMLViewGroup}\marg{id}\marg{members}\marg{drawing} gives the base
+% the identifier and comma-separated list of contained shapes. The callback
+% renders the box after its members and creates the named group anchor.
+% \DescribeMacro{\UMLViewConnection}
+% \cs{UMLViewConnection}\marg{endpoints}\marg{drawing} stages a custom
+% connector with named endpoints, such as a UML generalization set. The
+% drawing receives its original tokens and is evaluated only during rendering.
+% Keep callback inputs in scope through the end of the view. In immediate
+% TikZ all three commands simply execute their drawing arguments.
+% For raw coordinates, TikZ intersections, or intermediate attachment nodes
+% created by an edge, keep the original immediate syntax or use an annotation
+% after the registered shapes and edges. The existing \texttt{umldiagram}
+% environment retains its immediate drawing order and short commands.
+%
+% \section{Verification}
+% Generate \texttt{modeltex-uml-tests.tex} and the figure sources with
+% \verb|latex modeltex-uml.ins|. Run the test with \verb|pdflatex -halt-on-error|
+% and then with \verb|lualatex -halt-on-error|. The suite puts an association
+% before its declared endpoint shapes and places a custom group around them.
+% It then verifies suppression of callbacks after an invalid endpoint, reuse
+% of identifiers in a later view and immediate rendering in plain TikZ.
+% Missing shapes or an unexpected callback stop the run. The monochrome
+% example comes from the same source that is printed and compiled in the
+% manual. The existing gallery tests the notation-specific diagrams.
+%
 % \StopEventually{\bibliographystyle{plainnat}\bibliography{modeltex-uml}%
 % \section*{Declaration of AI use}
 % \noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
@@ -2145,6 +2219,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % from the OMG UML 2.5.1 specification, following the structure of \textsf{modeltex-bpmn}.\\
 % \textbf{Review:} not yet reviewed by the human author; the examples reproduce the figures of the
 % specification by reading their text and a low-resolution view, and may differ in details of layout.}}}
+% \part{Annotated source code}
 % \section{Implementation}\label{sec:impl}
 %
 % The rest of this document is the complete source code, written as a literate program:
@@ -2244,16 +2319,36 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % modeltex-uml -- UML 2.5.1 diagrams with TikZ
 % GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-uml}[2026/12/19 v1.0.2 UML 2.5.1 diagrams with TikZ]
+\ProvidesPackage{modeltex-uml}[2026/12/20 v1.1.0 UML 2.5.1 diagrams with TikZ]
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
-\RequirePackage{modeltex-base}
+\RequirePackage{modeltex-basic}[2026/12/20]
 \newif\ifmodeltexuml@colors
 \DeclareOption{colors}{\modeltexuml@colorstrue}
 \DeclareOption{nocolors}{\modeltexuml@colorsfalse}
 \ProcessOptions\relax
 \usetikzlibrary{modeltex-uml}
 \ifmodeltexuml@colors\umlset{colors}\fi
+%    \end{modeltexmanualcode}
+%
+% The view front end sets only the figure-local monochrome and TikZ keys.
+% It calls \texttt{basicdiagram} to own the picture, collect declarations,
+% validate cross-references and execute the rendering phases. The explicit
+% adapters take an identifier or endpoint list alongside a drawing callback.
+% The core records the callback without expanding its labels or style keys;
+% immediate pictures run the same callback as soon as the command is called.
+%    \begin{modeltexmanualcode}
+\NewDocumentEnvironment{umlview}{O{}}
+  {\tikzset{monochrome/.code={\ModelTeXMonochrome\umlset{colors=false}}}%
+   \begin{basicdiagram}[uml diagram,#1]}
+  {\end{basicdiagram}}
+\NewDocumentCommand\UMLViewShape{m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#1}{#2}}{#2}}
+\NewDocumentCommand\UMLViewGroup{m m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageGroup{#1}{#2}{#3}}{#3}}
+\NewDocumentCommand\UMLViewConnection{m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#1}{#2}}{#2}}
+
 \newsavebox\modeltexuml@fitbox
 \def\umlfit#1{%
   \sbox\modeltexuml@fitbox{#1}%
@@ -2553,6 +2648,8 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
     \kern3pt\hbox to\dimen0{\kern\modeltexuml@pad\box#1\hss}\kern3pt
   \fi}
 \def\modeltexuml@node#1#2#3#4#5#6#7{%
+  \UMLViewShape{#5}{\modeltexuml@drawclassifier{#1}{#2}{#3}{#4}{#5}{#6}{#7}}}
+\def\modeltexuml@drawclassifier#1#2#3#4#5#6#7{%
   \begingroup
   \modeltexuml@hideattrfalse\modeltexuml@hideopsfalse\modeltexuml@activefalse
   \modeltexuml@showemptyfalse\def\modeltexuml@template{}\def\modeltexuml@kwd{}%
@@ -2591,7 +2688,10 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %</library>
 % \fi
-% The commands of the classifiers are one-liners over \cs{modeltexuml@node}: the kind chooses the
+% The classifier adapter registers the identifier with the view, then calls
+% the original compartment renderer when the core enters the shape phase.
+% The class name and compartments keep their original tokens. The commands
+% of the classifiers are one-liners over \cs{modeltexuml@node}: the kind chooses the
 % fill, the stereotype and the format of the name.
 % \iffalse
 %<*library>
@@ -2703,6 +2803,10 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % \iffalse
 %<*library>
 % \fi
+% The binary relation entry points stage the original command arguments and
+% let the core check both endpoints. When the view renders the edge, the
+% public endpoint resolver maps semantic ports to their actual TikZ anchors.
+% Immediate pictures use the original drawing routines with raw TikZ input.
 %    \begin{modeltexmanualcode}
 \def\modeltexuml@dir#1#2{%
   \path (#1) coordinate(modeltexuml@c1) (#2) coordinate(modeltexuml@c2);
@@ -2775,12 +2879,30 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
     \fi
   \fi}
 \NewDocumentCommand\umlrel{O{uml association} m m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{%
+       \begingroup
+       \ModelTeXResolveEndpoint\modeltexuml@source{#2}%
+       \ModelTeXResolveEndpoint\modeltexuml@target{#3}%
+       \modeltexuml@drawrel{#1}{\modeltexuml@source}{\modeltexuml@target}{#4}%
+       \endgroup}}
+    {\modeltexuml@drawrel{#1}{#2}{#3}{#4}}}
+\def\modeltexuml@drawrel#1#2#3#4{%
   \begingroup\def\modeltexuml@nameat{}\tikzset{#1}%
   \draw[#1] (#2) \modeltexuml@route (#3);
   \ifmodeltexuml@bolt\path (#2) -- (#3) node[midway,uml boltmark]{};\fi
   \modeltexuml@name{#2}{#3}{#4}%
   \endgroup}
 \NewDocumentCommand\umlassoc{O{uml association} m m m m m m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{%
+       \begingroup
+       \ModelTeXResolveEndpoint\modeltexuml@source{#2}%
+       \ModelTeXResolveEndpoint\modeltexuml@target{#3}%
+       \modeltexuml@drawassoc{#1}{\modeltexuml@source}{\modeltexuml@target}{#4}{#5}{#6}{#7}{#8}%
+       \endgroup}}
+    {\modeltexuml@drawassoc{#1}{#2}{#3}{#4}{#5}{#6}{#7}{#8}}}
+\def\modeltexuml@drawassoc#1#2#3#4#5#6#7#8{%
   \begingroup\def\modeltexuml@nameat{}\def\modeltexuml@midname{umlmid}%
   \modeltexuml@fhfalse\modeltexuml@lhfalse\modeltexuml@toprfalse\modeltexuml@siderfalse\tikzset{#1}%
   \draw[#1] (#2) \modeltexuml@route (#3) coordinate[midway](\modeltexuml@midname);
@@ -2843,7 +2965,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 %
 % The relations have their own path, the \emph{chain}. \cs{modeltexuml@dsl@chain}\marg{kind}\marg{keys}\marg{chain} receives text such as \texttt{A -> \textbar label\textbar\ B ..> C} and splits it into hops with the token-list functions of expl3 (the module is switched on only for this piece, because testing the first token of a list and trimming spaces take many lines in plain \TeX). The first element is the source; then each operator, optionally followed by a label between bars, and the next target. An operator fixes the kind of the hop (\texttt{->} is the default kind of the command, \texttt{..>} a dependency, \texttt{-\textbar>} a generalization, and so on) and whether the ends must be exchanged (\texttt{<-}, \texttt{<\textbar-}), so that the arrow always points in the direction of the symbol. Each hop is handed to \cs{modeltexuml@dsl@hop}, which: decides the kind (the operator overrides the default, except that a dependency written inside \cs{Deploy}, \cs{Manifestation} or \cs{Usage} keeps the kind of its command); exchanges the ends; chooses the label (the one between bars, else the key \texttt{name}, else the automatic label of the kind, such as \guillemotleft include\guillemotright); computes the anchors from the relative positions of the two nodes (\cs{modeltexuml@dsl@anchors}: which sides to join, and whether the line is straight or turns once); handles a loop on one node; and prints one \cs{umlrel} or \cs{umlassoc} with the style of the kind.
 %
-% The kinds are a table in the names of the macros, with three columns: \cs{modeltexuml@dsl@style@}\meta{kind} (the \TikZ{} style), \cs{modeltexuml@dsl@auto@}\meta{kind} (the label that is written when the user gives none) and \cs{modeltexuml@dsl@guil@}\meta{kind} (its presence means that the label goes in guillemets). Adding a relation to a diagram is adding one to three lines of this table and one line that declares the command; none of the code of the hop changes.
+% The kinds are a table in the names of the macros, with three columns: \cs{modeltexuml@dsl@style@}\allowbreak\meta{kind} (the \TikZ{} style), \cs{modeltexuml@dsl@auto@}\allowbreak\meta{kind} (the label that is written when the user gives none) and \cs{modeltexuml@dsl@guil@}\allowbreak\meta{kind} (its presence means that the label goes in guillemets). Adding a relation to a diagram is adding one to three lines of this table and one line that declares the command; none of the code of the hop changes.
 % \iffalse
 %<*library>
 % \fi
@@ -7719,6 +7841,8 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 
 \endpreamble
 \generate{\file{modeltex-uml-quickref.tex}{\from{modeltex-uml.dtx}{quickref}}}
+\generate{\file{modeltex-uml-ex-mono.tex}{\from{modeltex-uml.dtx}{ex-mono}}
+          \file{modeltex-uml-tests.tex}{\from{modeltex-uml.dtx}{test}}}
 \nopreamble\nopostamble
 \generate{\file{modeltex-uml.sty}{\from{modeltex-uml.dtx}{package}}
           \file{tikzlibrarymodeltex-uml.code.tex}{\from{modeltex-uml.dtx}{library}}
@@ -7745,6 +7869,12 @@ include and extend, with the OMG examples), colour for every element and stereot
 by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), the package diagram (nesting, imports, merges, models and profiles) and the state machine diagram (states, regions, pseudostates, transitions, graphical transition symbols, protocol state machines) and the activity diagram (actions, control and object nodes, pins, flows, swimlanes, regions, exception handlers, pins), and the component and composite structure diagram (components, ports, provided and required interfaces, parts, connectors, collaborations), and the deployment diagram (nodes, devices, execution environments, artifacts, deployment specifications, communication paths), and the communication diagram (lifelines, connectors, numbered messages), the timing diagram, the interaction overview diagram and the object diagram and the profile diagram, that is, the fourteen diagrams of UML 2.5.1; 1.0.0 is the first complete version.
 
 Web site: https://xexeo.github.io/ModelTeX-uml/
+
+Deferred views in 1.1.0 use ModelTeX-base 0.6.4 or later and
+[modeltex-basic](https://github.com/xexeo/ModelTeX-base).
+Use `umlview` for drawings that need forward references and the shared
+shape, group and connector phases. Existing immediate TikZ figures and
+the sequence and timing environments keep their original syntax.
 
 Everything is in `modeltex-uml.dtx`, written as a literate program: package, TikZ library,
 manual, examples, quick reference, bibliography, the XMI readers `modeltex-uml.lua` and
@@ -8000,6 +8130,63 @@ human author responsible: Geraldo Xex\'eo; review by the author pending.}
 %    \end{modeltexmanualcode}
 % \iffalse
 %</quickref>
+% \fi
+% \iffalse
+%<*ex-mono>
+\begin{umlview}[monochrome]
+  \umlrel{source.east}{target.west}{uses}
+  \umlclass{source}{}{}
+  \umlclass[right=of source]{target}{status : Boolean}{}
+\end{umlview}
+%</ex-mono>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colors]{modeltex-uml}
+\begin{document}
+\ifcsname umlview\endcsname\else
+  \PackageError{modeltex-uml-tests}{Missing deferred UML view}{Build the adapter first.}
+\fi
+\newcommand\AssertUMLNode[1]{%
+  \ifcsname pgf@sh@ns@#1\endcsname\else
+    \PackageError{modeltex-uml-tests}{Missing node #1}{}\fi}
+\newcount\UMLRenderCount
+\begin{umlview}[monochrome]
+  \umlrel{client.output}{supplier.west}{uses, via \texttt{API}}
+  \ModelTeXViewPort{client}{output}{east}
+  \umlassoc{supplier.south}{client.south}{provider}{1}{client}{0..*}{association}
+  \UMLViewGroup{system}{client,supplier}{%
+    \AssertUMLNode{client}\AssertUMLNode{supplier}%
+    \node[fit=(client)(supplier),inner sep=8pt] (system) {};}
+  \umlclass{client}{ready : Boolean}{}
+  \UMLViewShape{supplier}{%
+    \global\advance\UMLRenderCount by 1
+    \umlstate[right=of client]{supplier}{Ready}}
+  \ModelTeXViewAnnotation{\AssertUMLNode{system}}
+\end{umlview}\par
+\ExplSyntaxOn
+\msg_redirect_name:nnn {modeltex}{unknown-endpoint}{warning}
+\ExplSyntaxOff
+\begin{umlview}
+  \UMLViewShape{client}{\global\advance\UMLRenderCount by 100}
+  \umlrel{client.east}{missing.west}{invalid}
+\end{umlview}\par
+\begin{umlview}
+  \umlclass{client}{}{}
+  \BasicNode[right=of client]{peer}{A basic node}
+  \BasicEdge{edge}{client.east}{peer.west}{shared view}
+\end{umlview}\par
+\begin{tikzpicture}[uml diagram]
+  \umlclass{client}{}{}
+  \UMLViewShape{peer}{\umlclass[right=of client]{peer}{}{}}
+  \AssertUMLNode{client}\AssertUMLNode{peer}
+  \umlrel{client}{peer}{immediate}
+\end{tikzpicture}\par
+\ifnum\UMLRenderCount=1\relax\else
+  \PackageError{modeltex-uml-tests}{Expected only one custom shape callback}{}\fi
+\end{document}
+%</test>
 % \fi
 % \Finale
 \endinput

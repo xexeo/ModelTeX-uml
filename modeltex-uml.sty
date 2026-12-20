@@ -1,14 +1,25 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-uml}[2026/12/19 v1.0.2 UML 2.5.1 diagrams with TikZ]
+\ProvidesPackage{modeltex-uml}[2026/12/20 v1.1.0 UML 2.5.1 diagrams with TikZ]
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
-\RequirePackage{modeltex-base}
+\RequirePackage{modeltex-basic}[2026/12/20]
 \newif\ifmodeltexuml@colors
 \DeclareOption{colors}{\modeltexuml@colorstrue}
 \DeclareOption{nocolors}{\modeltexuml@colorsfalse}
 \ProcessOptions\relax
 \usetikzlibrary{modeltex-uml}
 \ifmodeltexuml@colors\umlset{colors}\fi
+\NewDocumentEnvironment{umlview}{O{}}
+  {\tikzset{monochrome/.code={\ModelTeXMonochrome\umlset{colors=false}}}%
+   \begin{basicdiagram}[uml diagram,#1]}
+  {\end{basicdiagram}}
+\NewDocumentCommand\UMLViewShape{m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#1}{#2}}{#2}}
+\NewDocumentCommand\UMLViewGroup{m m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageGroup{#1}{#2}{#3}}{#3}}
+\NewDocumentCommand\UMLViewConnection{m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#1}{#2}}{#2}}
+
 \newsavebox\modeltexuml@fitbox
 \def\umlfit#1{%
   \sbox\modeltexuml@fitbox{#1}%
