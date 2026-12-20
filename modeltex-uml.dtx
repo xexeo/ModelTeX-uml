@@ -29,9 +29,9 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 
 \endpreamble
 \generate{\file{modeltex-uml-quickref.tex}{\from{modeltex-uml.dtx}{quickref}}}
-\generate{\file{modeltex-uml-ex-mono.tex}{\from{modeltex-uml.dtx}{ex-mono}}
-          \file{modeltex-uml-tests.tex}{\from{modeltex-uml.dtx}{test}}}
+\generate{\file{modeltex-uml-tests.tex}{\from{modeltex-uml.dtx}{test}}}
 \nopreamble\nopostamble
+\generate{\file{modeltex-uml-ex-mono.tex}{\from{modeltex-uml.dtx}{ex-mono}}}
 \generate{\file{modeltex-uml.sty}{\from{modeltex-uml.dtx}{package}}
           \file{tikzlibrarymodeltex-uml.code.tex}{\from{modeltex-uml.dtx}{library}}
           \file{modeltex-uml.lua}{\from{modeltex-uml.dtx}{lua}}
@@ -1233,7 +1233,10 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 % An activity diagram is a graph too, so it uses \texttt{umldiagram}: the nodes are placed with \texttt{at} or by the cursor, and the flows are chains with the same operators. The names follow the OMG model (clauses 15 and 16). The colour kind \texttt{activity} is the fill of actions and of decision nodes; the frame \texttt{frame=\{act Name\}} works as in the other diagrams.
 %
 % \begin{description}
-% \item[Actions] \cs{ActionNode}\marg{id}\marg{text}, \cs{CallBehaviorAction} (with the rake), \cs{SendSignalAction} and \cs{AcceptEventAction} (the pentagons of the state machine), and \cs{AcceptTimeEvent}\marg{id}\oarg{label} (the hourglass; the optional last group is the label put beside it).
+% \item[] \textbf{Actions} Use \cs{ActionNode} for a labeled action.
+% Use \cs{CallBehaviorAction} to add the rake. \cs{SendSignalAction}
+% and \cs{AcceptEventAction} use the pentagons of the state machine.
+% \cs{AcceptTimeEvent} draws the hourglass and takes an optional label.
 % \item[] \textbf{Control nodes} \cs{InitialNode}, \cs{ActivityFinalNode}, \cs{FlowFinalNode}, \cs{DecisionNode} and \cs{MergeNode} (the diamond, the condition written beside it, \texttt{uml pos=} chooses the side), and \cs{ForkNode} and \cs{JoinNode} (a bar; \texttt{uml horizontal} lays it down and \texttt{minimum width=} lengthens it). A \texttt{joinSpec} is the label of the join.
 % \item[Object nodes] \cs{ObjectNode}\marg{id}\marg{name:type}, with the keys \texttt{uml in state=}\meta{states} (the states in brackets under the name) and \texttt{uml annotation=}\meta{text} (the text in braces under the node, such as \texttt{upperBound=3, ordering=FIFO} or \texttt{stream}); \cs{CentralBuffer} and \cs{DataStore} (with their keywords); \cs{SignalObjectNode} (the pentagon); \cs{ParameterNode}, an object node that the diagram places on the border of the activity.
 % \item[Pins] \cs{InputPin} and \cs{OutputPin}\oarg{keys}\marg{id}\marg{label} are squares put on the border of an action with \texttt{at=\{(a.east)\}}; the label (\texttt{name: type}) is written beside them, on the side given by \texttt{uml pos}. Keys: \texttt{uml pin arrow=right}, \texttt{left}, \texttt{up} or \texttt{down} (the arrow inside the square, toward the action for an input pin and away from it for an output pin); \texttt{uml stream} (the filled square of a streaming parameter, with the arrow in white); \texttt{uml in state=} (the state in brackets under the name); \texttt{uml annotation=} (the text in braces: \texttt{stream}, \texttt{nonstream}, \texttt{control}); \texttt{uml exception=}\meta{side} (the small triangle of an exception pin, on the side where the edge leaves). \cs{ControlPin} is a pin with \texttt{\{control\}}; \cs{ValuePin}\marg{id}\marg{value} writes the value beside the pin; \cs{Pin} is the standalone pin of figure 16.6, placed by the cursor or by \texttt{at} between two flows (\texttt{a -> p -> b}); \cs{ParameterSet}\marg{id}\marg{pins} draws the rectangle of a parameter set around the pins given. The effect of a parameter is the label of the flow, \texttt{\{input effect\}}. \cs{LocalPrecondition} and \cs{LocalPostcondition}\oarg{for=\meta{action}}\marg{id}\marg{constraint} are the notes of figure 16.3.
@@ -2147,7 +2150,7 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 %
 % \begin{table}[h]
 % \centering\small
-% \begin{tabular}{@{}>{\raggedright}p{4.2cm}>{\raggedright}p{2.4cm}p{5cm}@{}}
+% \begin{tabular}{@{}>{\raggedright}p{4.2cm}>{\raggedright}p{2.8cm}p{5cm}@{}}
 % \toprule
 % Key & Default & Meaning\\
 % \midrule
@@ -2965,7 +2968,11 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 %
 % The relations have their own path, the \emph{chain}. \cs{modeltexuml@dsl@chain}\marg{kind}\marg{keys}\marg{chain} receives text such as \texttt{A -> \textbar label\textbar\ B ..> C} and splits it into hops with the token-list functions of expl3 (the module is switched on only for this piece, because testing the first token of a list and trimming spaces take many lines in plain \TeX). The first element is the source; then each operator, optionally followed by a label between bars, and the next target. An operator fixes the kind of the hop (\texttt{->} is the default kind of the command, \texttt{..>} a dependency, \texttt{-\textbar>} a generalization, and so on) and whether the ends must be exchanged (\texttt{<-}, \texttt{<\textbar-}), so that the arrow always points in the direction of the symbol. Each hop is handed to \cs{modeltexuml@dsl@hop}, which: decides the kind (the operator overrides the default, except that a dependency written inside \cs{Deploy}, \cs{Manifestation} or \cs{Usage} keeps the kind of its command); exchanges the ends; chooses the label (the one between bars, else the key \texttt{name}, else the automatic label of the kind, such as \guillemotleft include\guillemotright); computes the anchors from the relative positions of the two nodes (\cs{modeltexuml@dsl@anchors}: which sides to join, and whether the line is straight or turns once); handles a loop on one node; and prints one \cs{umlrel} or \cs{umlassoc} with the style of the kind.
 %
-% The kinds are a table in the names of the macros, with three columns: \cs{modeltexuml@dsl@style@}\allowbreak\meta{kind} (the \TikZ{} style), \cs{modeltexuml@dsl@auto@}\allowbreak\meta{kind} (the label that is written when the user gives none) and \cs{modeltexuml@dsl@guil@}\allowbreak\meta{kind} (its presence means that the label goes in guillemets). Adding a relation to a diagram is adding one to three lines of this table and one line that declares the command; none of the code of the hop changes.
+% Each relation kind selects a style, a default label and whether the
+% label needs guillemets. The names begin with \cs{modeltexuml@dsl@style@},
+% \cs{modeltexuml@dsl@auto@} and \cs{modeltexuml@dsl@guil@}, respectively.
+% Extend the corresponding tables and declare the command to add a relation.
+% The hop parser stays the same.
 % \iffalse
 %<*library>
 % \fi
@@ -7841,9 +7848,9 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
 
 \endpreamble
 \generate{\file{modeltex-uml-quickref.tex}{\from{modeltex-uml.dtx}{quickref}}}
-\generate{\file{modeltex-uml-ex-mono.tex}{\from{modeltex-uml.dtx}{ex-mono}}
-          \file{modeltex-uml-tests.tex}{\from{modeltex-uml.dtx}{test}}}
+\generate{\file{modeltex-uml-tests.tex}{\from{modeltex-uml.dtx}{test}}}
 \nopreamble\nopostamble
+\generate{\file{modeltex-uml-ex-mono.tex}{\from{modeltex-uml.dtx}{ex-mono}}}
 \generate{\file{modeltex-uml.sty}{\from{modeltex-uml.dtx}{package}}
           \file{tikzlibrarymodeltex-uml.code.tex}{\from{modeltex-uml.dtx}{library}}
           \file{modeltex-uml.lua}{\from{modeltex-uml.dtx}{lua}}
@@ -7931,10 +7938,10 @@ Human author responsible: Geraldo Xexeo. Review by the human author: pending.
 % \fi
 % \subsubsection{\texttt{quickref.tex}, \texttt{main.tex} and \texttt{makedist.ps1}}
 %
-% Overleaf can only choose files of the project as main document, and
-% \texttt{modeltex-uml-quickref.tex} exists only after a compilation. The small \texttt{quickref.tex}
-% extracts the package, the library and the quick reference and typesets the sheet; \texttt{main.tex}
-% typesets the manual.
+% Overleaf selects a checked-in entry point. Compile \texttt{quickref.tex}
+% to extract the package, the library and the quick reference, then typeset
+% the reference sheet. Compile \texttt{main.tex} for the manual.
+%
 % \iffalse
 %<*overleafqr>
 % \fi
